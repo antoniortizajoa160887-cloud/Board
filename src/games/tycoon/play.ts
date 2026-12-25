@@ -64,6 +64,8 @@ export class Tycoon extends Duel {
   town: Town | null = null;
   private art!: Art;
   private fleet = new THREE.Group();
+  /** How far the tide has come up. */
+  private flood = 0;
   private readonly raft = new THREE.Group();
   private boats: Boat[] = [];
   private dice: Die[] = [];
@@ -105,8 +107,10 @@ export class Tycoon extends Duel {
     const quiet = loop('waves', 0.12); scope.onEnd(() => quiet(1));
     scope.frame((ms, now) => {
       if (!this.town) return;
-      this.town.flow(ms, now); this.boats.forEach(b => b.flow(now)); this.raft.position.y = RAFT_Y + Math.sin(now * 0.0013) * 0.008;
-      this.middle(); const high = tide(this.h) > 1 ? 0.055 : 0; this.town.water.position.y += (high - this.town.water.position.y) * Math.min(1, ms / 900);
+      this.town.flow(ms, now); this.boats.forEach(b => b.flow(now)); this.middle();
+      // At high tide the water comes up, and the boats, the raft and the whirlpool with it.
+      this.flood += ((tide(this.h) > 1 ? 0.055 : 0) - this.flood) * Math.min(1, ms / 900);
+      this.town.rise(this.flood); this.fleet.position.y = this.flood; this.raft.position.y = RAFT_Y + this.flood + Math.sin(now * 0.0013) * 0.008;
     }, true);
     if (!this.resume()) this.start();
   }

@@ -193,6 +193,9 @@ export class Town extends THREE.Group {
   /** The chest gets bigger with what is in it. */
   pot(n: number) { const k = 0.85 + Math.min(1, n / 600) * 0.45; this.chest.scale.setScalar(k); }
 
+  /** The tide: the water comes up with everything that lies on it. */
+  rise(y: number) { this.water.position.y = this.rings.position.y = y; this.whirl.position.y = 0.02 + y; }
+
   flow(ms: number, now: number) {
     this.water.flow(ms); this.whirl.rotation.z = -now * 0.0011; this.dust.tick(ms);
     this.clouds.forEach((m, k) => { m.position.x += Math.sin(now * 0.0006 + k * 2) * ms * 0.00002; m.position.y += Math.cos(now * 0.0009 + k) * ms * 0.000014; });
