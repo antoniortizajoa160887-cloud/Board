@@ -5,17 +5,19 @@
 import { profile } from '../state/save';
 import { lang } from '../lang';
 import { art } from './assets';
+/** Which effects have a file in public/art/sfx, and where the loops begin. Written by tools/audio/make.py. */
+import files from './recorded.json';
 
 export type Track = 'hall' | 'casino' | 'cards' | 'boards' | 'arcade' | 'action';
-
-/** Effects that have a recorded file in public/art/sfx. Filled by tools/fetch-art.mjs's list. */
-import files from './sfx-files.json';
 
 type Recipe = (c: AudioContext, out: AudioNode, at: number, rate: number) => void;
 
 let ctx: AudioContext | null = null;
 let sfxBus: GainNode, musicBus: GainNode, musicDuck: GainNode, voiceBus: GainNode;
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
+/** Where the sound begins in a file: some decoders keep the silence an MP3 starts with. */
+const starts = new WeakMap<AudioBuffer, number>();
+const loops = files.loops as Record<string, { at: number; len: number } | undefined>;
 let wanted: Track | null = null;
 let playing: { track: Track; src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let hidden = false;
@@ -63,6 +65,25 @@ function buffer(path: string): Promise<AudioBuffer | null> {
     buffers.set(path, b);
   }
   return b;
+}
+
+function begins(b: AudioBuffer) {
+  let at = starts.get(b);
+  if (at === undefined) {
+    const d = b.getChannelData(0), n = Math.min(d.length, b.sampleRate * 0.1 | 0);
+    let top = 0, i = 0;
+    for (let k = 0; k < d.length; k++) top = Math.max(top, Math.abs(d[k]));
+    while (i < n && Math.abs(d[i]) < top * 0.02) i++;
+    starts.set(b, (at = Math.max(0, i / b.sampleRate - 0.002)));
+  }
+  return at;
+}
+
+/** Makes a source go round between the loop points of its file. */
+function goRound(s: AudioBufferSourceNode, path: string) {
+  const l = loops[path];
+  s.loop = true;
+  if (l) { s.loopStart = l.at; s.loopEnd = l.at + l.len; }
 }
 
 // ---- effects ------------------------------------------------------------------------------------
@@ -148,8 +169,8 @@ const RECIPES: Record<string, Recipe> = {
 };
 
 export type Sfx = keyof typeof RECIPES & string;
-const recorded = new Set<string>(files as string[]);
-let lastAt = new Map<string, number>();
+const recorded = new Set<string>(files.sfx);
+const lastAt = new Map<string, number>();
 
 export interface SfxOptions { vol?: number; rate?: number; delay?: number }
 
@@ -169,7 +190,7 @@ export function sfx(name: string, o: SfxOptions = {}) {
     if (!b) { RECIPES[name]?.(ctx, g, Math.max(at, ctx.currentTime), rate); return; }
     const s = ctx.createBufferSource();
     s.buffer = b; s.playbackRate.value = rate;
-    s.connect(g); s.start(Math.max(at, ctx.currentTime));
+    s.connect(g); s.start(Math.max(at, ctx.currentTime), begins(b));
   });
 }
 
@@ -185,7 +206,7 @@ export function loop(name: string, vol = 1): (fade?: number) => void {
     void buffer(`sfx/${name}.mp3`).then(b => {
       if (!b || stopped) return;
       const s = c.createBufferSource();
-      s.buffer = b; s.loop = true; s.connect(g); s.start();
+      s.buffer = b; goRound(s, `sfx/${name}`); s.connect(g); s.start();
       stop = () => s.stop(c.currentTime + 0.4);
     });
   } else {
@@ -262,11 +283,13 @@ async function startMusic(track: Track) {
   if (!ctx || ctx.state === 'closed' || !profile.settings.music || starting === track || playing?.track === track) return;
   starting = track;
   const b = await buffer(`music/${track}.mp3`);
+  // A decoded piece is large, so only the one that plays stays in memory.
+  for (const k of [...buffers.keys()]) if (k.startsWith('music/') && k !== `music/${track}.mp3`) buffers.delete(k);
   starting = null;
   if (!b || !ctx || wanted !== track || playing) return;
   const src = ctx.createBufferSource(), gain = ctx.createGain();
   src.buffer = b;
-  src.loop = true;
+  goRound(src, `music/${track}`);
   gain.gain.setValueAtTime(0.0001, ctx.currentTime);
   gain.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 1.6);
   src.connect(gain).connect(musicBus);

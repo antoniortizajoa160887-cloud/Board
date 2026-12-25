@@ -1,0 +1,116 @@
+{
+ "sfx": [
+  "back",
+  "ball",
+  "bell",
+  "bigwin",
+  "boom",
+  "bounce",
+  "brick",
+  "build",
+  "cannon",
+  "card",
+  "cash",
+  "cheer",
+  "chip",
+  "chips",
+  "clear",
+  "coin",
+  "coins",
+  "cup",
+  "dice",
+  "disc",
+  "drop",
+  "flip",
+  "gem",
+  "hit",
+  "horn",
+  "hurt",
+  "jackpot",
+  "jump",
+  "knock",
+  "land",
+  "level",
+  "lever",
+  "lose",
+  "munch",
+  "no",
+  "open",
+  "over",
+  "pick",
+  "plop",
+  "pop",
+  "portal",
+  "power",
+  "push",
+  "rain",
+  "reel",
+  "reels",
+  "roll",
+  "shoot",
+  "shuffle",
+  "sink",
+  "slide",
+  "spin",
+  "splash",
+  "spring",
+  "stamp",
+  "star",
+  "step",
+  "take",
+  "tap",
+  "tick",
+  "tumble",
+  "turn",
+  "waves",
+  "whoosh",
+  "win",
+  "wood"
+ ],
+ "loops": {
+  "music/action": {
+   "at": 0.2,
+   "len": 68.56848
+  },
+  "music/arcade": {
+   "at": 0.2,
+   "len": 65.08383
+  },
+  "music/boards": {
+   "at": 39.01,
+   "len": 36.91905
+  },
+  "music/cards": {
+   "at": 0.2,
+   "len": 70.03825
+  },
+  "music/casino": {
+   "at": 0.2,
+   "len": 77.12125
+  },
+  "music/hall": {
+   "at": 0.2,
+   "len": 79.96746
+  },
+  "sfx/rain": {
+   "at": 0.2,
+   "len": 7.82501
+  },
+  "sfx/reels": {
+   "at": 0.2,
+   "len": 15.82501
+  },
+  "sfx/roll": {
+   "at": 0.2,
+   "len": 7.82501
+  },
+  "sfx/tumble": {
+   "at": 0.2,
+   "len": 7.82501
+  },
+  "sfx/waves": {
+   "at": 0.2,
+   "len": 7.82501
+  }
+ }
+}
