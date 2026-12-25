@@ -50,7 +50,7 @@
   .dock.hall-dock .btn { flex: 1 1 auto; min-width: 0; min-height: 42px; padding-inline: 8px; font-size: 1rem; }
   .dock.hall-dock .lucky { flex-wrap: wrap; gap: 5px; }
   .dock.hall-dock .lucky > span { flex: 1 0 100%; }
-  .dock.hall-dock .lucky .btn { flex: 1 0 36px; min-height: 40px; }
+  .dock.hall-dock .lucky .btn { flex: 1 0 36px; min-height: 40px; } .dock.hall-dock .lucky .btn.plain { flex-basis: 52px; padding-inline: 2px; }
   .pics.big .cell { aspect-ratio: .73; }
   /* The end of a game: the face at the left, numbers in two columns, buttons in a row. */
   .end { padding: 8px 12px; }
