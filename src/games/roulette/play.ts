@@ -39,8 +39,6 @@ export function betName(key: string): string {
 }
 
 export class Roulette extends Casino {
-  /** The bet under the finger. */
-  readonly aim = signal<string | null>(null);
   /** The last numbers, newest first. */
   readonly history = signal<number[]>(pref<number[]>('roulette.last', []));
   /** How many numbers came since the table was opened. */
@@ -74,12 +72,7 @@ export class Roulette extends Casino {
     this.live(() => this.table.reprint());
     this.arrange();
     scope.onEnd(stage.onResize(() => { const w = this.isWide(); if (w !== this.wide) { this.wide = w; this.table.reprint(); this.arrange(); } }));
-    ctx.input.raw(scope, {
-      down: t => this.point(t.x, t.y, 0.062),
-      move: t => this.point(t.x, t.y, 0.092),
-      up: () => { const k = this.aim.peek(); if (k && this.phase.peek() === 'bet') this.put(k); scope.run(async () => { await scope.wait(260); if (this.aim.peek() === k) this.show(null); }); },
-      hover: at => { if (at) this.point(at.x, at.y, 0.075); else this.show(null); },
-    });
+    this.touch((x, z, how) => betAt(x, z, { tap: 0.062, slide: 0.092, mouse: 0.075 }[how]), key => this.light(key ? [...new Set([key, ...covers(parseKey(key)).map(n => `n${n}`)])] : []));
     this.host.play('wave');
     this.host.speak(tr('Place your bets!', '¡Hagan sus apuestas!'), 'bets', 2200);
     this.phase.value = 'bet';
@@ -92,7 +85,7 @@ export class Roulette extends Casino {
   /** On phones the cloth runs away from the player; on wide screens the table lies across the picture. */
   private arrange() {
     if (this.wide) {
-      this.host.sit({ x: 2.86, z: -1.9, turn: -90, bubble: [1.05, 0.86] });
+      this.host.sit({ x: 2.86, z: -1.9, turn: -90, sink: 1.32, bubble: [1.05, 0.86] });
       Object.assign(this.hand, { x: -3.1, z: 0 });
       Object.assign(this.house, { x: 2.3, z: -1.2 });
     } else {
@@ -159,18 +152,7 @@ export class Roulette extends Casino {
 
   // ---- betting ----------------------------------------------------------------------------------
 
-  private point(x: number, y: number, band: number) {
-    if (this.phase.peek() !== 'bet') return;
-    const p = this.ctx.stage.onPlane(x, y);
-    this.show(p ? betAt(p.x, p.z, band) : null);
-  }
-
-  /** Lights up a bet and the numbers it covers. */
-  private show(key: string | null) {
-    if (key === this.aim.peek() && key !== null) return;
-    this.aim.value = key;
-    this.light(key ? [...new Set([key, ...covers(parseKey(key)).map(n => `n${n}`)])] : []);
-  }
+  /** Lights up cells. */
   private light(keys: string[]) {
     const m = new THREE.Matrix4();
     let i = 0;
@@ -187,7 +169,6 @@ export class Roulette extends Casino {
 
   protected async round() {
     const { scope, stage, fx } = this.ctx, n = randInt(this.rng, 37);
-    this.show(null);
     this.result.value = null;
     this.marker.visible = false;
     this.host.speak(tr('No more bets!', '¡No va más!'), 'nomore', 1500);

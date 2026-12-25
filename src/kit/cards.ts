@@ -130,7 +130,8 @@ const PIPS: Record<number, [number, number][]> = {
   10: [[L, 0.2], [N, 0.2], [M, 0.3], [L, 0.4], [N, 0.4], [L, 0.6], [N, 0.6], [M, 0.7], [L, 0.8], [N, 0.8]],
 };
 
-export function drawFace(g: G, c: Card) {
+/** `ranks: false` leaves the corners empty, so a card that is peeled open does not tell its number at once. */
+export function drawFace(g: G, c: Card, ranks = true) {
   paper(g);
   const r = RANK[c.rank], s = c.suit;
   if (c.rank >= 11 && c.rank <= 13) {
@@ -144,7 +145,7 @@ export function drawFace(g: G, c: Card) {
     }
     g.restore();
     // The rank stands on two tabs of paper that grow out of the corners.
-    for (const flip of [false, true]) {
+    for (const flip of ranks ? [false, true] : []) {
       g.save();
       if (flip) { g.translate(PW, PH); g.rotate(Math.PI); }
       g.fillStyle = '#fffdf6';
@@ -155,6 +156,7 @@ export function drawFace(g: G, c: Card) {
     }
     g.save();
     g.strokeStyle = '#d3a03f'; g.lineWidth = 2.4;
+    if (!ranks) { rounded(g, 13, 13, PW - 26, PH - 26, 15); g.stroke(); g.restore(); return; }
     g.beginPath(); g.moveTo(98, 13); g.lineTo(PW - 28, 13); g.quadraticCurveTo(PW - 13, 13, PW - 13, 28); g.lineTo(PW - 13, PH - 160); g.stroke();
     g.beginPath(); g.moveTo(PW - 98, PH - 13); g.lineTo(28, PH - 13); g.quadraticCurveTo(13, PH - 13, 13, PH - 28); g.lineTo(13, 160); g.stroke();
     g.restore();
@@ -174,6 +176,7 @@ export function drawFace(g: G, c: Card) {
       for (const [x, y] of PIPS[c.rank]) stamp(g, SUIT_SHAPE[s], x * PW, y * PH, size, INK[s], y > 0.52 ? Math.PI : 0);
     }
   }
+  if (!ranks) return;
   corner(g, r, s, false);
   corner(g, r, s, true);
 }
@@ -212,6 +215,11 @@ export function backMaterial(look = profile.look.back): THREE.MeshStandardMateri
   }
   return m;
 }
+
+/** Sharper pictures for a card that is seen from close by. */
+const big = (draw: (g: G) => void) => paint(PW * 2, PH * 2, g => { g.scale(2, 2); rounded(g, 0, 0, PW, PH, 22); g.clip(); draw(g); });
+export const bigFace = (c: Card) => big(g => drawFace(g, c, false));
+export const bigBack = () => big(g => drawBack(g, backs[profile.look.back] ? profile.look.back : Object.keys(backs)[0]));
 
 /** A picture of a card for the parts of the screen made of HTML. */
 const urls = new Map<string, string>();

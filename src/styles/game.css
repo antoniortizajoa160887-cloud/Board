@@ -48,11 +48,17 @@
 .landed.green b { background: radial-gradient(circle at 34% 26%, #4fe3a0, #0a7a4a 62%); }
 .landed span { margin-top: 8px; font-size: 1.1875rem; font-weight: 600; } .landed strong { font-size: 1.625rem; color: #b8ffd2; }
 @media (min-width: 900px) {
+  .shout { left: 50%; right: auto; translate: -50% 0; min-width: 520px; padding-inline: 90px; }
   .past { --edge: none; left: calc(var(--sl) + 14px); right: auto; top: 50%; height: auto; padding: 0; flex-direction: column; translate: 0 -50%; }
   .past.dim { opacity: 1; }
   .aim { top: auto; bottom: calc(var(--dock) + 10px); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.86); } }
+
+/* Baccarat: what won before, column by column. */
+.road { position: absolute; left: calc(var(--sl) + 10px); top: calc(var(--st) + 64px); display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, 14px); gap: 1px; padding: 5px; border-radius: 10px; background: rgba(8, 11, 38, .72); box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.road i { width: 14px; height: 14px; border-radius: 50%; display: grid; place-content: center; font: 700 .625rem/1 'Jost', sans-serif; color: #fff; background: rgba(255, 255, 255, .05); }
+.road .P { background: #2f6bff; } .road .B { background: #dc2944; } .road .T { background: #12a566; }
 
 /* Long content next to or under the table scrolls by itself. */
 .scroll { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }

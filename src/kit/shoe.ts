@@ -9,7 +9,7 @@ export class Shoe extends THREE.Group {
   /** Where a card leaves the shoe, in the space of the table. */
   readonly mouth = new THREE.Vector3();
 
-  constructor(x: number, z: number, readonly turn = 0.5, color = '#1b1030') {
+  constructor(x: number, z: number, readonly turn = 0.5, size = 1, color = '#1b1030') {
     super();
     const side = new THREE.Shape();
     side.moveTo(-0.6, 0); side.lineTo(0.42, 0); side.lineTo(0.42, 0.05); side.lineTo(0.1, 0.36); side.lineTo(-0.6, 0.44); side.closePath();
@@ -40,14 +40,15 @@ export class Shoe extends THREE.Group {
     this.add(next);
     this.position.set(x, 0, z);
     this.rotation.y = turn;
-    this.mouth.set(0, 0.12, 0.62).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn).add(this.position);
+    this.scale.setScalar(size);
+    this.mouth.set(0, 0.12, 0.62).multiplyScalar(size).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn).add(this.position);
   }
 }
 
 /** The tray for played cards. */
 export class Tray extends THREE.Group {
   readonly pile = new Pile(0);
-  constructor(x: number, z: number, readonly turn = -0.5) {
+  constructor(x: number, z: number, readonly turn = -0.5, readonly size = 1) {
     super();
     const o = box(CARD_W + 0.12, CARD_H + 0.12, 0.04, 3);
     const wall = new THREE.Mesh(sweep(o, [[-0.03, 0.0], [-0.03, 0.1], [0.01, 0.1], [0.012, 0]]), lacquer('#1b1030', 0.22));
@@ -59,6 +60,7 @@ export class Tray extends THREE.Group {
     this.add(bed, this.pile);
     this.position.set(x, 0, z);
     this.rotation.y = turn;
+    this.scale.setScalar(size);
   }
   add1(n = 1) { this.pile.setCount(Math.min(60, this.pile.count + n)); }
 }

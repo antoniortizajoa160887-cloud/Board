@@ -30,6 +30,9 @@ export abstract class Casino {
   readonly rng = makeRng((Math.random() * 2 ** 32) >>> 0);
   bets!: Bets;
   host!: Host;
+  /** The bet under the finger. */
+  readonly aim = signal<string | null>(null);
+  private glow: (id: string | null) => void = () => {};
 
   constructor(readonly ctx: Ctx, private readonly key: string) { this.chip = signal<number>(pref<number>(`${key}.chip`, 25)); }
 
@@ -39,6 +42,36 @@ export abstract class Casino {
     let was = lang.peek();
     ctx.scope.onEnd(lang.subscribe(l => { if (l !== was) { was = l; reprint?.(); ctx.stage.dirty(); } }));
     ctx.input.onAny = () => { if (this.phase.peek() === 'busy') ctx.scope.hurry(); };
+  }
+
+  /**
+   * Betting right on the cloth: press to see where the chip goes, slide to change it, let go to put it down.
+   * `find` says which bet lies at a place, `glow` shows it.
+   */
+  protected touch(find: (x: number, z: number, how: 'tap' | 'slide' | 'mouse') => string | null, glow: (id: string | null) => void) {
+    const { input, stage, scope } = this.ctx;
+    this.glow = glow;
+    const point = (x: number, y: number, how: 'tap' | 'slide' | 'mouse') => {
+      if (this.phase.peek() !== 'bet') return;
+      const p = stage.onPlane(x, y);
+      this.show(p ? find(p.x, p.z, how) : null);
+    };
+    input.raw(scope, {
+      down: t => point(t.x, t.y, 'tap'),
+      move: t => { if (Math.hypot(t.dx, t.dy) > 6) point(t.x, t.y, 'slide'); },
+      up: () => {
+        const id = this.aim.peek();
+        if (id) this.put(id);
+        scope.run(async () => { await scope.wait(260); if (this.aim.peek() === id) this.show(null); });
+      },
+      hover: at => { if (at) point(at.x, at.y, 'mouse'); else this.show(null); },
+    });
+  }
+  show(id: string | null) {
+    if (id === this.aim.peek()) return;
+    this.aim.value = id;
+    this.glow(id);
+    this.ctx.stage.dirty();
   }
 
   pickChip(v: number) { this.chip.value = v; setPref(`${this.key}.chip`, v); }
@@ -59,6 +92,7 @@ export abstract class Casino {
     this.bets.lock();
     this.phase.value = 'busy';
     this.shout.value = null;
+    this.show(null);
     this.ctx.scope.run(async () => {
       await this.round();
       this.bets.unlock();

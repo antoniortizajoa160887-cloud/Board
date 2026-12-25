@@ -35,6 +35,17 @@ export function playCoup(next: () => Card): Coup {
 }
 
 export type BacBet = 'player' | 'banker' | 'tie';
+export type PairBet = 'playerPair' | 'bankerPair';
+
+/** Whether the first two cards of a hand have the same rank. */
+export const isPair = (cs: Card[]) => cs.length >= 2 && cs[0].rank === cs[1].rank;
+
+/** The profit of a bet: null when it is lost, 0 when it comes back. */
+export function bacProfit(bet: BacBet | PairBet, amount: number, c: Coup): number | null {
+  if (bet === 'playerPair' || bet === 'bankerPair') return isPair(bet === 'playerPair' ? c.player : c.banker) ? amount * 11 : null;
+  const back = bacPayout(bet, amount, c.winner);
+  return back ? back - amount : null;
+}
 
 /** Chips returned for a bet (stake included). Banker pays 19 to 20 (5% fee). Player and banker bets push on a tie. */
 export function bacPayout(bet: BacBet, amount: number, winner: Coup['winner']): number {

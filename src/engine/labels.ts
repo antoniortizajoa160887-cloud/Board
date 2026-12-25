@@ -26,6 +26,9 @@ export class Labels {
     stage.onDraw(() => this.place());
   }
 
+  /** Hides all of them for a while, for a look from close by. */
+  veil(on: boolean) { this.root.classList.toggle('veiled', on); }
+
   /** `up` lifts the label above the point, in world units. */
   add(scope: Scope, at: THREE.Object3D | THREE.Vector3, cls = '', up = 0): Label {
     const el = document.createElement('div');

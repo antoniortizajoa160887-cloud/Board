@@ -42,6 +42,8 @@ svg { display: block; flex: none; }
 #backdrop, #gl, #labels, #ui, #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 #gl { touch-action: none; }
 #labels, #fx { pointer-events: none; overflow: hidden; }
+#labels { transition: opacity .25s; }
+#labels.veiled { opacity: 0; }
 #ui { pointer-events: none; }
 #ui :is(button, input, a, .sheet, .dock-in, .on-table, .hall-scroll, .scroll) { pointer-events: auto; }
 
