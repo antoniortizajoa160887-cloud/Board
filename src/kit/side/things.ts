@@ -1,14 +1,14 @@
-/** The solid things on Zip's way: blocks, boards, thorns, springs, arrows, fire nozzles, hanging stones, lanterns, floors that move and the golden shell at the end. */
+/** The solid things on a way seen from the side: blocks, boards, thorns, springs, arrows, fire nozzles, hanging stones, lanterns, floors that move and the golden shell at the end. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { scallop } from '../../kit/beach';
-import { Forge, glowing } from '../../kit/forge';
-import { gold, mix, paint, type G } from '../../kit/paint';
-import { satin } from '../../kit/shapes';
-import { Swarm } from '../../kit/swarm';
-import { starPath } from '../../kit/treats';
+import { scallop } from '../beach';
+import { Forge, glowing } from '../forge';
+import { gold, mix, paint, type G } from '../paint';
+import { satin } from '../shapes';
+import { Swarm } from '../swarm';
+import { starPath } from '../treats';
 import { ropeY, type Rope } from '../../rules/zip';
-import type { WorldLook } from './worlds';
+import type { WorldLook } from './look';
 
 const cells = (cols: number, rows: number, size: number, draws: ((g: G, s: number) => void)[]) => paint(cols * size, rows * size, g => draws.forEach((draw, i) => { g.save(); g.translate((i % cols) * size, Math.floor(i / cols) * size); g.beginPath(); g.rect(0, 0, size, size); g.clip(); draw(g, size); g.restore(); }), { mip: true });
 

@@ -1,18 +1,22 @@
-/** One level of Zip as a place: land, far hills, water, plants, and everything that stands, hangs, swings or burns there. */
+/** A level seen from the side as a place: land, far hills, water, plants, and everything that stands, hangs, swings or burns there. */
 import * as THREE from 'three';
 import { texture } from '../../engine/assets';
-import { Creature } from '../../kit/creature';
-import { Land, type Lamp } from '../../kit/land';
-import type { Lights } from '../../kit/lights';
-import type { Swarm } from '../../kit/swarm';
-import { pickThing, Things, Vista, wind } from '../../kit/vista';
+import { Creature } from '../creature';
+import { Land, type Lamp } from '../land';
+import type { Lights } from '../lights';
+import type { Swarm } from '../swarm';
+import { pickThing, Things, Vista, wind } from '../vista';
 import { makeRng } from '../../rules/rng';
 import { AIR, BONUS, CRATE, liftX, liftY, LOOSE, PLANK, ROCK, SPENT, type Grid } from '../../rules/tiles';
-import { JET_ALL, JET_ON, JET_TALL, jetPhase, type Level, type Run } from '../../rules/zip';
-import { pearlSkin } from '../pearl-diver/sea';
+import { JET_ALL, JET_ON, JET_TALL, jetPhase, type Level } from '../../rules/zip';
+import { pearlSkin } from '../../games/pearl-diver/sea';
 import { arrowSwarm, BLOCK, blockSwarm, boardSwarm, floater, hangingStone, Lantern, nozzle, Shell, Spring, thornSwarm, wire } from './things';
-import { LOOKS, SHINE, type WorldLook } from './worlds';
-import { Forge } from '../../kit/forge';
+import { SHINE, type WorldLook } from './look';
+import { Forge } from '../forge';
+
+/** What a place is built from, and what it needs to know of the run on it. */
+export type Site = Pick<Level, 'grid' | 'props' | 'ropes' | 'lifts' | 'deep'>;
+export interface Ride { grid: Grid; level: Site; crumbs: readonly { x: number; y: number; t: number }[]; props: Float32Array; hero: { x: number }; state: string; time: number }
 
 /** Ground that runs flat for a while: from tile x0 to x1, its surface at y. */
 interface Flat { x0: number; x1: number; y: number }
@@ -34,7 +38,7 @@ export class Place extends THREE.Group {
   private readonly nudged: { x: number; y: number; t: number }[] = [];
   private time = 0; private readonly tint = new THREE.Color();
 
-  private constructor(readonly level: Level, readonly look: WorldLook, land: Land, vista: Vista, plants: THREE.Object3D[], ground: THREE.Texture, turtles: Creature[]) {
+  private constructor(readonly level: Site, readonly look: WorldLook, land: Land, vista: Vista, plants: THREE.Object3D[], ground: THREE.Texture, turtles: Creature[]) {
     super(); this.land = land; this.vista = vista; this.skin = (look.land.trim.thick ?? 0.07) * 0.8; this.add(vista, land, ...plants);
     this.add(this.blocks = blockSwarm(look), this.boards = boardSwarm(look), this.arrows = arrowSwarm());
     const spikes = level.props.filter(p => p.kind === 'spike'); if (spikes.length) { const s = thornSwarm(look, spikes.length); s.begin(); for (const p of spikes) s.put(0, p.x, p.y + this.skin * 0.5, 0.1); s.done(); this.add(s); }
@@ -49,8 +53,9 @@ export class Place extends THREE.Group {
     level.lifts.forEach((_, i) => { const turtle = turtles[i] ?? null, o = turtle ?? floater(look, ground); this.lifts.push({ o, turtle }); this.add(o); });
   }
 
-  static async make(level: Level, world: number, n: number) {
-    const look = LOOKS[world], { grid } = level, rng = makeRng(world * 7 + n + 3), things = new Things();
+  /** `seed` decides where the plants stand. */
+  static async make(level: Site, look: WorldLook, seed: number) {
+    const { grid } = level, rng = makeRng(seed), things = new Things();
     const [ground, , turtles] = await Promise.all([texture(`${look.ground}.webp`, { repeat: true }), things.load([...look.behind, ...look.before, ...look.vista.ridges.flatMap(r => r.things)].map(t => t[0])), look.lift === 'turtle' ? Promise.all(level.lifts.map(() => Creature.make('turtle', 2.9))) : Promise.resolve([])]);
     // Plants and ruins behind the path, tufts before it. What shines there lights the ground around.
     const plants: THREE.Object3D[] = [], lamps: Lamp[] = [], up = look.land.trim.thick ?? 0.07, taken = level.props.filter(p => p.kind !== 'stone'), { behind, before, every } = look;
@@ -80,7 +85,7 @@ export class Place extends THREE.Group {
   hop(i: number) { this.hops.set(i, 0); }
 
   /** `x0`–`x1` = what the picture shows. */
-  tick(run: Run, dt: number, x0: number, x1: number, y0: number, y1: number, lights: Lights) {
+  tick(run: Ride, dt: number, x0: number, x1: number, y0: number, y1: number, lights: Lights) {
     const t = (this.time += dt), { grid, level } = run, { blocks, boards, arrows, look } = this; wind.value += dt;
     for (let i = this.nudged.length - 1; i >= 0; i--) if ((this.nudged[i].t += dt) > 0.25) this.nudged.splice(i, 1);
     const a = Math.max(0, Math.floor(x0)), b = Math.min(grid.w - 1, Math.ceil(x1)), c = Math.max(0, Math.floor(y0)), d = Math.min(grid.h - 1, Math.ceil(y1)), pulse = 0.12 + 0.1 * Math.sin(t * 4);

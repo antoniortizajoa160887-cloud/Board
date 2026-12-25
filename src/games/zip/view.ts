@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import type { Scope } from '../../engine/clock';
 import { dispose, type Stage } from '../../engine/stage';
-import { Actor } from '../../kit/actor';
 import { scallop } from '../../kit/beach';
 import { Burst, splash } from '../../kit/burst';
 import { Creature } from '../../kit/creature';
@@ -10,13 +9,15 @@ import { glowing } from '../../kit/forge';
 import { glass } from '../../kit/globe';
 import { Iris } from '../../kit/iris';
 import { Lights, Sparks } from '../../kit/lights';
+import { Otter } from '../../kit/side/otter';
+import { Place } from '../../kit/side/place';
 import { satin } from '../../kit/shapes';
 import { Swarm } from '../../kit/swarm';
 import { TREATS, type Treat } from '../../kit/treats';
 import { puffed, ropeY, RUN, type Event, type Foe, type FoeKind, type Level, type Run } from '../../rules/zip';
-import { Place } from './place';
+import { LOOKS } from './worlds';
 
-const F = 26, TAN = Math.tan((F / 2) * (Math.PI / 180)), SIZE = 1.56;
+const F = 26, TAN = Math.tan((F / 2) * (Math.PI / 180));
 /** The creatures: how big, whether they stand on the ground, and how much their own colours shine. */
 const POOL: Record<FoeKind, { kind: 'crab' | 'jelly' | 'puffer' | 'bot'; size: number; sit: boolean; shine: number }> = { crab: { kind: 'crab', size: 1.14, sit: true, shine: 0.16 }, jelly: { kind: 'jelly', size: 1.12, sit: false, shine: 0 }, puffer: { kind: 'puffer', size: 1.12, sit: false, shine: 0.3 }, robot: { kind: 'bot', size: 1.24, sit: true, shine: 0.4 } };
 /** Jellyfish wear another colour in every world. */
@@ -32,30 +33,25 @@ export class ZipView extends THREE.Group {
   readonly sparks = new Sparks(0.75, 280);
   /** Where the camera looks. */
   readonly look = { x: 0, y: 0 };
-  private readonly body = new THREE.Group(); private readonly lights = new Lights(520); private readonly dust = new Burst(200); private readonly iris = new Iris();
+  private readonly lights = new Lights(520); private readonly dust = new Burst(200); private readonly iris = new Iris();
   private readonly pearls: Swarm; private readonly bits: Swarm; private readonly chips: Bit[] = []; private treasures: (THREE.Object3D | null)[] = []; private readonly flying: { x: number; y: number; t: number }[] = [];
-  private readonly herd = new Map<FoeKind, Beast[]>(); private giant: Creature | null = null; private readonly shell: THREE.Mesh; private readonly grip: THREE.Group;
-  private readonly feet: THREE.Object3D[]; private readonly rest: number;
-  private time = 0; private yaw = 1.2; private tall = 1; private stretch = 0; private spin = 0; private lead = 1; private base = 0; private fast = 0; private still = 0; private drop = 0; private lean = 0; private bubble = 0; private roar = 0;
+  private readonly herd = new Map<FoeKind, Beast[]>(); private giant: Creature | null = null; private readonly grip: THREE.Group;
+  private time = 0; private lead = 1; private base = 0; private fast = 0; private still = 0; private roar = 0;
   private readonly at = new THREE.Vector3(); private readonly to = new THREE.Vector3(); private readonly p = new THREE.Vector3(); private readonly hold = new THREE.Vector3();
 
-  private constructor(readonly hero: Actor) {
-    super(); hero.scale.setScalar(SIZE / 1.3); this.body.add(hero);
-    // He is dark, and the worlds are bright: his own colours shine a little by themselves.
-    hero.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!m?.map) return; const own = m.clone(); own.emissive.set('#ffffff'); own.emissiveMap = m.map; own.emissiveIntensity = 0.28; (o as THREE.Mesh).material = own; });
-    this.feet = ['LeftFoot', 'RightFoot'].map(n => hero.getObjectByName(n)!); hero.updateMatrixWorld(true); this.rest = Math.min(...this.feet.map(f => f.getWorldPosition(this.p).y));
+  private constructor(readonly zip: Otter) {
+    super();
     this.pearls = new Swarm(new THREE.SphereGeometry(0.25, 22, 16), new THREE.MeshStandardMaterial({ color: '#ffdf86', roughness: 0.16, metalness: 0.12, emissive: '#c87a10', emissiveIntensity: 0.42 }), 90); this.pearls.castShadow = true;
     this.bits = new Swarm(new THREE.BoxGeometry(0.42, 0.13, 0.16), new THREE.MeshStandardMaterial({ color: '#b9783f', roughness: 0.6 }), 60); this.bits.castShadow = true;
-    this.shell = new THREE.Mesh(new THREE.SphereGeometry(0.92, 32, 24), glass('#1d5f9c', 1.3)); this.shell.visible = false;
     // The hook he holds on a wire.
     this.grip = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 8, 22).translate(0, 0.02, 0), satin('#ffc94a')), bar = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.34, 4, 8).rotateX(Math.PI / 2).translate(0, -0.16, 0), satin('#e2563c')); this.grip.add(ring, bar); this.grip.visible = false;
-    this.add(this.body, this.pearls, this.bits, this.shell, this.grip, this.dust, this.lights, this.iris);
+    this.add(zip, this.pearls, this.bits, this.grip, this.dust, this.lights, this.iris);
   }
-  static async make(scope: Scope) { return new ZipView(await Actor.make(scope, 'zip')); }
+  static async make(scope: Scope) { return new ZipView(await Otter.make(scope)); }
 
   /** Builds another level; the picture should be shut meanwhile. */
   async lay(level: Level, world: number, n: number, stage: Stage) {
-    const kinds = [...new Set(level.foes.map(f => f.kind))].filter(k => !this.herd.has(k)), place = await Place.make(level, world, n);
+    const kinds = [...new Set(level.foes.map(f => f.kind))].filter(k => !this.herd.has(k)), place = await Place.make(level, LOOKS[world], world * 7 + n + 3);
     await Promise.all(kinds.map(async k => { const { kind, size, sit, shine } = POOL[k], list = await Promise.all([0, 1, 2, 3, 4].map(() => Creature.make(kind, size))); this.herd.set(k, list.map(c => { const box = new THREE.Box3().setFromObject(c); c.visible = false; if (shine) c.shine(shine); this.add(c); return { c, foe: -1, half: sit ? -box.min.y : 0, base: c.scale.x, flat: 0 }; })); }));
     for (const b of this.herd.get('jelly') ?? []) b.c.tint(JELLIES[world], 0.3);
     if (level.chase && !this.giant) { this.giant = await Creature.make('puffer', 6); this.add(this.giant); } if (this.giant) this.giant.visible = level.chase > 0;
@@ -70,7 +66,7 @@ export class ZipView extends THREE.Group {
 
   /** A new run on the same or another level. */
   start(run: Run) {
-    this.run = run; const h = run.hero; this.look.x = h.x + 2; this.base = h.y; this.look.y = h.y + 2; this.yaw = 0.5; this.lead = 1; this.still = 0; this.fast = 0; this.chips.length = 0; this.flying.length = 0; this.sparks.clear(); this.dust.empty(); this.hero.settle('idle');
+    this.run = run; const h = run.hero; this.look.x = h.x + 2; this.base = h.y; this.look.y = h.y + 2; this.lead = 1; this.still = 0; this.fast = 0; this.chips.length = 0; this.flying.length = 0; this.sparks.clear(); this.dust.empty(); this.zip.calm();
     for (const list of this.herd.values()) for (const b of list) { b.foe = -1; b.c.visible = false; }
     this.treasures.forEach(t => { if (t) t.visible = true; });
   }
@@ -92,18 +88,18 @@ export class ZipView extends THREE.Group {
 
   // ---- what happens ------------------------------------------------------------------------------
   happen(e: Event, stage: Stage) {
-    const { sparks, dust, p, place } = this, { look } = place, smoke = (n: number, wide = 0.7, up = 0.5, x = e.x, y = e.y) => dust.spray(n, p.set(x, y + 0.08, 0.4), new THREE.Vector3(0, up, 0), 1.3, wide, { color: look.dust, size: 0.34, grow: 1.9, ms: 420, alpha: 0.55 });
+    const { sparks, dust, p, place, zip } = this, { look } = place, smoke = (n: number, wide = 0.7, up = 0.5, x = e.x, y = e.y) => dust.spray(n, p.set(x, y + 0.08, 0.4), new THREE.Vector3(0, up, 0), 1.3, wide, { color: look.dust, size: 0.34, grow: 1.9, ms: 420, alpha: 0.55 });
     switch (e.what) {
-      case 'jump': this.stretch = 0.24; smoke(5); break;
-      case 'jet': this.stretch = 0.3; sparks.spray(e.x, e.y, '#ffb45a', 14, 3.2, 1.2); sparks.ring(e.x, e.y, '#ffd38a', 1.9); smoke(4); this.spin = Math.PI * 2; break;
-      case 'land': this.stretch = -Math.min(0.34, 0.06 + e.n * 0.016); if (e.n > 9) smoke(Math.min(12, e.n * 0.7), 0.9, 0.35); break;
-      case 'turbo': this.stretch = 0.14; sparks.ring(e.x, e.y + 0.5, '#7df3ff', 2.4); sparks.spray(e.x - e.n * 0.3, e.y + 0.5, '#7df3ff', 12, 3, 1); break;
+      case 'jump': zip.stretch = 0.24; smoke(5); break;
+      case 'jet': zip.stretch = 0.3; sparks.spray(e.x, e.y, '#ffb45a', 14, 3.2, 1.2); sparks.ring(e.x, e.y, '#ffd38a', 1.9); smoke(4); zip.spin = Math.PI * 2; break;
+      case 'land': zip.stretch = -Math.min(0.34, 0.06 + e.n * 0.016); if (e.n > 9) smoke(Math.min(12, e.n * 0.7), 0.9, 0.35); break;
+      case 'turbo': zip.stretch = 0.14; sparks.ring(e.x, e.y + 0.5, '#7df3ff', 2.4); sparks.spray(e.x - e.n * 0.3, e.y + 0.5, '#7df3ff', 12, 3, 1); break;
       case 'bonk': sparks.spray(e.x, e.y, '#fff3d0', 6, 2.4); place.nudge(e.x, e.y); break;
       case 'crate': this.split(e.x, e.y); smoke(6, 0.9); break;
       case 'bonus': place.nudge(e.x, e.y); sparks.spray(e.x, e.y + 0.7, '#ffd35c', 16, 3.4, 1.3); for (let i = 0; i < 5; i++) this.flying.push({ x: e.x + (i - 2) * 0.35, y: e.y + 0.9 + Math.abs(Math.sin(i * 2)) * 0.5, t: -i * 0.05 }); break;
       case 'crumble': smoke(4, 0.5, -0.2); break;
-      case 'spring': place.hop(e.n); this.stretch = 0.36; sparks.ring(e.x, e.y + 0.6, look.thorn[1], 2.2); smoke(5); break;
-      case 'boost': this.stretch = 0.16; sparks.ring(e.x, e.y + 0.5, look.accent, 2.6); break;
+      case 'spring': place.hop(e.n); zip.stretch = 0.36; sparks.ring(e.x, e.y + 0.6, look.thorn[1], 2.2); smoke(5); break;
+      case 'boost': zip.stretch = 0.16; sparks.ring(e.x, e.y + 0.5, look.accent, 2.6); break;
       case 'lantern': sparks.spray(e.x + 0.42, e.y + 2, '#ffcf6a', 26, 3.6, 1.5); sparks.ring(e.x + 0.42, e.y + 2, '#fff0c0', 4); break;
       case 'goal': sparks.ring(e.x, e.y + 1.1, '#fff0c0', 6); for (const c of ['#ffd35c', '#ff8ac0', '#7df3ff']) sparks.spray(e.x, e.y + 1.2, c, 16, 5, 1.6); break;
       case 'shake': smoke(5, 0.5, -0.4, e.x, e.y - 0.3); break;
@@ -113,9 +109,9 @@ export class ZipView extends THREE.Group {
       case 'magnet': case 'shield': case 'star': case 'heart': sparks.spray(e.x, e.y, GLOW[e.what], 18, 3.4, 1.3); sparks.ring(e.x, e.y, GLOW[e.what], 2.8); break;
       case 'out': sparks.spray(e.x, e.y + 0.4, '#fff3d0', 14, 3.4, 1.3); sparks.ring(e.x, e.y + 0.4, '#ffd98a', 2); smoke(6, 1); break;
       case 'pop': sparks.ring(e.x, e.y + 0.5, '#9fe0ff', 2.8); sparks.spray(e.x, e.y + 0.5, '#bfeaff', 18, 4, 1.2); break;
-      case 'hurt': case 'bite': this.stretch = -0.2; this.spin = -Math.PI * 2; sparks.spray(e.x, e.y + 0.6, '#ff8a8a', 14, 3.6, 1.3); stage.shake(e.what === 'bite' ? 0.3 : 0.16, 300); break;
+      case 'hurt': case 'bite': zip.stretch = -0.2; zip.spin = -Math.PI * 2; sparks.spray(e.x, e.y + 0.6, '#ff8a8a', 14, 3.6, 1.3); stage.shake(e.what === 'bite' ? 0.3 : 0.16, 300); break;
       case 'fall': splash(dust, p.set(e.x, place.sea(e.x), 1.2), 2.4); break;
-      case 'back': this.stretch = -0.15; sparks.ring(e.x, e.y + 0.6, '#bfeaff', 2.6); sparks.spray(e.x, e.y + 0.6, '#dff6ff', 14, 3, 1); break;
+      case 'back': zip.stretch = -0.15; sparks.ring(e.x, e.y + 0.6, '#bfeaff', 2.6); sparks.spray(e.x, e.y + 0.6, '#dff6ff', 14, 3, 1); break;
       case 'wind': sparks.ring(e.x, e.y + 0.5, '#ff8a5a', 1.4); break;
     }
   }
@@ -127,7 +123,7 @@ export class ZipView extends THREE.Group {
   draw(stage: Stage, dt: number) {
     const { run, lights, place } = this, { halfWide, halfTall } = this.camera(stage, dt), { x: cx, y: cy } = this.look, x0 = cx - halfWide * 1.15 - 1.5, x1 = cx + halfWide * 1.15 + 1.5, below = stage.height / Math.max(1, stage.safe.h), t = (this.time += dt);
     lights.begin(); place.tick(run, dt, x0, x1, cy - halfTall * (2 * below - 1) - 2, cy + halfTall * (2 * below - 1) + 2, lights);
-    this.items(run, dt, x0, x1); this.beasts(run, dt, x0, x1); this.zip(run, dt);
+    this.items(run, dt, x0, x1); this.beasts(run, dt, x0, x1); this.otter(run, dt);
     // Splinters.
     const { bits, chips } = this; bits.begin(); for (let i = chips.length - 1; i >= 0; i--) { const c = chips[i]; c.t += dt; if (c.t > 1.1) { chips.splice(i, 1); continue; } c.vy -= 24 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.a += dt * 9; c.b += dt * 7; bits.put(0, c.x, c.y, c.z, { s: c.s * Math.min(1, (1.1 - c.t) * 4), rx: c.b, rz: c.a }); } bits.done();
     if (this.giant && run.chase) this.monster(this.giant, run.chase, stage, dt, t, cx - halfWide);
@@ -180,8 +176,8 @@ export class ZipView extends THREE.Group {
   }
 
   // ---- Zip himself -------------------------------------------------------------------------------
-  private zip(run: Run, dt: number) {
-    const h = run.hero, { hero, body, lights, p, sparks, place } = this, t = this.time, speed = Math.abs(h.vx), rope = h.rope >= 0, high = run.state === 'carry' ? Math.max(h.y, place.sea(h.x) - 0.25) : h.y, air = run.state === 'run' && !h.ground && !rope; let yaw = h.dir * 1.25, lean = 0, look = false;
+  private otter(run: Run, dt: number) {
+    const h = run.hero, { lights, p, sparks, place, zip } = this, { hero } = zip, t = this.time, speed = Math.abs(h.vx), rope = h.rope >= 0, high = run.state === 'carry' ? Math.max(h.y, place.sea(h.x) - 0.25) : h.y, air = run.state === 'run' && !h.ground && !rope; let yaw = h.dir * 1.25, lean = 0, look = false;
     if (run.state === 'won') { yaw = 0.15; hero.settle('victory'); }
     else if (run.state === 'out') { yaw = 0.2; hero.settle('shrug'); }
     else if (run.state === 'carry') { hero.freeze('jump', 0.64); yaw = h.dir * 0.7; lean = Math.sin(t * 5) * 0.2; }
@@ -191,27 +187,22 @@ export class ZipView extends THREE.Group {
     else if (speed > 0.8) { hero.settle('run'); hero.pace(clamp(speed / RUN, 0.45, 1.9) * 1.55); lean = -h.dir * clamp((speed - RUN) * 0.03, 0, 0.2); }
     else { look = true; yaw = h.dir * 0.75; this.still += dt; if (this.still > 7 && this.still < 7.1) { hero.play(Math.random() < 0.5 ? 'wave' : 'dance', { times: 1 }); this.still = 7.2; } else if (this.still < 7) hero.settle('idle'); else { yaw = 0.2; if (this.still > 16) this.still = 0; } }
     if (!look) this.still = 0; if (h.turbo > 0 || h.boost > 0 || h.star > 0) lean -= h.dir * 0.08;
-    // Turning, leaning, stretching.
-    this.yaw += (yaw - this.yaw) * damp(dt, 15); this.lean += (lean - this.lean) * damp(dt, 14); if (this.spin) { const step = Math.sign(this.spin) * Math.min(Math.abs(this.spin), dt * 17); this.spin -= step; }
-    this.stretch += (0 - this.stretch) * damp(dt, 9); this.tall += (1 + this.stretch - this.tall) * damp(dt, 26); const s = this.tall, thin = 1 / Math.sqrt(s);
-    const slope = h.ground ? clamp(h.tilt, -1, 1) * 0.32 : 0, flick = h.safe > 0 && run.state === 'run' && Math.sin(t * 34) < -0.25;
-    body.position.set(h.x, high + place.skin * (h.ground ? 1 : 0.6), 0); body.scale.set(thin, s, thin); body.rotation.set(0, 0, this.lean + slope + h.dir * -this.spin); body.visible = !flick;
-    if (this.spin) { const a = h.dir * -this.spin; body.position.x += Math.sin(a) * 0.62; body.position.y += 0.62 * (1 - Math.cos(a)); }
-    hero.rotation.y = this.yaw; hero.updateMatrixWorld(true);
-    // The jump lifts its own feet; the rules decide how high he is.
-    const frozen = air || rope || run.state === 'carry', low = Math.min(...this.feet.map(f => hero.worldToLocal(f.getWorldPosition(p)).y)) - this.rest / hero.scale.y; this.drop += ((frozen ? low * hero.scale.y : 0) - this.drop) * damp(dt, 24); hero.position.y = -this.drop;
+    zip.stand(dt, {
+      x: h.x, y: high + place.skin * (h.ground ? 1 : 0.6), dir: h.dir, yaw, lean, slope: h.ground ? clamp(h.tilt, -1, 1) * 0.32 : 0, frozen: air || rope || run.state === 'carry',
+      show: !(h.safe > 0 && run.state === 'run' && Math.sin(t * 34) < -0.25), bubble: run.state === 'carry' ? 1 : h.shield ? 0.92 : 0,
+    });
     // Hands on the wire.
     this.grip.visible = rope; if (rope) { const r = run.level.ropes[h.rope], x = h.x + h.dir * 0.12, y = ropeY(r, x); this.grip.position.set(x, y, 0.02); this.hold.set(x, y - 0.18, 0.1); hero.reach(this.hold); if (Math.random() < dt * 50) sparks.spray(x, y, '#ffe9a0', 1, 2.4, 0.8); } else hero.reach(null);
     if (place.look.halo) lights.dot(h.x, high + 0.66, -0.5, 3, '#8fdcff', place.look.halo);
     // Fire under the shoes.
-    const jets = h.hover ? 1 : air && h.jets === 0 && h.vy > 0 ? 0.9 : h.turbo > 0 || h.boost > 0 ? 0.7 : 0, away = h.turbo > 0 || h.boost > 0 ? h.dir * Math.PI / 2 : Math.PI + this.lean;
-    if (jets) for (const f of this.feet) { f.getWorldPosition(p); const j = 0.85 + Math.random() * 0.3, dx = away === Math.PI + this.lean ? 0 : -h.dir * 0.32; lights.flame(p.x + dx, p.y - (dx ? 0 : 0.36), p.z + 0.12, 0.6 * jets * j, away, '#ff9a3a', 0.95, 1.7); lights.flame(p.x + dx * 0.6, p.y - (dx ? 0 : 0.2), p.z + 0.14, 0.34 * jets, away, '#fff0b8', 0.95, 1.5); lights.dot(p.x, p.y - 0.1, p.z, 1.3 * jets, '#ff7a2a', 0.4); }
+    const jets = h.hover ? 1 : air && h.jets === 0 && h.vy > 0 ? 0.9 : h.turbo > 0 || h.boost > 0 ? 0.7 : 0, side = h.turbo > 0 || h.boost > 0;
+    if (jets) zip.jets(lights, jets, side ? h.dir : 0);
     if (h.hover && Math.random() < dt * 26) this.dust.puff({ at: p.set(h.x + (Math.random() - 0.5) * 0.4, h.y - 0.3, 0.2), go: new THREE.Vector3(0, -1.6, 0), color: '#ffffff', size: 0.24, grow: 2, ms: 380, alpha: 0.35 });
     if (h.turbo > 0 || h.boost > 0) for (let i = 1; i < 4; i++) lights.dot(h.x - h.dir * i * 0.34, h.y + 0.62, -0.1, 1.5 - i * 0.24, '#4fdcff', 0.34 - i * 0.07);
     if (h.ground && speed > 6 && Math.random() < dt * 14) this.dust.puff({ at: p.set(h.x - h.dir * 0.3, h.y + 0.1, 0.35), go: new THREE.Vector3(-h.dir * 0.7, 0.5, 0), color: place.look.dust, size: 0.26, grow: 2, ms: 380, alpha: 0.42 });
     if (h.star > 0) { const c = ['#ffd35c', '#ff8ac0', '#7df3ff', '#b6ff8a'][Math.floor(t * 12) % 4]; lights.dot(h.x, h.y + 0.62, -0.2, 2.9, c, h.star < 1.5 && Math.sin(t * 20) < 0 ? 0.15 : 0.55); if (Math.random() < dt * 40) sparks.spray(h.x - h.dir * 0.3, h.y + Math.random() * 1.2, c, 1, 1.4, 1.2); }
     if (h.magnet > 0) for (let i = 0; i < 2; i++) { const k = 1 - ((t * 0.9 + i / 2) % 1); lights.ring(h.x, h.y + 0.6, 0.3, 0.8 + k * 5, '#ff8a9a', (1 - k) * (h.magnet < 2 && Math.sin(t * 20) < 0 ? 0.1 : 0.4)); }
     // The bubble: his shield, or what brings him back.
-    const round = run.state === 'carry' ? 1 : h.shield ? 0.92 : 0; this.bubble += (round - this.bubble) * damp(dt, 14); this.shell.visible = this.bubble > 0.03; if (this.shell.visible) { const w = 1 + Math.sin(t * 5) * 0.02; this.shell.position.set(h.x, high + 0.64, 0); this.shell.scale.set(this.bubble * w, this.bubble / w, this.bubble); lights.dot(h.x, high + 0.64, -0.6, 2.6, '#5fc4ff', 0.18 * this.bubble); }
+    if (zip.bubble > 0.03) lights.dot(h.x, high + 0.64, -0.6, 2.6, '#5fc4ff', 0.18 * zip.bubble);
   }
 }

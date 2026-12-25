@@ -34,7 +34,7 @@ export default async t => {
     const v = eel.view ?? Object.values(eel).find(o => o && o.urchins);
     if (want('urchin')) { const Mesh = v.bubble.constructor, Skin = v.bubble.material.constructor, one = new Mesh(v.urchins.geometry, new Skin({ vertexColors: true, roughness: 0.4 })); one.userData.box = [0, 0.05, 0, 0.62]; out.urchin = window.__still(one, { from: [0, 0.9, 0.7] }); }
     if (want('gift')) { const g = v.gifts[0].group; g.visible = true; for (const [k, i] of Object.entries(v.gifts[0].icons)) i.visible = k === 'shield'; g.position.set(0, 0, 0); g.scale.setScalar(1); g.rotation.set(0, 0, 0); g.userData = { box: [0, 0, 0, 0.5] }; out.gift = window.__still(g, { from: [0, 1, 0.75] }); }
-    if (want('lantern')) { const { Lantern } = await import('/src/games/zip/things.ts'), { LOOKS } = await import('/src/games/zip/worlds.ts'), l = new Lantern(LOOKS[0]); l.tick(0, 1); l.userData.box = [0.16, 1.62, -0.5, 1.22]; out.lantern = window.__still(l, { from: [0.25, 0.1, 1] }); }
+    if (want('lantern')) { const { Lantern } = await import('/src/kit/side/things.ts'), { LOOKS } = await import('/src/games/zip/worlds.ts'), l = new Lantern(LOOKS[0]); l.tick(0, 1); l.userData.box = [0.16, 1.62, -0.5, 1.22]; out.lantern = window.__still(l, { from: [0.25, 0.1, 1] }); }
     return out;
   }, only);
   mkdirSync(OUT, { recursive: true });
