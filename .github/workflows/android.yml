@@ -24,13 +24,23 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - run: npm ci
       - run: npm test
       - run: npm run build
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon -PversionCode=${{ github.run_number }}
+        shell: bash
+        # The library servers sometimes answer "too many requests"; only then it waits and tries again.
+        run: |
+          for try in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon -PversionCode=${{ github.run_number }} 2>&1 | tee build.log && exit 0
+            grep -qE 'Could not (GET|HEAD|resolve)|timed out' build.log || exit 1
+            sleep $((try * 60))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: lucky-lagoon-apk

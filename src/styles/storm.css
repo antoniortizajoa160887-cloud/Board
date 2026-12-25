@@ -1,0 +1,33 @@
+/* Storm Fort: the captains on the mission card, the bar with weapon and turtles, the captain's strength. Built on zip.css. */
+.storm-map { padding: 14px 16px 14px; }
+.storm-map ol { margin-top: 2px; } .storm-map ol::before { top: 35px; }
+.storm-map li { width: 78px; } .storm-map li button { width: 74px; height: 74px; overflow: visible; }
+.storm-map li button, .storm-map li.done button { background: radial-gradient(circle at 50% 26%, #6b7be0, #28347f 58%, #121945); box-shadow: inset 0 0 0 3px #f0bd57, inset 0 3px 10px rgb(255 255 255 / 30%), 0 5px 12px rgb(0 0 0 / 45%); }
+.storm-map li.done button { background: radial-gradient(circle at 50% 26%, #58d9c4, #137a78 58%, #0a3e49); }
+.storm-map li.shut button { background: radial-gradient(circle at 50% 24%, #46539f, #232d6b 60%, #131a47); box-shadow: inset 0 0 0 2px rgb(170 184 255 / 35%), 0 4px 10px rgb(0 0 0 / 45%); }
+.storm-map li img { width: 64px; height: 64px; } .storm-map li.shut img { filter: brightness(.18) saturate(.3); opacity: .8; } .storm-map li.shut button .ico { position: absolute; right: 0; bottom: 0; }
+.storm-map > p { display: block; min-height: 3em; margin: 5px 2px 6px; color: #d8deff; } .storm-map > p em { display: inline-block; margin-left: 8px; font-style: normal; color: #ffd98a; white-space: nowrap; }
+.storm-map .line-item { margin: 0 0 11px; text-align: left; }
+
+.storm-bar .hearts { gap: 1px; }
+.storm-times { color: #ffd35c !important; font-weight: 750; font-size: 1rem !important; }
+.storm-gun { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px; border-radius: 23px; background: rgb(9 13 44 / 74%); box-shadow: inset 0 0 0 1px var(--line); animation: pop .35s; }
+.storm-gun span { display: grid; gap: 4px; } .storm-gun i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 20%); } .storm-gun i.on { background: #ffd35c; box-shadow: 0 0 6px rgb(255 200 80 / 80%); }
+.storm-gun span { transform: scaleY(-1); }
+.storm-line { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 5px 6px 0; } .storm-line .zip-way { flex: 1; margin: 0; }
+.storm-turtles { display: flex; gap: 1px; padding: 1px 8px; border-radius: 16px; background: rgb(9 13 44 / 74%); box-shadow: inset 0 0 0 1px var(--line); } .storm-turtles img { filter: grayscale(1) brightness(.55); opacity: .65; } .storm-turtles img.on { filter: none; opacity: 1; animation: pop .45s; }
+.storm-boss { grid-column: 1 / -1; display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 8px; margin: 5px 4px 0; padding: 3px 14px 5px 6px; border-radius: 23px; background: rgb(9 13 44 / 80%); box-shadow: inset 0 0 0 1px rgb(255 140 120 / 55%); animation: pop .5s; }
+.storm-boss b { display: block; font-size: .9375rem; line-height: 1.2; color: #ffe3c9; } .storm-boss div span { display: block; height: 11px; margin-top: 2px; border-radius: 6px; overflow: hidden; background: rgb(255 255 255 / 15%); }
+.storm-boss span i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(#ff9a7a, #e0402f); transition: width .2s; } .storm-boss.dizzy span i { background: linear-gradient(#fff0a8, #f5b532); }
+
+/* The blue button sits above the other two, out of the way of a sliding thumb. */
+.storm-pads .pad-group:nth-of-type(2) { position: absolute; right: calc(var(--sr) + 26px); bottom: calc(var(--sb) + 104px); } .storm-pads .pad-group:nth-of-type(2) .pad { width: 58px; height: 58px; }
+.storm-pads .pad.coral { width: 82px; height: 82px; }
+
+@media (min-width: 900px) and (min-height: 501px) { .storm-boss { width: 440px; margin-inline: auto; } }
+@media (max-width: 380px) { .storm-map li { width: 70px; } .storm-map li button { width: 66px; height: 66px; } .storm-map li img { width: 56px; height: 56px; } .storm-map ol::before { top: 31px; } .storm-pads .pad.coral { width: 74px; height: 74px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .storm-map li { width: 70px; } .storm-map li button { width: 62px; height: 62px; } .storm-map li img { width: 54px; height: 54px; } .storm-map ol::before { top: 29px; } .storm-map > p { min-height: 0; font-size: .9375rem; } .storm-map .line-item { margin-bottom: 7px; }
+  .storm-line .zip-way { display: none; } .storm-line { justify-content: center; margin-top: 2px; } .storm-boss { width: 330px; margin-inline: auto; }
+  .storm-pads .pad-group:nth-of-type(2) { bottom: calc(var(--sb) + 94px); }
+}

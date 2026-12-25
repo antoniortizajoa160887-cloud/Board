@@ -2,14 +2,38 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#0b1030" />
-    <meta name="description" content="Lucky Lagoon: an original game hall with a play-chip casino." />
     <title>Lucky Lagoon</title>
+    <meta name="claude:search" content="Lucky Lagoon is a game hall in 3D with a casino, a card lounge, a harbor of board games and an arcade. Everything is played with free play chips that have no value. The games and their beginner instructions are in English and Spanish." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1030" />
+    <meta name="description" content="Lucky Lagoon: a 3D game hall with a play-chip casino, card games, board games and an arcade." />
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <style>
+      body { margin: 0; background: #070b24; }
+      #boot { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 22px; background: radial-gradient(circle at 50% 42%, #1d2766, #070b24 70%); color: #f7cf76; transition: opacity .45s; font: 400 34px/1 Limelight, Georgia, serif; }
+      #boot.gone { opacity: 0; pointer-events: none; }
+      #boot img { width: 128px; height: 128px; border-radius: 30px; box-shadow: 0 14px 44px rgba(0, 0, 0, .5); }
+      #boot .bar { display: block; width: 200px; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(0, 0, 0, .4); }
+      #boot .bar i { display: block; height: 100%; width: 6%; border-radius: 4px; background: #f7cf76; transition: width .3s; }
+      #boot p { display: none; margin: 0; max-width: 300px; text-align: center; font: 500 17px/1.4 Jost, system-ui, sans-serif; color: #f8efdc; }
+      #boot.failed .bar { display: none; }
+      #boot.failed p { display: block; }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="app">
+      <div id="backdrop"></div>
+      <canvas id="gl"></canvas>
+      <div id="labels"></div>
+      <div id="ui"></div>
+      <canvas id="fx"></canvas>
+    </div>
+    <div id="boot">
+      <img src="icons/icon-192.png" alt="" />
+      <span>Lucky Lagoon</span>
+      <span class="bar"><i></i></span>
+      <p>This device could not start the 3D graphics. Please update your browser and try again.<br /><br />Este dispositivo no pudo iniciar los gráficos 3D. Actualiza tu navegador y prueba otra vez.</p>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

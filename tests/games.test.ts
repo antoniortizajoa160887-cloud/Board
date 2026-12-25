@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from '../src/core/cards';
-import { handTotal, settle } from '../src/core/blackjack';
-import { evaluate } from '../src/core/poker';
-import { colorOf, payout, WHEEL_ORDER } from '../src/core/roulette';
-import { BALLS_PER_GAME, drawOrder, makeCard, PRIZE_PAYS, prizes } from '../src/core/bingo';
-import { makeRng } from '../src/core/rng';
+import type { Card } from '../src/rules/cards';
+import { handTotal, settle } from '../src/rules/blackjack';
+import { evaluate } from '../src/rules/poker';
+import { colorOf, covers, parseKey, payout, ratio, WHEEL_ORDER } from '../src/rules/roulette';
+import { betAt, spotOf } from '../src/games/roulette/layout';
 
 const c = (s: string): Card => {
   const r = s.slice(0, -1);
@@ -47,24 +46,22 @@ describe('roulette', () => {
     expect(payout({ red: 10, d0: 10 }, 0)).toBe(0);
     expect(payout({ c0: 10 }, 34)).toBe(30);
   });
-});
-
-describe('bingo', () => {
-  it('makes valid cards and pays back less than it costs on average', () => {
-    const rng = makeRng(9);
-    const card = makeCard(rng);
-    expect(card[12]).toBe(0);
-    expect(new Set(card).size).toBe(25);
-    let paid = 0;
-    const games = 20000;
-    for (let g = 0; g < games; g++) {
-      const k = makeCard(rng);
-      const called = new Set(drawOrder(rng).slice(0, BALLS_PER_GAME));
-      for (const p of prizes(k, called)) paid += PRIZE_PAYS[p];
+  it('pays bets on several numbers by how many they cover', () => {
+    expect(payout({ 'i17.20': 10 }, 20)).toBe(180);
+    expect(payout({ 'i16.17.18': 10 }, 16)).toBe(120);
+    expect(payout({ 'i0.1.2.3': 10 }, 0)).toBe(90);
+    expect(payout({ 'i13.14.15.16.17.18': 10 }, 18)).toBe(60);
+    expect(payout({ 'i17.20': 10 }, 21)).toBe(0);
+  });
+  it('finds every bet where its chips lie, and the house keeps the same edge on all of them', () => {
+    const keys = new Set<string>();
+    for (let x = -1.65; x < 1.6; x += 0.02) for (let z = -2.7; z < 3; z += 0.02) { const k = betAt(x, z); if (k) keys.add(k); }
+    // 37 numbers, 3 + 57 splits, 2 + 12 streets, 1 + 22 corners, 11 six-lines, 3 dozens, 3 columns, 6 even bets.
+    expect(keys.size).toBe(37 + 60 + 14 + 23 + 11 + 12);
+    for (const k of keys) {
+      const s = spotOf(k), b = parseKey(k);
+      expect(betAt(s.x, s.z)).toBe(k);
+      expect(covers(b).length * (ratio(b) + 1)).toBe(36);
     }
-    const rtp = paid / games;
-    console.log('bingo rtp', rtp);
-    expect(rtp).toBeGreaterThan(0.8);
-    expect(rtp).toBeLessThan(1);
   });
 });

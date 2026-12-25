@@ -1,7 +1,7 @@
 {
   "name": "lucky-lagoon",
   "private": true,
-  "version": "1.4.1",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,10 +11,14 @@
     "typecheck": "tsc --noEmit",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "icons": "node tools/make-icons.mjs"
+    "icons": "python3 tools/make-icons.py"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/three": "^0.188.0",
     "typescript": "^5.9.3",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
@@ -23,6 +27,12 @@
     "@capacitor/android": "^8.6.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.0",
-    "@capacitor/haptics": "^8.0.2"
+    "@capacitor/haptics": "^8.0.2",
+    "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource/limelight": "^5.3.1",
+    "@preact/signals": "^2.12.0",
+    "cannon-es": "^0.20.0",
+    "preact": "^11.3.0",
+    "three": "^0.188.0"
   }
 }

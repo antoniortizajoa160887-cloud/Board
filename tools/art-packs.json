@@ -1,0 +1,26 @@
+[
+ {
+  "name": "rebuild-2.0",
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/2ff0c64c-0b0d-4437-87ee-34f2a0841e9a.zip",
+  "sha256": "f54fbe95510ffcbdd8e3d27edb01e8260764ffdd7ce2a4e63b5caa30c35c1ac5",
+  "folders": {"raw": "tools/raw", "scripts": "tools/models"}
+ },
+ {
+  "name": "rebuild-2.0-b",
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/2f288447-4496-458c-ad5e-50ddf82bd661.zip",
+  "sha256": "c01c924458a1c57f3bb61669a166f302dc25c6e440234689e0169d067c06bc90",
+  "folders": {"scripts": "tools/models"}
+ },
+ {
+  "name": "rebuild-2.0-c",
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/3de71618-069e-4f03-afb4-005cd493f861.zip",
+  "sha256": "a45134b0b8e82b748292624d6b9ce179c09c279d343be52cf41ab4ef122f5065",
+  "folders": {"scripts": "tools/models"}
+ },
+ {
+  "name": "rebuild-2.0-d",
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/85364669-d359-4857-89f8-5a4d054165ba.zip",
+  "sha256": "3756a4118831b7777de76aeef0d4ea219d7e3f72ac369a108833e57516b12f4a",
+  "folders": {"scripts": "tools/models"}
+ }
+]
