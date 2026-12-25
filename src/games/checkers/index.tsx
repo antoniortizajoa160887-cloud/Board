@@ -33,4 +33,4 @@ const how = (): How => ({
   ],
 });
 
-export default duelGame(how, ctx => new Checkers(ctx));
+export default duelGame(how, ctx => new Checkers(ctx), () => ({ dots: ['#d8392c', '#f3e3c0'] }));

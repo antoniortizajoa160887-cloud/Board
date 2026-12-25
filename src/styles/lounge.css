@@ -99,3 +99,6 @@
 .pd-top.duo { grid-template-columns: 1fr 1fr; }
 .pd-top.duo .pd-side > div { align-items: center; }
 @media (min-width: 900px) { .duel .duel-line { flex: 1; min-width: 480px; } }
+.pd-side .dot { display: inline-block; width: 13px; height: 13px; margin: 0 6px 1px 0; border-radius: 50%; border: 1.5px solid #e0ab55; vertical-align: middle; }
+/* Two players in one line: on phones the name stands above the number. */
+@media (max-width: 899px) { .pd-top.duo .pd-side > div { grid-template-columns: 1fr; } .pd-top.duo .pd-side.his span { order: 0; } .pd-top.duo .pd-side span { line-height: 1.15; } }

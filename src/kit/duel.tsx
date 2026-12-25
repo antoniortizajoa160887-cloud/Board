@@ -103,15 +103,15 @@ export abstract class Duel {
 }
 
 /** Both players with their numbers: used by every game for two. */
-export function Versus({ me = 'zip', him, name, mine, count, bar, mid }: { me?: CharacterId; him: CharacterId; name: string; mine: boolean; count: [string | number, string | number]; bar?: [number, number]; mid?: ComponentChildren }) {
-  const side = (who: CharacterId, label: string, n: string | number, on: boolean, cls: string, k?: number) => (
-    <div class={`pd-side ${cls} ${on ? 'on' : ''}`}><Face who={who} mood="bust" size={42} /><div><span>{label}</span><b>{n}</b>{k !== undefined && <i><u style={{ width: `${Math.max(0, Math.min(100, k))}%` }} /></i>}</div></div>
+export function Versus({ me = 'zip', him, name, mine, count, bar, mid, dots }: { me?: CharacterId; him: CharacterId; name: string; mine: boolean; count: [string | number, string | number]; bar?: [number, number]; mid?: ComponentChildren; dots?: [string, string] }) {
+  const side = (who: CharacterId, label: string, n: string | number, on: boolean, cls: string, k?: number, dot?: string) => (
+    <div class={`pd-side ${cls} ${on ? 'on' : ''}`}><Face who={who} mood="bust" size={42} /><div><span>{label}</span><b>{dot && <em class="dot" style={{ background: dot }} />}{n}</b>{k !== undefined && <i><u style={{ width: `${Math.max(0, Math.min(100, k))}%` }} /></i>}</div></div>
   );
-  return <div class={`pd-top ${mid ? '' : 'duo'}`}>{side(me, tr('You', 'Tú'), count[0], mine, 'me', bar?.[0])}{mid}{side(him, name, count[1], !mine, 'his', bar?.[1])}</div>;
+  return <div class={`pd-top ${mid ? '' : 'duo'}`}>{side(me, tr('You', 'Tú'), count[0], mine, 'me', bar?.[0], dots?.[0])}{mid}{side(him, name, count[1], !mine, 'his', bar?.[1], dots?.[1])}</div>;
 }
 
-export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean }
-export function DuelHud({ g, options, children, mid, bar, hint = true }: { g: Duel } & HudParts) {
+export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string] }
+export function DuelHud({ g, options, children, mid, bar, dots, hint = true }: { g: Duel } & HudParts) {
   const play = g.phase.value === 'play', end = g.end.value, foe = g.foes[g.against];
   return (
     <>
@@ -120,7 +120,7 @@ export function DuelHud({ g, options, children, mid, bar, hint = true }: { g: Du
         <div class="dock-in">
           <div class="duel-line">
             {g.undo && <IconBtn icon="undo" label={tr('Take back', 'Deshacer')} disabled={!play || !g.canUndo.value} onClick={() => g.undo!()} />}
-            <Versus him={foe.who} name={two(foe.name)} mine={g.mine.value} count={g.count.value} mid={mid} bar={bar} />
+            <Versus him={foe.who} name={two(foe.name)} mine={g.mine.value} count={g.count.value} mid={mid} bar={bar} dots={dots} />
             {hint && <IconBtn icon="hint" label={tr('Best move', 'Mejor jugada')} disabled={!play} onClick={() => g.help()} />}
           </div>
           {children}
