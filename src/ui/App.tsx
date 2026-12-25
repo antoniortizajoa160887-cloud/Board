@@ -6,9 +6,10 @@ import { art } from '../engine/assets';
 import { sfx } from '../engine/audio';
 import { tr, two } from '../lang';
 import { news } from '../state/progress';
-import { downloading, getUpdate, updateInfo } from '../state/update';
+import { pref, profile, setPref } from '../state/save';
+import { askNotes, getUpdate, notes, part, stage, updateInfo } from '../state/update';
 import { Icon } from './icons';
-import { Btn, ChipsPill, IconBtn } from './parts';
+import { Btn, ChipsPill, Face, IconBtn } from './parts';
 import { Sheets } from './Sheets';
 
 export function App() {
@@ -63,15 +64,37 @@ function News() {
   );
 }
 
-/** Android: a newer version can be downloaded from here. */
+/** Android: a newer version is downloaded and installed from here. */
 function Update() {
   const [later, setLater] = useState(false);
-  if (!updateInfo.value || later || open.value) return null;
+  if (open.value || sheet.value) return null;
+  if (!updateInfo.value || later) return <AskNotes />;
+  const at = stage.value, loading = at === 'loading';
+  const text = loading ? tr('You can play on while it loads.', 'Puedes seguir jugando mientras se descarga.')
+    : at === 'ready' ? tr('Downloaded. Android installs it now.', 'Descargada. Android la instala ahora.')
+      : at === 'failed' ? tr('The download stopped. Is the phone online?', 'La descarga se detuvo. ¿Hay conexión?')
+        : tr('Your chips and progress stay.', 'Conservas tus fichas y tu progreso.');
   return (
-    <div class="update">
-      <Icon name="download" /><span><b>{tr('New version ready', 'Versión nueva lista')}</b><small>{downloading.value ? tr('Downloading. Watch your notifications.', 'Descargando. Mira tus notificaciones.') : tr('Your chips and progress stay.', 'Conservas tus fichas y tu progreso.')}</small></span>
-      <Btn kind="gold" size="small" disabled={downloading.value} onClick={() => void getUpdate('Lucky Lagoon')}>{tr('Update', 'Actualizar')}</Btn>
+    <div class="update" role="status">
+      <Icon name="download" />
+      <span><b>{loading ? tr(`New version: ${Math.round(100 * part.value)}%`, `Versión nueva: ${Math.round(100 * part.value)}%`) : tr('New version ready', 'Versión nueva lista')}</b>
+        <small>{text}</small>{loading && <span class="bar"><i style={{ width: `${100 * part.value}%` }} /></span>}</span>
+      {!loading && <Btn kind="gold" size="small" onClick={() => void getUpdate()}>{at === 'ready' ? tr('Install', 'Instalar') : at === 'failed' ? tr('Try again', 'Reintentar') : tr('Download', 'Descargar')}</Btn>}
       <IconBtn icon="close" label={tr('Later', 'Más tarde')} onClick={() => { setLater(true); sfx('back'); }} />
+    </div>
+  );
+}
+
+/** Android, once, after the first game: may Ollie send a note when there is a new version? */
+function AskNotes() {
+  const [done, setDone] = useState(() => pref<number>('notes.asked', 0) === 1);
+  if (notes.value !== false || done || !Object.keys(profile.stats.played).length) return null;
+  const answer = (yes: boolean) => { setPref('notes.asked', 1); setDone(true); if (yes) void askNotes(); };
+  return (
+    <div class="update ask" role="dialog" aria-label={tr('News about new versions', 'Avisos de versiones nuevas')}>
+      <Face who="ollie" mood="wave" size={72} />
+      <span><b>{tr('Shall I tell you when there is a new version?', '¿Te aviso cuando haya una versión nueva?')}</b><small>{tr('One short note, nothing else.', 'Un aviso corto y nada más.')}</small>
+        <span class="row"><Btn kind="gold" size="small" onClick={() => answer(true)}>{tr('Yes, please', 'Sí, avísame')}</Btn><Btn size="small" onClick={() => answer(false)}>{tr('No, thanks', 'No, gracias')}</Btn></span></span>
     </div>
   );
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ollie's head and bow tie in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="54" android:viewportHeight="54">
+    <group android:translateX="15" android:translateY="15">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M5,3.6 a2.4,2.4 0,1 0,0.01 0 z M19,3.6 a2.4,2.4 0,1 0,0.01 0 z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M12,2.6 C16.9,2.6 19.8,5.5 19.8,9.6 C19.8,13.9 16.5,16.6 12,16.6 C7.5,16.6 4.2,13.9 4.2,9.6 C4.2,5.5 7.1,2.6 12,2.6 z M8.8,7 a1.25,1.25 0,1 0,0.01 0 z M15.2,7 a1.25,1.25 0,1 0,0.01 0 z M12,9.9 C13.3,9.9 14.1,10.4 14.1,11.1 C14.1,11.9 13,12.8 12,12.8 C11,12.8 9.9,11.9 9.9,11.1 C9.9,10.4 10.7,9.9 12,9.9 z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M12,18.3 a1.5,1.5 0,1 0,0.01 0 z M5.9,17.4 L11,19.1 L11,20.6 L5.9,22.4 C5.3,22.6 5,22.3 5,21.8 L5,18 C5,17.5 5.3,17.2 5.9,17.4 z M18.1,17.4 L13,19.1 L13,20.6 L18.1,22.4 C18.7,22.6 19,22.3 19,21.8 L19,18 C19,17.5 18.7,17.2 18.1,17.4 z" />
+    </group>
+</vector>

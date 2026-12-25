@@ -1,46 +1,58 @@
 #!/usr/bin/env python3
-"""Builds the Android launcher icons from the painted icon art.
-tools/raw/icon-fg.png  the character on a transparent background. It goes on the navy background
-(#0B1030) as the adaptive icon's foreground, and on a navy rounded square / circle for older phones.
+"""Cuts every icon of the game from one painting, tools/raw/icon.png (1024 x 1024: Ollie in a neon ring).
+Android shows the middle two thirds of an icon through a mask of the phone's choice and moves the rest
+a little when it is touched, so the painting is continued outwards as a mirror image.
 Usage: python3 tools/make-icons.py"""
-from PIL import Image, ImageDraw
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageOps
 
-RES = 'android/app/src/main/res'
-SIZES = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
-NAVY = (11, 16, 48, 255)
-GOLD = (245, 197, 66, 255)
-fg = Image.open('tools/raw/icon-fg.png').convert('RGBA')
+ART = Image.open('tools/raw/icon.png').convert('RGB')
+RES = Path('android/app/src/main/res')
+SIZES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
+MIDDLE, SEEN = (512, 516), 968   # the middle of the neon ring, and how much of the painting the mask shows
 
-# Adaptive foreground: 108 dp canvas, the visible part is the middle 72 dp (inner 66%).
-bbox = fg.getbbox() or (0, 0, fg.width, fg.height)
-subject = fg.crop(bbox)
 
-for name, px in SIZES.items():
-    d = f'{RES}/mipmap-{name}'
-    for out, round_ in (('ic_launcher', False), ('ic_launcher_round', True)):
-        big = px * 4
-        im = Image.new('RGBA', (big, big), (0, 0, 0, 0))
-        dr = ImageDraw.Draw(im)
-        edge = (0, 0, big - 1, big - 1)
-        if round_: dr.ellipse(edge, fill=NAVY, outline=GOLD, width=big // 28)
-        else: dr.rounded_rectangle(edge, radius=big // 5, fill=NAVY, outline=GOLD, width=big // 28)
-        s = subject.copy()
-        s.thumbnail((int(big * 0.8), int(big * 0.8)), Image.LANCZOS)
-        layer = Image.new('RGBA', (big, big), (0, 0, 0, 0))
-        layer.alpha_composite(s, ((big - s.width) // 2, (big - s.height) // 2 + big // 30))
-        clip = Image.new('L', (big, big), 0)
-        cd = ImageDraw.Draw(clip)
-        inner = (big // 28, big // 28, big - big // 28, big - big // 28)
-        if round_: cd.ellipse(inner, fill=255)
-        else: cd.rounded_rectangle(inner, radius=big // 5, fill=255)
-        layer.putalpha(Image.composite(layer.getchannel('A'), Image.new('L', (big, big), 0), clip))
-        im.alpha_composite(layer)
-        im.resize((px, px), Image.LANCZOS).save(f'{d}/{out}.png')
-    side = round(px * 108 / 48)
-    canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-    box = round(side * 0.66)
-    s = subject.copy()
-    s.thumbnail((box, box), Image.LANCZOS)
-    canvas.alpha_composite(s, ((side - s.width) // 2, (side - s.height) // 2))
-    canvas.save(f'{d}/ic_launcher_foreground.png')
+def wide(side):
+    """The painting with mirrored margins: a square of `side` pixels of the painting around the ring."""
+    pad = side // 2
+    n = ART.width
+    big = Image.new('RGB', (3 * n, 3 * n))
+    for x in range(3):
+        for y in range(3):
+            part = ART
+            if x != 1: part = ImageOps.mirror(part)
+            if y != 1: part = ImageOps.flip(part)
+            big.paste(part, (x * n, y * n))
+    cx, cy = MIDDLE[0] + n, MIDDLE[1] + n
+    return big.crop((cx - pad, cy - pad, cx + pad, cy + pad))
+
+
+def masked(picture, px, round_):
+    """The picture in a circle or a square with round corners, for phones without masks."""
+    big = picture.resize((px * 4, px * 4), Image.LANCZOS)
+    mask = Image.new('L', big.size, 0)
+    d = ImageDraw.Draw(mask)
+    edge = (0, 0, big.width - 1, big.height - 1)
+    if round_: d.ellipse(edge, fill=255)
+    else: d.rounded_rectangle(edge, radius=big.width // 5, fill=255)
+    out = big.convert('RGBA')
+    out.putalpha(mask)
+    return out.resize((px, px), Image.LANCZOS)
+
+
+front, middle = wide(SEEN * 3 // 2), wide(SEEN)
+for name, k in SIZES.items():
+    d = RES / f'mipmap-{name}'
+    front.resize((round(108 * k),) * 2, Image.LANCZOS).save(d / 'ic_launcher_foreground.webp', quality=90, method=6)
+    masked(middle, round(48 * k), False).save(d / 'ic_launcher.webp', quality=92, method=6)
+    masked(middle, round(48 * k), True).save(d / 'ic_launcher_round.webp', quality=92, method=6)
+
+# The start screen: the same picture as a circle in the middle two thirds of an empty square.
+(RES / 'drawable-nodpi').mkdir(exist_ok=True)
+start = Image.new('RGBA', (864, 864), (0, 0, 0, 0))
+start.alpha_composite(masked(middle, 560, True), (152, 152))
+start.save(RES / 'drawable-nodpi' / 'splash_icon.webp', quality=90, method=6)
+
+for px in (192, 512):
+    ART.resize((px, px), Image.LANCZOS).save(f'public/icons/icon-{px}.png')
 print('icons written')

@@ -8,6 +8,8 @@ export type Lang = 'en' | 'es';
 export interface Settings {
   sound: boolean; music: boolean; vibration: boolean; voice: boolean;
   sfxVolume: number; musicVolume: number; lang: Lang; fast: boolean; lite: boolean;
+  /** Android: the picture turns with the phone. */
+  turn: boolean;
 }
 
 export interface Quest { id: string; goal: number; done: number; claimed: boolean }
@@ -44,7 +46,7 @@ export function fresh(): Profile {
     wallet: { chips: START_CHIPS, lastDaily: '', lastRefill: 0, jackpot: JACKPOT_SEED, biggestWin: 0 },
     settings: {
       sound: true, music: true, vibration: true, voice: true, sfxVolume: 0.5, musicVolume: 0.5,
-      lang: typeof navigator !== 'undefined' && /^es/i.test(navigator.language) ? 'es' : 'en', fast: false, lite: false,
+      lang: typeof navigator !== 'undefined' && /^es/i.test(navigator.language) ? 'es' : 'en', fast: false, lite: false, turn: true,
     },
     stats: { played: {}, won: {} },
     colors: { rules: { ...DEFAULT_RULES }, opponents: 3 },

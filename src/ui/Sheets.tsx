@@ -9,8 +9,8 @@ import { FELTS } from '../kit/table';
 import { lang, num, setLang, tr, two } from '../lang';
 import { level, titleAt, TROPHIES } from '../state/progress';
 import { profile, resetProfile, save, saved } from '../state/save';
-import { checkForUpdate, updateInfo } from '../state/update';
-import { isNative } from '../platform';
+import { askNotes, checkForUpdate, notes, updateInfo } from '../state/update';
+import { isNative, turnFreely } from '../platform';
 import { Icon } from './icons';
 import { Btn, Segment, Sheet, Slider, Toggle } from './parts';
 
@@ -81,9 +81,12 @@ function SettingsSheet() {
       <Toggle label={tr('Fast animations', 'Animaciones rápidas')} value={s.fast} onChange={v => put('fast', v)} />
       <Toggle label={tr('Vibration', 'Vibración')} value={s.vibration} onChange={v => put('vibration', v)} />
       <Toggle label={tr('Simple graphics', 'Gráficos simples')} note={tr('For older phones: no shadows, less detail', 'Para teléfonos antiguos: sin sombras y con menos detalle')} value={s.lite} onChange={v => { put('lite', v); stage.setLite(v); }} />
+      {isNative && <Toggle label={tr('Turn with the phone', 'Girar con el teléfono')} note={tr('Every game also works sideways', 'Todos los juegos funcionan también de lado')} value={s.turn} onChange={v => { put('turn', v); turnFreely(v); }} />}
       <h3>{tr('About', 'Acerca de')}</h3>
       <div class="line-item"><span><b>Lucky Lagoon {__APP_VERSION__}</b><small>{checking || (updateInfo.value ? tr('A new version is ready', 'Hay una versión nueva lista') : tr('Play chips only. They have no value and cannot be bought.', 'Solo fichas de juego. No tienen valor y no se compran.'))}</small></span>
         {isNative && <Btn size="small" onClick={async () => { setChecking(tr('Checking…', 'Buscando…')); setChecking((await checkForUpdate(true)) ? '' : tr('You have the newest version', 'Tienes la versión más nueva')); }}>{tr('Check for updates', 'Buscar actualización')}</Btn>}</div>
+      {notes.value !== null && <div class="line-item"><span><b>{tr('News about new versions', 'Avisos de versiones nuevas')}</b><small>{notes.value ? tr('Ollie sends a note to this phone', 'Ollie manda un aviso a este teléfono') : tr('Ollie can send a note to this phone', 'Ollie puede mandar un aviso a este teléfono')}</small></span>
+        {!notes.value && <Btn size="small" onClick={() => void askNotes(true)}>{tr('Turn on', 'Activar')}</Btn>}</div>}
       <div class="line-item"><span><b>{tr('Start over', 'Empezar de cero')}</b><small>{sure ? tr('This erases chips, levels and trophies. Are you sure?', 'Esto borra fichas, niveles y trofeos. ¿Seguro?') : tr('Chips, levels and trophies go back to the start', 'Fichas, niveles y trofeos vuelven al principio')}</small></span>
         <Btn size="small" kind={sure ? 'coral' : 'glass'} onClick={() => { if (!sure) { setSure(true); return; } resetProfile(); applyVolumes(); setSure(false); if (open.value) goHall(); close(); }}>{sure ? tr('Erase it all', 'Borrar todo') : tr('Start over', 'Empezar')}</Btn></div>
     </Sheet>

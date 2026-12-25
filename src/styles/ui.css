@@ -181,6 +181,11 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .update { position: absolute; z-index: 12; left: 10px; right: 10px; bottom: calc(var(--sb) + 10px); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 18px; background: #243187; box-shadow: 0 0 0 1px var(--line), 0 12px 34px rgba(0, 0, 0, .5); pointer-events: auto; animation: rise .4s both; }
 .update > span { flex: 1; }
 .update b, .update small { display: block; }
+.update .bar { display: block; height: 7px; margin-top: 7px; }
+.update.ask { align-items: flex-end; padding-left: 8px; }
+.update.ask .face { margin: -26px 0 -4px; }
+.update.ask b { line-height: 1.2; }
+.update .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
 
 /* ---- trophies, looks, daily wheel ---- */
 .medal { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(from 20deg, #ffe9ae, #c98d2b, #ffe9ae, #b57a1e, #ffe9ae); box-shadow: 0 3px 8px rgba(0, 0, 0, .45); flex: none; }

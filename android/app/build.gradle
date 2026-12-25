@@ -9,7 +9,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes -PversionCode=<run number> so each new APK installs over the previous one.
         versionCode Integer.parseInt((project.findProperty('versionCode') ?: '1').toString())
-        versionName "1." + (project.findProperty('versionCode') ?: '0').toString()
+        // The same version that the game shows in its settings.
+        versionName new groovy.json.JsonSlurper().parse(file('../../package.json')).version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

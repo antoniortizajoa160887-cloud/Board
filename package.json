@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "icons": "node tools/make-icons.mjs"
+    "icons": "python3 tools/make-icons.py"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

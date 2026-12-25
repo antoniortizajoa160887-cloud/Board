@@ -19,6 +19,8 @@ export function Hall() {
   const [room, setRoom] = useState<RoomKey>(() => pref<string>('room', 'casino') as RoomKey);
   const scene = useRef<HallScene | null>(null);
   const [lit, setLit] = useState(false);
+  /** The list has been pushed up under the top bar, which then needs a solid ground. */
+  const [down, setDown] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export function Hall() {
   const last = profile.last ? gameById(profile.last) : undefined;
   const swipe = useRef<{ x: number; y: number } | null>(null);
   return (
-    <div class={`hall room-${room} ${lit ? 'lit' : ''}`}>
+    <div class={`hall room-${room} ${lit ? 'lit' : ''} ${down ? 'down' : ''}`}>
       <header class="hall-top">
         <button type="button" class="medal-btn" onClick={() => { sfx('tap'); sheet.value = 'trophies'; }} aria-label={tr(`Level ${level.value.level}. Your trophies`, `Nivel ${level.value.level}. Tus trofeos`)}>
           <span class="medal"><b>{level.value.level}</b></span>
@@ -57,7 +59,7 @@ export function Hall() {
         <IconBtn icon="gear" label={tr('Settings', 'Ajustes')} onClick={() => { sheet.value = 'settings'; }} />
       </header>
       <i class="hall-edge up" data-edge="top" /><i class="hall-edge below" data-edge="bottom" /><i class="hall-edge side" data-edge="right" />
-      <div class="hall-scroll" ref={scroller}>
+      <div class="hall-scroll" ref={scroller} onScroll={e => { const s = e.currentTarget, v = s.firstElementChild as HTMLElement; setDown(s.scrollTop > v.offsetHeight - 90); }}>
         {/* The 3D lagoon shows through here; a tap on a pavilion goes there. */}
         <div class="hall-view" onClick={e => {
           const r = scene.current?.ready ? scene.current.hit(e.clientX, e.clientY) : null;

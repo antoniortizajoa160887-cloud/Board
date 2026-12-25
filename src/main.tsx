@@ -14,10 +14,10 @@ import { wakeAudio } from './engine/audio';
 import { clock } from './engine/clock';
 import { picture, warm } from './engine/assets';
 import { forgetEnvironments } from './engine/rooms';
-import { onBack } from './platform';
+import { onBack, turnFreely } from './platform';
 import { lang, setLang } from './lang';
 import { profile, save } from './state/save';
-import { checkForUpdate } from './state/update';
+import * as updates from './state/update';
 import { App, Backdrop } from './ui/App';
 import { measure, watchLayout } from './ui/layout';
 
@@ -56,6 +56,7 @@ async function boot() {
   start({ canvas: $<HTMLCanvasElement>('gl'), fx: $<HTMLCanvasElement>('fx'), labels: $('labels') });
   stage.setLite(profile.settings.lite);
   clock.setSpeed(profile.settings.fast ? 1.8 : 1);
+  if (!profile.settings.turn) turnFreely(false);
   size();
   render(<Backdrop />, $('backdrop'));
   render(<App />, $('ui'));
@@ -65,7 +66,7 @@ async function boot() {
   // Browsers allow sound only after the first touch.
   const wake = () => wakeAudio();
   for (const e of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(e, wake, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { wake(); void checkForUpdate(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { wake(); void updates.checkForUpdate(); void updates.lookAtNotes(); } });
   window.addEventListener('pagehide', () => save());
   window.addEventListener('popstate', () => { if (sheet.value && open.value) { sheet.value = null; try { history.pushState({ game: open.value.def.id }, ''); } catch { /* not allowed here */ } } else goHall(true); });
   onBack(back);
@@ -74,11 +75,11 @@ async function boot() {
   gl.addEventListener('webglcontextlost', e => e.preventDefault());
   gl.addEventListener('webglcontextrestored', () => { forgetEnvironments(); stage.room(stage.look.id); });
 
-  if (testing) Object.assign(window, { __ll: { stage, clock, profile, openGame, goHall, sheet, open, setLang, step: (ms: number, by = 16) => { for (let t = 0; t < ms; t += by) clock.advance(by); }, render: () => stage.draw() } });
+  if (testing) Object.assign(window, { __ll: { stage, clock, profile, updates, openGame, goHall, sheet, open, setLang, step: (ms: number, by = 16) => { for (let t = 0; t < ms; t += by) clock.advance(by); }, render: () => stage.draw() } });
   else loop();
   $('boot').classList.add('gone');
   setTimeout(() => $('boot').remove(), 500);
-  setTimeout(() => void checkForUpdate(), 2500);
+  updates.startUpdates();
 }
 
 boot().catch(e => {
