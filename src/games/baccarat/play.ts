@@ -187,6 +187,9 @@ export class Baccarat extends Casino {
     this.tray.add1(used.length);
   }
 
+  /** Under the cards, so that they can still be read. */
+  protected override get shoutAt() { return this.ctx.stage.project(new THREE.Vector3(0, 0, CARD_Z + CARD_H / 2 + CARD_W + 0.42)).y; }
+
   private async settle(coup: Coup) {
     const { scope } = this.ctx, { winner } = coup, a = total(coup.player), z = total(coup.banker);
     const t = this.tally((id, amount) => bacProfit(id as BacBet | PairBet, amount, coup));

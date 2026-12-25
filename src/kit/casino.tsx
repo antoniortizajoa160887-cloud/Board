@@ -129,9 +129,12 @@ export abstract class Casino {
     };
   }
 
+  /** The height of a slim result line, for tables where big words would cover the cards. */
+  protected get shoutAt(): number | undefined { return undefined; }
+
   /** Big words over the table, with the sound, the party and the dealer's reaction that go with them. */
   protected cheer(tone: Tone, text: string, sub = '', ...lines: (Phrase | null)[]) {
-    this.shout.value = { text, sub, tone };
+    this.shout.value = { text, sub, tone, at: this.shoutAt };
     sfx(tone === 'big' ? 'bigwin' : tone);
     if (tone === 'big') { this.ctx.fx.confetti(90); this.host.play('victory'); } else if (tone === 'win') this.host.play('cheer');
     for (const id of lines) this.host.andThen(id);
