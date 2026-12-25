@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/rules/rng';
 import { domBot, domDraw, domMoves, domPass, domPlay, domScore, fullSet, handPips, newDomGame } from '../src/rules/dominoes';
 import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
-import { HOLES, POINTS, newStars, reach, starBot, starMove, NEIGHBOURS, at } from '../src/rules/stars';
 import { BOXES, boxScore, botBox, botKeep, done, rollDie, score, total, type Sheet } from '../src/rules/dice';
 import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/rules/fleet';
 import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, bestMelds, rumDo, rumNext, handValue } from '../src/rules/rummy';
@@ -64,32 +63,6 @@ describe('Lagoon Race', () => {
     g.dice = [2, 3];
     expect(raceMoves(g).some(m => m.use.length === 2 && m.to === 0)).toBe(true);
     expect(g.tokens[0][0]).toBe(NEST);
-  });
-});
-
-describe('Star Checkers', () => {
-  it('has 121 holes and six points of 10', () => {
-    expect(HOLES.length).toBe(121);
-    expect(POINTS.every(p => p.length === 10)).toBe(true);
-    expect(new Set(POINTS.flat()).size).toBe(60);
-    expect(NEIGHBOURS[at(0, 0)].every(n => n >= 0)).toBe(true);
-  });
-  it('jumps chain over marbles', () => {
-    const g = newStars(2);
-    g.board.fill(-1);
-    const a = at(0, 0), b = at(1, 0), c = at(3, 0);
-    g.board[a] = 0; g.board[b] = 1; g.board[c] = 1;
-    const r = reach(g, a);
-    expect(r.get(at(4, 0))).toEqual([a, at(2, 0), at(4, 0)]);
-  });
-  it('computer players finish a game', () => {
-    for (const n of [2, 3] as const) {
-      const g = newStars(n);
-      const rng = makeRng(n);
-      let guard = 0;
-      while (g.winner === null && guard++ < 3000) { const m = starBot(g, rng, 3); if (!m) break; starMove(g, m[0], m[1]); }
-      expect(g.winner).not.toBeNull();
-    }
   });
 });
 

@@ -105,6 +105,7 @@ export const GAMES: GameDef[] = [
   { id: 'flip', room: 'boards', name: ['Flip', 'Voltea'], tag: ['Trap a line and turn it white', 'Atrapa una línea y vuélvela blanca'], load: () => import('./flip') },
   { id: 'chess', room: 'boards', name: ['Chess', 'Ajedrez'], tag: ['Corner the king', 'Acorrala al rey'], load: () => import('./chess') },
   { id: 'four', room: 'boards', name: ['Four in a Row', 'Cuatro en Línea'], tag: ['Drop discs, line up four', 'Suelta discos y alinea cuatro'], load: () => import('./four') },
+  { id: 'stars', room: 'boards', name: ['Star Checkers', 'Damas Estrella'], tag: ['Jump across the star', 'Cruza la estrella a saltos'], load: () => import('./stars') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

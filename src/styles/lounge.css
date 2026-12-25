@@ -101,6 +101,17 @@
 @media (min-width: 900px) { .duel .duel-line { flex: 1; min-width: 480px; } }
 .pd-side .dot { display: inline-block; width: 13px; height: 13px; margin: 0 6px 1px 0; border-radius: 50%; border: 1.5px solid #e0ab55; vertical-align: middle; }
 /* Two players in one line: on phones the name stands above the number. */
-@media (max-width: 899px) { .pd-top.duo .pd-side > div { grid-template-columns: 1fr; } .pd-top.duo .pd-side.his span { order: 0; } .pd-top.duo .pd-side span { line-height: 1.15; } }
+@media (max-width: 899px) { .pd-top.duo .pd-side b { font-size: 1.125rem; } .pd-top.duo .dot { margin-right: 4px; } .pd-top.duo .pd-side > div { grid-template-columns: 1fr; } .pd-top.duo .pd-side.his span { order: 0; } .pd-top.duo .pd-side span { line-height: 1.15; } }
 .ch-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 420px; margin-inline: auto; }
 .ch-pick .btn { min-height: 60px; padding: 4px; }
+
+/* Three at one board. */
+.pd-top.trio { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pd-side b { white-space: nowrap; }
+.pd-top.trio .pd-side { position: relative; gap: 5px; padding: 4px 5px 4px 3px; }
+.pd-top.trio .dot { position: absolute; left: 25px; bottom: 5px; width: 12px; height: 12px; margin: 0; }
+.pd-top.trio .pd-side > div { grid-template-columns: 1fr; }
+.pd-top.trio .pd-side span { line-height: 1.15; }
+.pd-top.trio .pd-side b { font-size: 1.0625rem; }
+@media (max-width: 520px) { .pd-top.trio .face { width: 32px !important; height: 32px !important; } .duel-line:has(.trio) { gap: 4px; } }
+@media (max-width: 380px) { .pd-top.trio .pd-side { gap: 3px; padding-right: 2px; } .pd-top.trio .pd-side b { font-size: .8125rem; } .pd-top.trio .face { width: 28px !important; height: 28px !important; } .pd-top.trio .dot { left: 20px; } }

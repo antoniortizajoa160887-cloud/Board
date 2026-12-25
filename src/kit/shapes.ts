@@ -49,6 +49,17 @@ function outward(path: P2[]): P2[] {
 }
 
 /** Moves an outline out (or in, when negative). */
+/** Any outline with straight sides and round corners. */
+export function poly(corners: P2[], r: number, n = 7): P2[] {
+  return corners.flatMap(([x, y], i) => {
+    const [ax, ay] = corners[(i + corners.length - 1) % corners.length], [bx, by] = corners[(i + 1) % corners.length];
+    const la = Math.hypot(ax - x, ay - y), lb = Math.hypot(bx - x, by - y), ux = (ax - x) / la, uy = (ay - y) / la, wx = (bx - x) / lb, wy = (by - y) / lb;
+    const half = Math.acos(Math.max(-1, Math.min(1, ux * wx + uy * wy))) / 2, t = r / Math.tan(half), k = r / Math.sin(half), m = Math.hypot(ux + wx, uy + wy);
+    const cx = x + ((ux + wx) / m) * k, cy = y + ((uy + wy) / m) * k, from = Math.atan2(y + uy * t - cy, x + ux * t - cx); let by2 = Math.atan2(y + wy * t - cy, x + wx * t - cx) - from;
+    if (by2 > Math.PI) by2 -= 2 * Math.PI; if (by2 < -Math.PI) by2 += 2 * Math.PI;
+    return Array.from({ length: n + 1 }, (_, j): P2 => [cx + r * Math.cos(from + (by2 * j) / n), cy + r * Math.sin(from + (by2 * j) / n)]);
+  });
+}
 export function grow(path: P2[], by: number): P2[] {
   const o = outward(path);
   return path.map(([x, z], i) => [x + o[i][0] * by, z + o[i][1] * by]);

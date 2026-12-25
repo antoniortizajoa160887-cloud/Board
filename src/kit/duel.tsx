@@ -22,7 +22,7 @@ export const foes = (pay: [number, number, number], coral: Two, ollie: Two, pip:
   pip: { who: 'pip', name: ['Pip', 'Pip'], level: 3, pay: pay[2], note: pip, hello: ['I have studied this game.', 'He estudiado este juego.'] },
 });
 
-export interface Ending { won: boolean | null; title: string; text: string; lines: [string, string][] }
+export interface Ending { won: boolean | null; who?: CharacterId; title: string; text: string; lines: [string, string][] }
 
 export abstract class Duel {
   /** busy = something moves, play = the player's turn, over = the end card shows. */
@@ -41,6 +41,8 @@ export abstract class Duel {
   protected readonly hosts = new Map<CharacterId, Host>();
   protected readonly rng = makeRng((Math.random() * 2 ** 32) >>> 0);
   protected seat: Seat = { z: -1.9, size: 2 };
+  /** Another friend at the table who has won. */
+  protected victor: Host | null = null;
   /** Changes with every new game, so that a slow answer from the last one is thrown away. */
   protected round = 0;
 
@@ -75,7 +77,7 @@ export abstract class Duel {
   get going() { return this.phase.peek() !== 'over'; }
 
   start() {
-    this.sheet.value = false; this.end.value = null; this.shout.value = null; this.gain.value = 0; this.note.value = ''; this.canUndo.value = false;
+    this.sheet.value = false; this.end.value = null; this.shout.value = null; this.victor = null; this.gain.value = 0; this.note.value = ''; this.canUndo.value = false;
     this.against = this.rival.peek(); setPref(`${this.id}.rival`, this.against); this.save('');
     this.phase.value = 'busy'; this.round++;
     this.ctx.scope.run(async () => { await this.friend(); this.host.play('wave'); this.host.speak(two(this.foe.hello), undefined, 1500); await this.begin(); });
@@ -89,11 +91,11 @@ export abstract class Duel {
     this.phase.value = 'busy'; this.save(''); this.canUndo.value = false; this.note.value = '';
     this.gain.value = gain; if (gain) addChips(gain);
     this.cry(title, won ? 'big' : won === null ? 'push' : 'lose', 1900);
-    if (won) { sfx('bigwin'); fx.confetti(110); this.host.play('shrug'); } else if (won === null) { sfx('push'); this.host.play('shrug'); } else { sfx('lose'); this.host.play('victory', { times: 1 }); }
+    if (won) { sfx('bigwin'); fx.confetti(110); this.host.play('shrug'); } else if (won === null) { sfx('push'); this.host.play('shrug'); } else { sfx('lose'); (this.victor ?? this.host).play('victory', { times: 1 }); }
     ctx.played({ won, gain, score });
     await scope.wait(1900);
     if (round !== this.round) return;
-    this.end.value = { won, title, text, lines: [...lines, ...(gain ? [[tr('Chips', 'Fichas'), `+${num(gain)}`] as [string, string]] : [])] };
+    this.end.value = { won, who: this.victor?.who, title, text, lines: [...lines, ...(gain ? [[tr('Chips', 'Fichas'), `+${num(gain)}`] as [string, string]] : [])] };
     this.phase.value = 'over';
   }
   giveUp() {
@@ -102,16 +104,20 @@ export abstract class Duel {
   }
 }
 
+/** One more friend at the table. */
+export interface Third { who: CharacterId; name: string; count: string | number; dot: string; on: boolean }
+
 /** Both players with their numbers: used by every game for two. */
-export function Versus({ me = 'zip', him, name, mine, count, bar, mid, dots }: { me?: CharacterId; him: CharacterId; name: string; mine: boolean; count: [string | number, string | number]; bar?: [number, number]; mid?: ComponentChildren; dots?: [string, string] }) {
+export function Versus({ me = 'zip', him, name, mine, count, bar, mid, dots, third }: { me?: CharacterId; him: CharacterId; name: string; mine: boolean; count: [string | number, string | number]; third?: Third; bar?: [number, number]; mid?: ComponentChildren; dots?: [string, string] }) {
   const side = (who: CharacterId, label: string, n: string | number, on: boolean, cls: string, k?: number, dot?: string) => (
     <div class={`pd-side ${cls} ${on ? 'on' : ''}`}><Face who={who} mood="bust" size={42} /><div><span>{label}</span><b>{dot && <em class="dot" style={{ background: dot }} />}{n}</b>{k !== undefined && <i><u style={{ width: `${Math.max(0, Math.min(100, k))}%` }} /></i>}</div></div>
   );
+  if (third) return <div class="pd-top trio">{side(me, tr('You', 'Tú'), count[0], mine, 'me', undefined, dots?.[0])}{side(third.who, third.name, third.count, third.on, 'me', undefined, third.dot)}{side(him, name, count[1], !mine && !third.on, 'me', undefined, dots?.[1])}</div>;
   return <div class={`pd-top ${mid ? '' : 'duo'}`}>{side(me, tr('You', 'Tú'), count[0], mine, 'me', bar?.[0], dots?.[0])}{mid}{side(him, name, count[1], !mine, 'his', bar?.[1], dots?.[1])}</div>;
 }
 
-export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string] }
-export function DuelHud({ g, options, children, mid, bar, dots, hint = true }: { g: Duel } & HudParts) {
+export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string]; third?: Third }
+export function DuelHud({ g, options, children, mid, bar, dots, third, hint = true }: { g: Duel } & HudParts) {
   const play = g.phase.value === 'play', end = g.end.value, foe = g.foes[g.against];
   return (
     <>
@@ -120,7 +126,7 @@ export function DuelHud({ g, options, children, mid, bar, dots, hint = true }: {
         <div class="dock-in">
           <div class="duel-line">
             {g.undo && <IconBtn icon="undo" label={tr('Take back', 'Deshacer')} disabled={!play || !g.canUndo.value} onClick={() => g.undo!()} />}
-            <Versus him={foe.who} name={two(foe.name)} mine={g.mine.value} count={g.count.value} mid={mid} bar={bar} dots={dots} />
+            <Versus him={foe.who} name={two(foe.name)} mine={g.mine.value} count={g.count.value} mid={mid} bar={bar} dots={dots} third={third} />
             {hint && <IconBtn icon="hint" label={tr('Best move', 'Mejor jugada')} disabled={!play} onClick={() => g.help()} />}
           </div>
           {children}
@@ -128,7 +134,7 @@ export function DuelHud({ g, options, children, mid, bar, dots, hint = true }: {
         </div>
       </div>
       {g.phase.value === 'over' && end && !g.sheet.value && (
-        <EndCard title={end.title} who={end.won ? 'zip' : foe.who} mood={end.won === null ? 'shrug' : 'cheer'} tone={end.won ? 'good' : end.won === null ? 'even' : 'bad'} lines={end.lines} text={end.text}>
+        <EndCard title={end.title} who={end.won ? 'zip' : end.who ?? foe.who} mood={end.won === null ? 'shrug' : 'cheer'} tone={end.won ? 'good' : end.won === null ? 'even' : 'bad'} lines={end.lines} text={end.text}>
           <Btn kind="gold" size="big" icon="again" onClick={() => g.start()}>{tr('Play again', 'Jugar otra vez')}</Btn>
           <Btn kind="plain" onClick={() => { g.sheet.value = true; }}>{tr('Another friend', 'Otro amigo')}</Btn>
         </EndCard>
