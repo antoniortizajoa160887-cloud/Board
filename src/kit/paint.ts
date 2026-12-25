@@ -106,3 +106,9 @@ export function fan(g: G, cx: number, cy: number, r0: number, r1: number, from: 
     g.stroke();
   }
 }
+
+/** Between two hex colours; 0 is the first. */
+export function mix(a: string, b: string, k: number): string {
+  const n = (h: string) => { const v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }, p = n(a), q = n(b);
+  return `#${p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join('')}`;
+}

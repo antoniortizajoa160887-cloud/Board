@@ -1,5 +1,6 @@
 /** Building blocks for tables, frames and boards: outlines, swept rails, felt and wood. */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { shared } from '../engine/stage';
 import { canvas, paint, type G } from './paint';
 
@@ -186,4 +187,15 @@ export function clothTile() {
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6); g.stroke();
   }
   return (cloth = c);
+}
+
+/** Flat gold that stays bright: pure metal mirrors the dark ceiling. */
+export const satin = (color = '#cf9a48') => new THREE.MeshStandardMaterial({ color, metalness: 0.42, roughness: 0.36, emissive: '#4a2c08', emissiveIntensity: 0.34 });
+
+/** Several simple shapes as one mesh. */
+export function bunch(list: THREE.BufferGeometry[], material: THREE.Material): THREE.Mesh {
+  const flat = list.map(g => { const f = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(f.attributes)) if (!['position', 'normal', 'uv'].includes(k)) f.deleteAttribute(k); return f; });
+  const m = new THREE.Mesh(mergeGeometries(flat)!, material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
 }

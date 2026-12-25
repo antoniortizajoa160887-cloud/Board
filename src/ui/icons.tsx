@@ -44,7 +44,7 @@ const D: Record<string, string> = {
   heart: 'M12 20C6 15.500 3.500 12.500 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 3.500-2.500 6.500-8.500 11Z',
   left: 'M19 12H5M11 6l-6 6 6 6', right: 'M5 12h14M13 6l6 6-6 6', turn: 'M5 13a7 7 0 1 1 2 5M5 18v-5h5',
   quest: 'M6 3.500h9l4 4V20.500H6v-17ZM9 12.500l2 2 4-4.500',
-  drop: 'M12 4v12M7 11.500l5 5 5-5M5 20h14',
+  drop: 'M12 4v12M7 11.500l5 5 5-5M5 20h14', wave: 'M3 7.500c3-3 6-3 9 0s6 3 9 0M3 13c3-3 6-3 9 0s6 3 9 0M3 18.500c3-3 6-3 9 0s6 3 9 0',
 };
 export type IconName = keyof typeof D & string;
 
