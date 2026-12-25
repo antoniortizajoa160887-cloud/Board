@@ -67,7 +67,7 @@ export class Keno {
     scope.onEnd(() => { if (this.due) { addChips(this.due); setPref('table', 0); } });
     ctx.input.onAny = () => { if (this.phase.peek() === 'draw') scope.hurry(500); };
     this.host.play('wave');
-    this.host.speak(tr('Pick your lucky numbers!', '¡Elige tus números de la suerte!'), undefined, 2600);
+    this.host.tell('o/lucky', 2600);
     this.phase.value = 'pick';
   }
 
@@ -130,7 +130,7 @@ export class Keno {
         await landing;
         await scope.wait(fast ? 150 : 350);
         stop = loop('roll', 0.4);
-        this.host.speak(tr('And now the gold ball!', '¡Y ahora la bola de oro!'), undefined, 1500);
+        this.host.tell('o/gold', 1500);
         scope.onEnd(() => stop?.(0.1));
       }
       await Promise.all([this.globe.draw1(big, n, HERO, ms), landing]);
@@ -165,8 +165,9 @@ export class Keno {
       sfx(big ? 'bigwin' : 'win');
       fx.confetti(big ? 120 : 50);
       this.host.play(big ? 'victory' : 'cheer');
+      this.host.andThen(big ? 'g/big' : 'o/well');
       this.ctx.scope.run(async () => { await this.ctx.scope.wait(big ? 3200 : 2200); this.shout.value = null; });
-    } else if (got > 0) { sfx('coins', { vol: 0.5 }); this.host.play('talk'); } else { sfx('lose', { vol: 0.5 }); this.host.play('shrug'); }
+    } else if (got > 0) { sfx('coins', { vol: 0.5 }); this.host.play('talk'); } else { sfx('lose', { vol: 0.5 }); this.host.play('shrug'); this.host.andThen('g/later'); }
     this.host.relax();
     if (hits >= 8) this.ctx.feat('keno8');
     this.ctx.played({ won: got > bet, gain: Math.max(0, got - bet) });

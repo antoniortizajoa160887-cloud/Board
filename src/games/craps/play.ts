@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import { all } from '../../engine/assets';
-import { loop, say, sfx } from '../../engine/audio';
+import { loop, sfx } from '../../engine/audio';
 import { Bets } from '../../kit/bets';
 import { Casino } from '../../kit/casino';
 import { Die, drawDie, moveDie, Toss } from '../../kit/dice';
-import { Host } from '../../kit/host';
+import { Host, type Phrase } from '../../kit/host';
 import { DISPLAY, fit, FONT, gold, paint } from '../../kit/paint';
 import { darkGold } from '../../kit/shapes';
 import { feltOf, printEdge, Table, type Print } from '../../kit/table';
@@ -72,7 +72,7 @@ export class Craps extends Casino {
     this.touch((x, z, how) => this.zones.find(x, z, how === 'mouse' ? 0.02 : 0.07), id => this.zones.light(id ? [id] : []));
     this.grab();
     this.host.play('wave');
-    this.host.speak(tr('Step up and roll the dice!', '¡Acércate y tira los dados!'), 'dice', 2400);
+    this.host.tell('g/dice', 2400);
     this.phase.value = 'bet';
   }
 
@@ -266,6 +266,7 @@ export class Craps extends Casino {
     this.history.value = [sum, ...this.history.peek()].slice(0, 12);
     this.result.value = { sum, kind: message, gain: t.paid, text: this.says(message, sum, point) };
     this.dice.forEach(e => fx.ring(stage.project(e.position), '#ffe6a3', 46));
+    this.host.tell(this.call(message, sum, d[0] === d[1], point), 1500);
     this.react(t, message);
     await scope.wait(message === 'roll' && !t.paid && !t.gone ? 900 : 1350);
     this.look(680);
@@ -288,10 +289,16 @@ export class Craps extends Casino {
     }
   }
 
+  /** What the stickman calls out. */
+  private call(m: RollMessage, sum: number, pair: boolean, point: number | null): Phrase {
+    const id = m === 'natural' || m === 'craps' ? `first${sum}` : m === 'point' ? `point${point}` : m === 'hit' ? 'made' : m === 'seven-out' ? 'out' : pair && sum > 3 && sum < 11 ? `hard${sum}` : `${sum}`;
+    return `cr/${id}` as Phrase;
+  }
+
   private react(t: { net: number; paid: number; gone: number }, m: RollMessage) {
     const { ctx } = this;
     if (m === 'hit' && this.bets.get('pass')) { this.streak++; const best = Math.max(this.streak, pref<number>('craps.best', 0)); setPref('craps.best', best); if (this.streak >= 5) ctx.feat('craps5'); }
     if (m === 'seven-out') this.streak = 0;
-    if (t.net > 0 && t.paid >= this.lastTotal * 4) { sfx('bigwin'); ctx.fx.confetti(90); this.host.play('victory'); void say('bigwin'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); void say('win'); } else if (t.gone > t.paid) { sfx('lose'); this.host.play('shrug'); } else if (t.paid) sfx('push'); else if (m === 'point') sfx('stamp', { vol: 0.5 });
+    if (t.net > 0 && t.paid >= this.lastTotal * 4) { sfx('bigwin'); ctx.fx.confetti(90); this.host.play('victory'); this.host.andThen('g/big'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); if (m !== 'hit' && m !== 'natural') this.host.andThen('o/nice'); } else if (t.gone > t.paid) { sfx('lose'); this.host.play('shrug'); } else if (t.paid) sfx('push'); else if (m === 'point') sfx('stamp', { vol: 0.5 });
   }
 }

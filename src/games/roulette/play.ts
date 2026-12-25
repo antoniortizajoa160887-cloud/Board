@@ -6,7 +6,7 @@ import { sfx } from '../../engine/audio';
 import { easeBounce } from '../../engine/clock';
 import { Bets } from '../../kit/bets';
 import { Casino } from '../../kit/casino';
-import { Host } from '../../kit/host';
+import { Host, type Phrase } from '../../kit/host';
 import { FONT, paint, rounded } from '../../kit/paint';
 import { goldMetal, type P2 } from '../../kit/shapes';
 import { deeper, feltOf, printEdge, Table, type Print } from '../../kit/table';
@@ -74,7 +74,7 @@ export class Roulette extends Casino {
     scope.onEnd(stage.onResize(() => { const w = this.isWide(); if (w !== this.wide) { this.wide = w; this.table.reprint(); this.arrange(); } }));
     this.touch((x, z, how) => betAt(x, z, { tap: 0.062, slide: 0.092, mouse: 0.075 }[how]), key => this.light(key ? [...new Set([key, ...covers(parseKey(key)).map(n => `n${n}`)])] : []));
     this.host.play('wave');
-    this.host.speak(tr('Place your bets!', '¡Hagan sus apuestas!'), 'bets', 2200);
+    this.host.tell('g/bets', 2200);
     this.phase.value = 'bet';
   }
 
@@ -171,7 +171,7 @@ export class Roulette extends Casino {
     const { scope, stage, fx } = this.ctx, n = randInt(this.rng, 37);
     this.result.value = null;
     this.marker.visible = false;
-    this.host.speak(tr('No more bets!', '¡No va más!'), 'nomore', 1500);
+    this.host.tell('g/nomore', 1500);
     this.host.look(0, WHEEL_Z);
     sfx('whoosh', { vol: 0.5 });
     this.look(950, 'wheel');
@@ -187,7 +187,8 @@ export class Roulette extends Casino {
     this.history.value = [n, ...this.history.peek()].slice(0, 12);
     setPref('roulette.last', this.history.peek());
     const best = Math.max(0, ...t.wins.map(([id]) => ratio(parseKey(id))));
-    if (best >= 11) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.speak(tr('What a hit!', '¡Qué acierto!'), 'bigwin'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.speak(tr('Well done!', '¡Muy bien!'), 'win'); } else if (t.paid > 0) sfx('push'); else { sfx('lose'); this.host.speak(tr('Next time!', '¡La próxima!'), 'lose'); }
+    this.host.tell(`r/${n}` as Phrase, 1500);
+    if (best >= 11) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.andThen('o/hit'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.andThen('o/well'); } else if (t.paid > 0) sfx('push'); else { sfx('lose'); this.host.andThen('g/later'); }
     if (best === 35) this.ctx.feat('straightup');
     await scope.wait(1500);
     this.look(760, 'cloth');

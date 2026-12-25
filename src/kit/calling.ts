@@ -200,7 +200,7 @@ export abstract class Calling {
     setPref('table', this.due);
 
     // Everybody puts their chips into the pots.
-    this.host.speak(tr('Place your chips!', '¡Pongan sus fichas!'), undefined, 1300);
+    this.host.tell('o/chips', 1300);
     await Promise.all(this.piles.map(async (pile, i) => {
       const x = this.potX(i), mine = new ChipStack((this.price / names.length) * seats[0].length, 6);
       mine.position.set(x * 0.6, 0.3, 2.3);

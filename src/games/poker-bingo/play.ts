@@ -117,7 +117,7 @@ export class PokerBingo extends Calling {
       home.set(home.amount + size);
       this.tagPots();
     }
-    this.host.speak(tr('Now the poker hands!', '¡Ahora las manos de póquer!'), undefined, 1600);
+    this.host.tell('o/hands', 1600);
     this.host.play('talk', { times: 1 });
     const hands = r.hands.map((cards, seat) => ({ seat, cards: [...cards].sort((a, b) => b.rank - a.rank), up: false, score: score5(cards), won: false }));
     this.hands.value = hands;

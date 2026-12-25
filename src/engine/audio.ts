@@ -226,37 +226,46 @@ export function loop(name: string, vol = 1): (fade?: number) => void {
 
 // ---- voice --------------------------------------------------------------------------------------
 
-let saying: AudioBufferSourceNode | null = null;
+let saying: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let line: Promise<void> = Promise.resolve();
 let turnOf = 0;
 
-/** Says a recorded line, such as "win" or "n/42", in the player's language. Resolves when it is over. */
-export function say(id: string, o: { cut?: boolean } = {}): Promise<void> {
+/**
+ * Says a recorded line, such as "g/win" or "n/42", in the player's language. Resolves when it is over.
+ * Lines wait for each other; `cut` stops whatever is being said, `gentle` keeps quiet when somebody is talking.
+ */
+export function say(id: string, o: { cut?: boolean; gentle?: boolean } = {}): Promise<void> {
   if (!ctx || ctx.state !== 'running' || !profile.settings.voice || !profile.settings.sound) return Promise.resolve();
+  if (o.gentle && (saying || waiting)) return Promise.resolve();
   if (o.cut) hush();
   const mine = turnOf;
+  waiting++;
   const job = line.then(async () => {
     if (mine !== turnOf || !ctx) return;
     const b = await buffer(`voice/${lang.peek()}/${id}.mp3`);
     if (!b || mine !== turnOf || !ctx) return;
     await new Promise<void>(done => {
-      const s = ctx!.createBufferSource();
-      s.buffer = b; s.connect(voiceBus);
-      saying = s;
+      const src = ctx!.createBufferSource(), gain = ctx!.createGain(), me = { src, gain };
+      src.buffer = b; src.connect(gain).connect(voiceBus);
+      saying = me;
       duck(true);
-      s.onended = () => { if (saying === s) { saying = null; duck(false); } done(); };
-      s.start();
+      src.onended = () => { gain.disconnect(); if (saying === me) { saying = null; duck(false); } done(); };
+      src.start();
     });
-  });
+  }).finally(() => { waiting--; });
   line = job.catch(() => {});
   return line;
 }
+let waiting = 0;
 
-/** Stops whatever is being said and forgets what was waiting. */
+/** Stops whatever is being said, softly, and forgets what was waiting. */
 export function hush() {
   turnOf++;
   line = Promise.resolve();
-  try { saying?.stop(); } catch { /* not started */ }
+  if (!saying || !ctx) return;
+  const { src, gain } = saying, t = ctx.currentTime;
+  gain.gain.setTargetAtTime(0, t, 0.018);
+  try { src.stop(t + 0.09); } catch { /* not started */ }
   saying = null;
 }
 

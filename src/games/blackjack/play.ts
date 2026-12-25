@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import { sfx } from '../../engine/audio';
 import { Bets, tooFew } from '../../kit/bets';
 import { CARD_T, CardMesh, flipCard, loadCards, moveCard, type Place } from '../../kit/cards';
-import { Host } from '../../kit/host';
+import { Host, type Phrase } from '../../kit/host';
 import { arcText, DISPLAY, fan, FONT, gold, paint } from '../../kit/paint';
 import { halfRound } from '../../kit/shapes';
 import { Shoe, Tray } from '../../kit/shoe';
@@ -84,7 +84,7 @@ export class Blackjack {
     ctx.input.onAny = () => { if (this.ui.peek().phase === 'busy') scope.hurry(); };
     this.newShoe();
     this.host.play('wave');
-    this.host.speak(tr('Welcome! Place your bet.', '¡Bienvenido! Haz tu apuesta.'), 'welcome', 2200);
+    this.host.tell('o/welcome', 2200);
     this.set({ phase: 'bet' });
     this.autoBet();
   }
@@ -189,7 +189,7 @@ export class Blackjack {
     const { scope, labels } = this.ctx;
     this.last = this.bets.copy();
     this.bets.lock();
-    if (this.deck.length < 60) { this.newShoe(); this.tray.pile.setCount(0); sfx('shuffle'); this.host.speak(tr('Fresh cards.', 'Cartas nuevas.'), 'shuffle'); await scope.wait(900); }
+    if (this.deck.length < 60) { this.newShoe(); this.tray.pile.setCount(0); sfx('shuffle'); this.host.tell('o/fresh'); await scope.wait(900); }
     this.hands = [...this.last].map(([id, bet], i) => ({
       id, bet, cards: [], done: false, split: false, doubled: false,
       tag: labels.add(scope, new THREE.Vector3(this.column(i, this.last.size), 0, HAND_Z - 0.62), 'total'),
@@ -208,7 +208,7 @@ export class Blackjack {
     if (up.rank === 14) {
       const price = Math.floor(this.hands.reduce((a, h) => a + h.bet, 0) / 2);
       if (price > 0 && price <= chips.peek()) {
-        this.host.speak(tr('Insurance?', '¿Quieres seguro?'), undefined, 1500);
+        this.host.tell('o/insurance', 1500);
         this.set({ phase: 'insure', insurance: price });
         const a = await this.ask();
         this.set({ phase: 'busy' });
@@ -222,6 +222,7 @@ export class Blackjack {
       await scope.tween(420, k => { hole.body.rotation.x = Math.sin(Math.PI * k) * -0.35; hole.position.y = CARD_T * 1.6 + Math.sin(Math.PI * k) * 0.1; });
       if (isBlackjack(vals(this.dealer))) {
         await this.reveal();
+        this.host.tell('g/blackjack');
         if (insured) { addChips(insured * 3); this.ctx.toast(tr(`Insurance pays ${num(insured * 2)}`, `El seguro paga ${num(insured * 2)}`), 'good'); }
         await this.finish(insured ? insured * 2 : 0);
         return;
@@ -235,6 +236,8 @@ export class Blackjack {
     if (this.hands.some(h => !isBust(vals(h.cards)) && !(isBlackjack(vals(h.cards)) && !h.split))) {
       await this.reveal();
       while (dealerShouldHit(vals(this.dealer))) { await scope.wait(330); await this.toDealer(true); }
+      const { total } = handTotal(vals(this.dealer));
+      if (total <= 21) this.host.tell(`bj/${total}` as Phrase, 1200);
     } else await this.reveal();
     await this.finish(-insured);
   }
@@ -335,7 +338,7 @@ export class Blackjack {
     if (isBust(vals(h.cards))) {
       h.tag.look('total lose');
       sfx('lose');
-      this.host.speak(tr('Over 21!', '¡Te pasaste!'), 'bust', 1300);
+      this.host.tell('o/over', 1300);
       this.host.play('shrug');
       await scope.wait(620);
     } else await scope.wait(160);
@@ -374,7 +377,7 @@ export class Blackjack {
     let net = side, best = 'lose' as 'blackjack' | 'win' | 'push' | 'lose', paid = 0;
     const jobs: Promise<void>[] = [];
     const dealerBust = isBust(dealer);
-    if (dealerBust) this.host.speak(tr('Too many for me!', '¡Me pasé!'), 'dealerbust', 1500);
+    if (dealerBust) this.host.tell('o/many', 1500);
     this.hands.forEach((h, i) => {
       const r = settle(vals(h.cards), dealer, h.bet, h.split), profit = r.payout - h.bet, wait = i * 200;
       net += profit;
@@ -392,16 +395,16 @@ export class Blackjack {
     const one = this.hands.length === 1;
     if (best === 'blackjack') {
       this.set({ shout: { text: tr('Blackjack!', '¡Blackjack!'), sub: `+${num(paid)}` } });
-      sfx('bigwin'); fx.confetti(80); this.host.play('victory'); if (!dealerBust) this.host.speak(tr('Blackjack!', '¡Blackjack!'), 'blackjack');
+      sfx('bigwin'); fx.confetti(80); this.host.play('victory'); if (!dealerBust) this.host.tell('g/blackjack');
     } else if (best === 'win') {
       this.set({ shout: { text: dealerBust && one ? tr('Ollie is over!', '¡Ollie se pasó!') : tr('You win!', '¡Ganaste!'), sub: net > 0 ? `+${num(net)}` : num(net) } });
-      sfx('win'); this.host.play('cheer'); if (!dealerBust) this.host.speak(tr('Well played!', '¡Bien jugado!'), 'win');
+      sfx('win'); this.host.play('cheer'); if (!dealerBust) this.host.andThen('o/played');
     } else if (best === 'push') {
       this.set({ shout: { text: tr('A tie', 'Empate'), sub: tr('Your bet comes back', 'Recuperas tu apuesta') } });
-      sfx('push'); this.host.speak(tr('Nobody wins.', 'Nadie gana.'), 'tie');
+      sfx('push'); this.host.andThen('o/nobody');
     } else {
       this.set({ shout: { text: one && isBust(vals(this.hands[0].cards)) ? tr('Over 21', 'Más de 21') : tr('Ollie wins', 'Gana Ollie'), sub: num(net) } });
-      if (!this.hands.every(h => isBust(vals(h.cards)))) { sfx('lose'); this.host.speak(tr('Next one is yours.', 'La próxima es tuya.'), 'lose'); }
+      if (!this.hands.every(h => isBust(vals(h.cards)))) { sfx('lose'); this.host.andThen('o/next'); }
     }
     await Promise.all(jobs);
     this.ctx.played({ won: net > 0, gain: Math.max(0, net) });

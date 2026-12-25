@@ -6,7 +6,7 @@ import { sfx } from '../../engine/audio';
 import { Bets } from '../../kit/bets';
 import { Cabinet } from '../../kit/cabinet';
 import { Casino } from '../../kit/casino';
-import { Host } from '../../kit/host';
+import { Host, type Phrase } from '../../kit/host';
 import { DISPLAY, FONT, gold } from '../../kit/paint';
 import { halfRound } from '../../kit/shapes';
 import { feltOf, printEdge, Table, type Print } from '../../kit/table';
@@ -67,7 +67,7 @@ export class Wheel extends Casino {
     this.touch((x, z, how) => (z > -0.6 ? this.zones.find(x, z, how === 'mouse' ? 0.02 : 0.1) : null), id => this.zones.light(id ? [id] : []));
     this.grab();
     this.host.play('wave');
-    this.host.speak(tr('Give it a good push!', '¡Dale un buen empujón!'), 'bets', 2400);
+    this.host.tell('o/push', 2400);
     this.phase.value = 'bet';
   }
 
@@ -151,7 +151,7 @@ export class Wheel extends Casino {
     let pushed = !!this.push;
     this.push = 0;
     this.result.value = null;
-    this.host.speak(tr('Round it goes!', '¡A girar!'), 'nomore', 1300);
+    this.host.tell('o/round', 1300);
     this.host.look(0, -2, 1.6);
     this.cabinet.lamps = 'spin';
     for (const { sector: s, value } of stops) {
@@ -167,6 +167,7 @@ export class Wheel extends Casino {
       sfx('bell');
       fx.stars(stage.project(new THREE.Vector3(...this.on(0, 4))), 14);
       this.host.play('cheer');
+      this.host.tell('w/again', 2600);
       this.result.value = { value, text: tr('Again! The next stop pays double', '¡Otra vez! La próxima parada paga el doble'), gain: 0 };
       await scope.tween(1900, k => this.wheel.light(true, 0.65 + 0.35 * Math.cos(k * 25)));
       this.result.value = null;
@@ -175,10 +176,11 @@ export class Wheel extends Casino {
     }
     const end = stops[stops.length - 1], t = this.tally((id, amount) => wheelProfit(numberOf(id), amount, end)), n = end.value as number, big = t.net > 0 && n * end.times >= 10;
     this.result.value = { value: end.value, gain: t.paid, text: end.times > 1 ? tr(`pays ${n} to 1, times ${end.times}`, `paga ${n} a 1, por ${end.times}`) : tr(`pays ${n} to 1`, `paga ${n} a 1`) };
-    if (big) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.speak(tr('What a stop!', '¡Qué parada!'), 'bigwin'); }
-    else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.speak(tr('Well done!', '¡Muy bien!'), 'win'); }
+    this.host.tell(`w/${n}` as Phrase, 1300);
+    if (big) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.andThen('o/stop'); }
+    else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.andThen('o/well'); }
     else if (t.paid > 0) sfx('push');
-    else { sfx('lose'); this.host.play('shrug'); }
+    else { sfx('lose'); this.host.play('shrug'); this.host.andThen('g/later'); }
     if (n === 20) fx.sparks(stage.project(new THREE.Vector3(...this.on(0, 4))), '#ffe6a3', 26);
     await scope.tween(big ? 2300 : 1500, k => this.wheel.light(true, 0.7 + 0.3 * Math.cos(k * 22)));
     this.look(760);

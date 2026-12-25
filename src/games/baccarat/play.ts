@@ -63,7 +63,7 @@ export class Baccarat extends Casino {
     this.touch((x, z) => lamps.find(x, z), id => lamps.light(id ? [id] : []));
     this.look(0);
     this.host.play('wave');
-    this.host.speak(tr('Player or Banker?', '¿Jugador o banca?'), 'bets', 2400);
+    this.host.tell('o/which', 2400);
     this.deck = shuffledDeck(this.rng, 8);
     this.phase.value = 'bet';
   }
@@ -150,14 +150,14 @@ export class Baccarat extends Casino {
       this.tray.pile.setCount(0);
       this.road.value = [];
       sfx('shuffle');
-      this.host.speak(tr('Eight fresh decks.', 'Ocho barajas nuevas.'), 'shuffle');
+      this.host.tell('o/decks');
       await scope.wait(900);
     }
     const coup = playCoup(() => this.deck.pop()!);
     // The side with more of the player's chips is theirs to open.
     const p = this.bets.get('player') + this.bets.get('playerPair'), b = this.bets.get('banker') + this.bets.get('bankerPair');
     const mine: Side | null = !this.slow.peek() || p === b ? null : p > b ? 'player' : 'banker';
-    this.host.speak(tr('No more bets!', '¡No va más!'), 'nomore', 1300);
+    this.host.tell('g/nomore', 1300);
     for (const [side, i] of [['player', 0], ['banker', 0], ['player', 1], ['banker', 1]] as const) { void this.bring(side, coup[side][i]); await scope.wait(270); }
     await scope.wait(330);
     const first: Side = mine === 'player' ? 'banker' : 'player', second: Side = first === 'player' ? 'banker' : 'player';
@@ -166,11 +166,11 @@ export class Baccarat extends Casino {
       await this.show1(side, 1, mine === side);
       await scope.wait(120);
     }
-    if (coup.natural) this.host.speak(tr('A natural!', '¡Natural!'));
+    if (coup.natural) this.host.tell('ba/natural');
     for (const side of ['player', 'banker'] as const) {
       if (!coup[side][2]) continue;
       await scope.wait(260);
-      this.host.speak(side === 'player' ? tr('A card for Player', 'Carta para jugador') : tr('A card for Banker', 'Carta para banca'), undefined, 1200);
+      this.host.tell(side === 'player' ? 'ba/cplayer' : 'ba/cbanker', 1200);
       await this.bring(side, coup[side][2]);
       await this.show1(side, 2, mine === side);
     }
@@ -198,7 +198,7 @@ export class Baccarat extends Casino {
     const sub = `${a} – ${z}${pairs}${t.net > 0 ? ` · +${num(t.net)}` : ''}`;
     const big = t.wins.some(([id]) => id === 'tie' || id.endsWith('Pair'));
     this.cheer(t.net > 0 ? (big ? 'big' : 'win') : t.paid === 0 && !t.lost.length ? 'push' : 'lose', text, sub,
-      t.net > 0 ? [tr('Well done!', '¡Muy bien!'), big ? 'bigwin' : 'win'] : winner === 'tie' ? [tr('A tie!', '¡Empate!'), 'tie'] : [tr('Next time!', '¡La próxima!'), 'lose']);
+      `ba/${winner}`, ...(t.net > 0 ? [big ? 'o/hit' as const : 'o/well' as const] : t.paid || !t.lost.length ? [] : ['g/later' as const]));
     await scope.wait(700);
     await t.run();
     this.ctx.played({ won: t.net > 0 ? true : t.net < 0 ? false : null, gain: Math.max(0, t.net) });

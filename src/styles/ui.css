@@ -226,5 +226,6 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .gift-say > div { flex: 1; min-width: 0; }
 .gift-say .face { flex: none; margin: -8px 0 -6px -6px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
 .gift-sheet p { margin-bottom: 12px; }
+.menu-sheet .btn.wide { margin-block: 10px; }
 .won { margin-top: 0 !important; font-size: clamp(1.5rem, 6.6vw, 2rem) !important; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .news { animation: none; } }
