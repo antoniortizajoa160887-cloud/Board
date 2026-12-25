@@ -4,7 +4,7 @@ line is found by its words; the cut itself lands in the quiet between two lines.
 usage: cut_lines.py <status.json> <folder with <generation id>.mp3> [en|es]
 
 <status.json> is the answer of the generator with `media[].words` ({text, start, end}) and `media[].prompt`.
-Lines and their file names come from lines.py. Writes public/art/voice/<language>/<name>.mp3 as mono 44.1 kHz.
+Lines and their file names come from lines.py. Writes sound/voice/<language>/<name>.mp3 as mono 44.1 kHz.
 """
 import json, os, re, subprocess, sys
 import numpy as np
@@ -12,7 +12,7 @@ from lines import LINES
 from loops import load
 
 SR = 44100
-HOME = os.path.join(os.path.dirname(__file__), '../../public/art/voice')
+HOME = os.path.join(os.path.dirname(__file__), '../../sound/voice')
 #: every line comes out equally loud: mean of its loud parts, and never closer to the limit than this peak
 LOUD, PEAK = 10 ** (-17.5 / 20), 10 ** (-1.2 / 20)
 

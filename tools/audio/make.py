@@ -1,6 +1,6 @@
 """Turns raw takes into the game's sounds. Needs ffmpeg, numpy and scipy.
 
-usage: make.py effects <takes folder> <picks.json> <public/art/sfx>
+usage: make.py effects <takes folder> <picks.json> <sound/sfx>
        make.py music   <takes folder> <picks.json> <public/art/music>
 
 Effects are trimmed to the first hit, softened (low-pass, rounded attack), brought to one loudness and

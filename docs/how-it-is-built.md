@@ -44,10 +44,13 @@ happen after the script belongs inside it.
 ## Voice, music and sounds
 
 - `kit/phrases.json` lists what Ollie says. `python3 tools/audio/lines.py write` makes it, `cut_lines.py` cuts the recordings
-  apart by the times of the words, `level_voice.py` makes them equally loud. Files: `public/art/voice/<en|es>/<id>.mp3`.
+  apart by the times of the words, `level_voice.py` makes them equally loud. Files: `sound/voice/<en|es>/<id>.mp3`.
 - A game speaks through its host: `tell(id)` interrupts, `andThen(id)` waits for its turn.
-- Sounds and music were made with `tools/audio/make.py` and `loops.py`; `sfx('name')` plays `public/art/sfx/name.mp3`.
+- Sounds and music were made with `tools/audio/make.py` and `loops.py`; `sfx('name')` plays `sound/sfx/name.mp3`.
   They are soft on purpose: low-pass, no hard starts.
+- `tools/sound-packs.ts` joins every folder of `sound/` into one file when the game is built, so the voice and the effects are
+  31 files and not 708 (a web version may hold 512). The game finds its lines through `virtual:sounds`; `voice` in
+  `games/registry.ts` names the folders a game needs, and they are fetched when it opens.
 
 ## Getting new art in
 

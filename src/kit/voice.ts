@@ -1,4 +1,4 @@
-/** The recorded lines: their words live in phrases.json, their sound in public/art/voice. */
+/** The recorded lines: their words live in phrases.json, their sound in sound/voice. */
 import { say } from '../engine/audio';
 import { two, type Two } from '../lang';
 import phrases from './phrases.json';

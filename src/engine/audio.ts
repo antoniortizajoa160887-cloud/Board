@@ -5,8 +5,9 @@
 import { profile } from '../state/save';
 import { lang } from '../lang';
 import { art } from './assets';
-/** Which effects have a file in public/art/sfx, and where the loops begin. Written by tools/audio/make.py. */
+/** Which effects have a file in sound/sfx, and where the loops begin. Written by tools/audio/make.py. */
 import files from './recorded.json';
+import packs from 'virtual:sounds';
 
 export type Track = 'hall' | 'casino' | 'cards' | 'boards' | 'arcade' | 'action';
 
@@ -38,6 +39,7 @@ export function wakeAudio() {
     musicBus.connect(musicDuck).connect(ctx.destination);
     voiceBus.connect(ctx.destination);
     applyVolumes();
+    fetchEffects();
   }
   if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
   if (wanted && !playing) void startMusic(wanted);
@@ -58,10 +60,28 @@ document.addEventListener('visibilitychange', () => {
   if (hidden) void ctx.suspend().catch(() => {}); else void ctx.resume().catch(() => {});
 });
 
+const bytes = (file: string) => fetch(art(`${file}.mp3`)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(file))));
+
+/** Files that hold many small sounds, such as "sfx" or "voice/en/n". */
+const joined = new Map<string, Promise<ArrayBuffer>>();
+function pack(name: string) {
+  let p = joined.get(name);
+  if (!p) {
+    joined.set(name, (p = bytes(name)));
+    p.catch(() => joined.delete(name));
+  }
+  return p;
+}
+
+/** Brings all effects at once, so that the first ones are not late. */
+export const fetchEffects = () => void pack('sfx').catch(() => {});
+
+/** A sound such as "sfx/card" or "music/hall". One that did not arrive is asked for again the next time. */
 function buffer(path: string): Promise<AudioBuffer | null> {
   let b = buffers.get(path);
   if (!b) {
-    b = fetch(art(path)).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(path)))).then(a => ctx!.decodeAudioData(a)).catch(() => null);
+    const cut = path.lastIndexOf('/'), home = path.slice(0, cut), at = packs[home]?.[path.slice(cut + 1)];
+    b = (at ? pack(home).then(all => all.slice(at[0], at[0] + at[1])) : bytes(path)).then(a => ctx!.decodeAudioData(a)).catch(() => { buffers.delete(path); return null; });
     buffers.set(path, b);
   }
   return b;
@@ -170,6 +190,8 @@ const RECIPES: Record<string, Recipe> = {
 
 export type Sfx = keyof typeof RECIPES & string;
 const recorded = new Set<string>(files.sfx);
+/** An effect or a line that took longer than this to arrive (in seconds) no longer fits what is seen. */
+const LATE = 0.4, LATE_LINE = 2.5;
 const lastAt = new Map<string, number>();
 
 export interface SfxOptions { vol?: number; rate?: number; delay?: number }
@@ -185,8 +207,9 @@ export function sfx(name: string, o: SfxOptions = {}) {
   g.gain.value = o.vol ?? 1;
   g.connect(sfxBus);
   if (!recorded.has(name)) { RECIPES[name]?.(ctx, g, at, rate); return; }
-  void buffer(`sfx/${name}.mp3`).then(b => {
+  void buffer(`sfx/${name}`).then(b => {
     if (!ctx) return;
+    if (ctx.currentTime - at > LATE) return;
     if (!b) { RECIPES[name]?.(ctx, g, Math.max(at, ctx.currentTime), rate); return; }
     const s = ctx.createBufferSource();
     s.buffer = b; s.playbackRate.value = rate;
@@ -203,7 +226,7 @@ export function loop(name: string, vol = 1): (fade?: number) => void {
   g.connect(sfxBus);
   let stopped = false, stop = () => {};
   if (recorded.has(name)) {
-    void buffer(`sfx/${name}.mp3`).then(b => {
+    void buffer(`sfx/${name}`).then(b => {
       if (!b || stopped) return;
       const s = c.createBufferSource();
       s.buffer = b; goRound(s, `sfx/${name}`); s.connect(g); s.start();
@@ -242,8 +265,8 @@ export function say(id: string, o: { cut?: boolean; gentle?: boolean } = {}): Pr
   waiting++;
   const job = line.then(async () => {
     if (mine !== turnOf || !ctx) return;
-    const b = await buffer(`voice/${lang.peek()}/${id}.mp3`);
-    if (!b || mine !== turnOf || !ctx) return;
+    const from = ctx.currentTime, b = await buffer(`voice/${lang.peek()}/${id}`);
+    if (!b || mine !== turnOf || !ctx || ctx.currentTime - from > LATE_LINE) return;
     await new Promise<void>(done => {
       const src = ctx!.createBufferSource(), gain = ctx!.createGain(), me = { src, gain };
       src.buffer = b; src.connect(gain).connect(voiceBus);
@@ -271,6 +294,12 @@ export function hush() {
 
 export const speaking = () => saying !== null;
 
+/** Brings sets of lines, such as "n" for the numbers of the bingo, before somebody says them. */
+export function fetchVoice(...sets: string[]) {
+  if (!profile.settings.voice || !profile.settings.sound) return;
+  for (const s of sets) void pack(`voice/${lang.peek()}/${s}`).catch(() => {});
+}
+
 function duck(on: boolean) { if (ctx) musicDuck.gain.setTargetAtTime(on ? 0.35 : 1, ctx.currentTime, on ? 0.08 : 0.45); }
 
 // ---- music --------------------------------------------------------------------------------------
@@ -291,9 +320,9 @@ let starting: Track | null = null;
 async function startMusic(track: Track) {
   if (!ctx || ctx.state === 'closed' || !profile.settings.music || starting === track || playing?.track === track) return;
   starting = track;
-  const b = await buffer(`music/${track}.mp3`);
+  const b = await buffer(`music/${track}`);
   // A decoded piece is large, so only the one that plays stays in memory.
-  for (const k of [...buffers.keys()]) if (k.startsWith('music/') && k !== `music/${track}.mp3`) buffers.delete(k);
+  for (const k of [...buffers.keys()]) if (k.startsWith('music/') && k !== `music/${track}`) buffers.delete(k);
   starting = null;
   if (!b || !ctx || wanted !== track || playing) return;
   const src = ctx.createBufferSource(), gain = ctx.createGain();

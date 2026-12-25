@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import { Scope } from './engine/clock';
 import { Fx } from './engine/fx';
-import { hush, music, sfx } from './engine/audio';
+import { fetchVoice, hush, music, sfx } from './engine/audio';
 import { Input } from './engine/input';
 import { Labels } from './engine/labels';
 import { Stage } from './engine/stage';
@@ -67,6 +67,7 @@ export async function openGame(id: string) {
   backdrop.value = room;
   stage.room(room);
   music(def.music ?? (def.room === 'arcade' ? 'arcade' : def.room));
+  fetchVoice('g', def.room === 'arcade' ? 'a' : 'o', ...(def.voice ?? []));
   const update = (part: Partial<OpenGame>) => { if (mine === ticket) open.value = { ...open.value!, ...part }; };
   try {
     const module = (await def.load()).default;

@@ -1,6 +1,6 @@
 """Brings the older voice files (numbers, cards, pictures, pots) to the loudness the newer lines have.
 
-usage: level_voice.py [folder ...]     folders under public/art/voice/<language>/, default: n c pic pot
+usage: level_voice.py [folder ...]     folders under sound/voice/<language>/, default: n c pic pot
 Files that are already right (within one decibel) are left alone, so it can run again without harm.
 """
 import glob, os, sys

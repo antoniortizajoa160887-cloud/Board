@@ -1,4 +1,4 @@
-"""Everything Ollie says besides the bingo calls: file name under public/art/voice/<language>/ -> [English, Spanish].
+"""Everything Ollie says besides the bingo calls: file name under sound/voice/<language>/ -> [English, Spanish].
 
 usage: lines.py              prints the number of lines
        lines.py write        writes src/kit/phrases.json, where the app reads the same words for his speech bubbles

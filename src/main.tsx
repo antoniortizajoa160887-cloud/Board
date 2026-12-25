@@ -10,7 +10,7 @@ import './styles/storm.css';
 import './styles/sideways.css';
 import { render } from 'preact';
 import { back, goHall, open, openGame, sheet, stage, start, fx } from './app';
-import { wakeAudio } from './engine/audio';
+import { fetchEffects, wakeAudio } from './engine/audio';
 import { Aborted, clock } from './engine/clock';
 import { picture, warm } from './engine/assets';
 import { forgetEnvironments } from './engine/rooms';
@@ -85,6 +85,7 @@ async function boot() {
   else loop();
   $('boot').classList.add('gone');
   setTimeout(() => $('boot').remove(), 500);
+  setTimeout(fetchEffects, 800);
   updates.startUpdates();
 }
 
