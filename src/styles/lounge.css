@@ -5,8 +5,10 @@
 .swatches { gap: 8px; }
 .swatch { flex: 1; min-width: 0; height: 58px; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 16px; font-size: .875rem; font-weight: 650; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), 0 3px 10px rgba(0, 0, 0, .4); }
 .swatch:active { translate: 0 2px; }
+.swatch:disabled { opacity: .5; }
 .swatch.friend { grid-auto-flow: column; align-items: center; gap: 6px; background: linear-gradient(180deg, #33408f, #1a2260); font-size: 1rem; }
 .btn .mini-card { width: 27px; font-size: .8125rem; margin: -6px 0 -6px 8px; vertical-align: middle; }
 .rum .icon-btn { flex: none; }
-.rum .btn { padding-inline: 10px; }
+.rum .btn { flex: 1 1 0; padding-inline: 10px; }
+.rum .btn.aqua { flex-grow: 1.15; }
 @media (max-width: 399px) { .rum .btn.big { font-size: 1.0625rem; padding-inline: 6px; } .rum .btn .ico { display: none; } .rum .btn .mini-card { margin-left: 5px; } }

@@ -205,8 +205,8 @@ export function collectBooks(g: Fish, p: number): number[] {
 
 export type AskResult = { got: number; drew: Card | null; again: boolean; books: number[] };
 
-/** The current player asks another player for a rank. */
-export function fishAsk(g: Fish, target: number, rank: number): AskResult {
+/** The current player asks another player for a rank; `pick` is the card they fish from the pond when there is none. */
+export function fishAsk(g: Fish, target: number, rank: number, pick = g.pond.length - 1): AskResult {
   const p = g.turn;
   if (!g.asked.has(p)) g.asked.set(p, new Set());
   g.asked.get(p)!.add(rank);
@@ -218,7 +218,7 @@ export function fishAsk(g: Fish, target: number, rank: number): AskResult {
     g.hands[p].push(...given);
     again = true;
   } else {
-    drew = g.pond.pop() ?? null;
+    drew = g.pond.splice(pick, 1)[0] ?? null;
     if (drew) g.hands[p].push(drew);
     again = !!drew && drew.rank === rank;
   }
