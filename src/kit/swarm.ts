@@ -8,8 +8,10 @@ export interface Put { s?: number; sx?: number; sy?: number; sz?: number; rx?: n
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), WHITE = new THREE.Color('#fff');
 
-/** Lets a material read the picture cell and glow of each thing. */
-function patch(m: THREE.Material, cols: number, rows: number) {
+/** Lets a material read the picture cell and glow of each thing. A shared material is copied first, its patch with it. */
+function patch(mat: THREE.Material, cols: number, rows: number) {
+  const m = mat.userData.shared ? mat.clone() : mat;
+  if (m !== mat) { m.userData = {}; m.onBeforeCompile = mat.onBeforeCompile; m.customProgramCacheKey = mat.customProgramCacheKey; }
   const before = m.onBeforeCompile, was = m.customProgramCacheKey();
   m.onBeforeCompile = (shader, renderer) => {
     before.call(m, shader, renderer);

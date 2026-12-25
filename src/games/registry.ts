@@ -116,6 +116,7 @@ export const GAMES: GameDef[] = [
   { id: 'bubbles', room: 'arcade', name: ['Bubble Arch', 'Arco de Burbujas'], tag: ['Burst the glass and free the baby turtles', 'Revienta el cristal y libera a las tortuguitas'], load: () => import('./bubbles') },
   { id: 'eel', room: 'arcade', scene: 'sea', name: ['Electric Eel', 'Anguila Eléctrica'], tag: ['Swim rings of lightning, light the dark reef', 'Forma anillos de rayos e ilumina el arrecife'], load: () => import('./eel') },
   { id: 'zip', room: 'arcade', scene: 'lagoon', name: ['Zip', 'Zip'], tag: ['Sixteen levels in jet shoes', 'Dieciséis niveles con tenis turbo'], load: () => import('./zip') },
+  { id: 'storm', room: 'arcade', scene: 'lagoon', name: ['Storm Fort', 'Fuerte Tormenta'], tag: ['Four missions, four giant captains', 'Cuatro misiones, cuatro capitanes gigantes'], load: () => import('./storm') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Forge } from './forge';
 
 type P = [number, number];
-const flat = (path: P[], h: number, color: string, glow = 0.5, f = new Forge()) => f.add(new THREE.ExtrudeGeometry(new THREE.Shape(path.map(([x, y]) => new THREE.Vector2(x, y))), { depth: h, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.03, bevelSegments: 2 }), color, 0, 0, -h / 2, { glow });
+export const flat = (path: P[], h: number, color: string, glow = 0.5, f = new Forge()) => f.add(new THREE.ExtrudeGeometry(new THREE.Shape(path.map(([x, y]) => new THREE.Vector2(x, y))), { depth: h, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.03, bevelSegments: 2 }), color, 0, 0, -h / 2, { glow });
 
 export type Treat = 'heart' | 'volt' | 'shield' | 'magnet' | 'star';
 const HEART: P[] = Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * Math.PI * 2; return [0.0155 * 16 * Math.sin(a) ** 3, 0.0155 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) + 0.03]; });

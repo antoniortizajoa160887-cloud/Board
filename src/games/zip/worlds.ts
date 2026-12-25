@@ -4,7 +4,7 @@ import { CORNICE, FANGS, GRASS, MOSS, PARAPET, type WorldLook } from '../../kit/
 export const LOOKS: WorldLook[] = [
   { // Sunny Shore
     ground: 'ground/sand', halo: 0, accent: '#ffb84a', dust: '#f2dcae', board: ['#d99a5b', '#8a5227'], post: '#a8693a', thorn: ['#7d2b4a', '#ff7a6b'], lift: 'turtle',
-    land: { tile: 6, tint: '#ffe9cf', deep: '#7a4326', dark: 0.72, trim: { top: '#6cc243', lip: '#a4e34f', thick: 0.07, edge: GRASS } },
+    land: { tile: 6, tint: '#ffe9cf', deep: '#7a4326', dark: 0.72, trim: { grain: 'grass', top: '#6cc243', lip: '#a4e34f', thick: 0.07, edge: GRASS } },
     sun: { color: '#fff0d2', power: 2.5, from: [-4, 9, 8], rim: '#8fe4ff', back: 1.1, sky: '#d8f4ff', under: '#d9a565', fill: 0.95 },
     behind: [['palm', 3.4, 4, 0.03, 0.03], ['fern', 1, 3], ['banana', 2.4, 2, 0.05, 0.025], ['hibiscus', 1.15, 3, 0.08], ['umbrella', 2, 1, 0.04]], every: 3.2,
     before: [['grass', 0.55, 5, 0.12, 0.05], ['shells', 0.42, 2, 0.15], ['hibiscus', 0.75, 1, 0.12]],
@@ -19,7 +19,7 @@ export const LOOKS: WorldLook[] = [
   },
   { // Crystal Caves
     ground: 'ground/rock', halo: 0.2, accent: '#5fe6ff', dust: '#a9b6ff', board: ['#8b7bd0', '#3d3478'], post: '#6d62b8', thorn: ['#3a1f78', '#ff5fc8'], lift: 'crystal',
-    land: { tile: 5, tint: '#c9ccff', deep: '#140f38', dark: 0.8, trim: { top: '#1c8f97', lip: '#5ff0e0', thick: 0.06, edge: MOSS, hang: FANGS } },
+    land: { tile: 5, tint: '#c9ccff', deep: '#140f38', dark: 0.8, trim: { grain: 'grass', top: '#1c8f97', lip: '#5ff0e0', thick: 0.06, edge: MOSS, hang: FANGS } },
     sun: { color: '#cfe4ff', power: 2.1, from: [-3, 9, 8], rim: '#c06bff', back: 1.7, sky: '#8fc0ff', under: '#3a2a8a', fill: 0.85 },
     behind: [['crystals', 1.5, 4, 0.08], ['mushroom', 1.7, 3, 0.06], ['blue-shrooms', 1.2, 3, 0.08], ['stalagmite', 2, 3, 0.05]], every: 3.4,
     before: [['blue-shrooms', 0.6, 3, 0.12], ['crystals', 0.6, 2, 0.14]],
@@ -35,7 +35,7 @@ export const LOOKS: WorldLook[] = [
   },
   { // Golden Ruins
     ground: 'ground/gold', halo: 0, accent: '#ffd05a', dust: '#f6d9a0', board: ['#e0a860', '#8f5424'], post: '#c98b3e', thorn: ['#7a2030', '#ff7f50'], lift: 'slab',
-    land: { tile: 6, tint: '#ffe2b0', deep: '#6b2c1c', dark: 0.7, trim: { top: '#f3cd7c', lip: '#fff0bb', thick: 0.05, rough: 0.5, metal: 0.12, edge: CORNICE } },
+    land: { tile: 6, tint: '#ffe2b0', deep: '#6b2c1c', dark: 0.7, trim: { grain: 'stone', top: '#f3cd7c', lip: '#fff0bb', thick: 0.05, rough: 0.5, metal: 0.12, edge: CORNICE } },
     sun: { color: '#ffd9a0', power: 2.6, from: [-5, 7, 8], rim: '#ff6f8f', back: 1.5, sky: '#ffc9b0', under: '#8a3a4a', fill: 0.8 },
     behind: [['column', 3.1, 4, 0.02], ['arch', 3.5, 2, 0.02], ['urn', 1.05, 3, 0.04], ['ruin', 2.7, 2, 0.03], ['fern', 1, 3], ['seahorse', 2.1, 1, 0.03], ['hibiscus', 1.1, 2, 0.08]], every: 3.4,
     before: [['fern', 0.6, 3, 0.12], ['grass', 0.45, 2, 0.12]],

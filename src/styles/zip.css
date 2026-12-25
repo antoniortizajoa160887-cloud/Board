@@ -42,6 +42,7 @@
 /* A low phone held upright: the face is smaller, so the whole card fits. */
 @media (max-height: 700px) and (min-height: 501px) and (max-width: 700px) { .zip-done { margin-top: 70px; padding-top: 74px; } .zip-done .end-face { top: -66px; width: 132px; height: 132px; margin-left: -66px; } .zip-done h2 { font-size: 1.5rem; } .zip-done dl div { padding: 4px 2px; } }
 @media (orientation: landscape) and (max-height: 500px) {
+  .zip-done .zip-three { margin: 4px 0 2px; } .zip-done .zip-three svg { width: 42px; height: 42px; } .zip-done ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; width: auto; }
   .zip-map { --edge: right; left: auto; right: calc(var(--sr) + 10px); top: calc(var(--st) + 56px); bottom: calc(var(--sb) + 8px); width: 330px; padding: 6px 14px 10px; border-radius: 22px; display: grid; align-content: space-between; overflow: auto; }
   .zip-map h2 { font-size: 1.25rem; } .zip-map ol { margin: 4px 0; } .zip-map > p { margin: 0 0 6px; }
   .zip-way { display: none; } .zip-hint { bottom: 14px; max-width: calc(100vw - 380px); }

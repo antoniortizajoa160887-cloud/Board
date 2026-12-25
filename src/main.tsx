@@ -6,6 +6,7 @@ import './styles/calling.css';
 import './styles/lounge.css';
 import './styles/arcade.css';
 import './styles/zip.css';
+import './styles/storm.css';
 import './styles/sideways.css';
 import { render } from 'preact';
 import { back, goHall, open, openGame, sheet, stage, start, fx } from './app';

@@ -35,6 +35,15 @@ export default async t => {
     if (want('urchin')) { const Mesh = v.bubble.constructor, Skin = v.bubble.material.constructor, one = new Mesh(v.urchins.geometry, new Skin({ vertexColors: true, roughness: 0.4 })); one.userData.box = [0, 0.05, 0, 0.62]; out.urchin = window.__still(one, { from: [0, 0.9, 0.7] }); }
     if (want('gift')) { const g = v.gifts[0].group; g.visible = true; for (const [k, i] of Object.entries(v.gifts[0].icons)) i.visible = k === 'shield'; g.position.set(0, 0, 0); g.scale.setScalar(1); g.rotation.set(0, 0, 0); g.userData = { box: [0, 0, 0, 0.5] }; out.gift = window.__still(g, { from: [0, 1, 0.75] }); }
     if (want('lantern')) { const { Lantern } = await import('/src/kit/side/things.ts'), { LOOKS } = await import('/src/games/zip/worlds.ts'), l = new Lantern(LOOKS[0]); l.tick(0, 1); l.userData.box = [0.16, 1.62, -0.5, 1.22]; out.lantern = window.__still(l, { from: [0.25, 0.1, 1] }); }
+    // Storm Fort: its toys and the four captains, posed by the game's own code.
+    const { makeToys } = await import('/src/games/storm/toys.ts'), { Captain } = await import('/src/games/storm/captain.ts'), { foe } = await import('/src/rules/storm.ts'), { CAPTAIN } = await import('/src/rules/stormBoss.ts'), { Lights } = await import('/src/kit/lights.ts'), lights = new Lights(80);
+    // The picture takes in all that can be seen of the toy; `zoom` above 1 comes closer, `up` moves the middle (in heights).
+    const { Box3 } = await import('/node_modules/.vite/deps/three.js'), around = (it, [zoom, up = 0]) => { it.updateMatrixWorld(true); const b = new Box3(); it.traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh) b.expandByObject(o); }); const c = b.getCenter(it.position.clone()), z = b.getSize(it.position.clone()); return [c.x, c.y + up * z.y, 0, Math.max(z.x, z.y) / 2 * 1.08 / zoom]; };
+    const pose = async (name, toy, f, box, from) => { if (!want(name)) return; const it = await toy(); it.wear(f); for (let i = 0; i < 40; i++) { lights.begin(); f.t += 1 / 60; it.pose(f, f.t, 1 / 60, lights); lights.done(); } it.position.set(0, 0, 0); it.userData.box = around(it, box); out[name] = window.__still(it, { from }); };
+    const one = kind => async () => (await makeToys(kind))[0], f = (kind, more = {}) => Object.assign(foe(kind, 0, 0), { dir: 1, t: 1, ...more });
+    await pose('toy-crab', one('crab'), f('crab'), [1.05], [0.1, 0.3, 1]); await pose('toy-turret', one('turret'), f('turret', { aim: 0.45 }), [1], [0.1, 0.2, 1]); await pose('toy-barrel', one('thrower'), f('thrower', { state: 1 }), [1], [0.1, 0.2, 1]);
+    await pose('toy-crate', one('crate'), f('crate', { gift: 'fan' }), [0.74], [0.5, 0.4, 1]); await pose('toy-cage', one('cage'), f('cage'), [0.92], [0.25, 0.25, 1]); await pose('toy-lock', one('lock'), f('lock'), [0.95], [0.3, 0.25, 1]);
+    for (const [k, box, from = [0.1, 0.2, 1]] of [['crab', [1.12]], ['puffer', [1.1], [1, 0.12, 0.62]], ['robot', [1]], ['octo', [1.18, 0.05]]]) await pose(`cap-${k}`, () => Captain.make(k), f('boss', { hp: 100, full: 100, tall: CAPTAIN[k].tall, half: CAPTAIN[k].half }), box, from);
     return out;
   }, only);
   mkdirSync(OUT, { recursive: true });

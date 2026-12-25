@@ -146,6 +146,8 @@ export interface Ribbon { /** Tiles above and below the edge, and how long one p
 export interface Trim {
   /** The strip on top: colour above and at its front lip. */
   top: string; lip: string; thick?: number; rough?: number; metal?: number;
+  /** Fine drawing on it. */
+  grain?: Grain;
   /** What is painted over the front edge, and what hangs from ceilings. */
   edge?: Ribbon; hang?: Ribbon;
   /** Tubes of light along the front; a piece of land gets one of the colours. */
@@ -155,6 +157,19 @@ export interface LandLook { ground: THREE.Texture; /** Tiles one picture covers.
 export interface Lamp { x: number; y: number; color: string; r: number; k?: number }
 
 const ribbonPicture = (r: Ribbon) => { const tile = 96; return paint(Math.round(r.long * tile), Math.round((r.up + r.down) * tile), (g, w, h) => r.draw(g, w, h, tile), { mip: true, repeat: true }); };
+
+export type Grain = 'grass' | 'stone' | 'plank' | 'plate';
+/** What lies on top of the ground, seen flat: tufts, paving stones, deck planks or riveted plates. It goes four tiles in both directions and repeats. */
+function grain(kind: Grain) {
+  return paint(512, 512, (g, w, h) => {
+    let n = 11; const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647, dab = (x: number, y: number, rx: number, ry: number, c: string) => { g.fillStyle = c; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { g.beginPath(); g.ellipse(x + dx, y + dy, rx, ry, 0, 0, 7); g.fill(); } }, gap = (x: number, y: number, a: number, b: number, k = 0.5) => { g.fillStyle = `rgb(20 16 30 / ${k})`; g.fillRect(x, y, a, b); };
+    g.fillStyle = '#d2d2d2'; g.fillRect(0, 0, w, h);
+    if (kind === 'grass') for (let i = 0; i < 620; i++) { const light = rnd() < 0.5; dab(rnd() * w, rnd() * h, 3 + rnd() * 8, 16 + rnd() * 34, light ? 'rgb(255 255 225 / 13%)' : 'rgb(0 26 34 / 11%)'); }
+    if (kind === 'stone') for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const a = w / 5, b = h / 4, x = c * a + (r % 2) * a * 0.5, y = r * b; dab(x + a / 2, y + b / 2, a * 0.62, b * 0.62, `rgb(${rnd() < 0.5 ? '255 255 245' : '10 14 40'} / ${(6 + rnd() * 9).toFixed(0)}%)`); for (const dx of [0, -w]) { gap(x + dx, y, 6, b, 0.42); gap(x + dx + 6, y, 3, b, 0.1); } gap(0, y, w, 7, 0.1); }
+    if (kind === 'plank') for (let c = 0; c < 8; c++) { const a = w / 8; g.fillStyle = `rgb(${rnd() < 0.5 ? '255 240 215' : '40 14 6'} / ${(6 + rnd() * 12).toFixed(0)}%)`; g.fillRect(c * a, 0, a, h); for (let i = 0; i < 5; i++) gap(c * a + 6 + rnd() * (a - 12), 0, 1.5, h, 0.13); gap(c * a, 0, 5, h, 0.62); }
+    if (kind === 'plate') for (let c = 0; c < 2; c++) { const a = w / 2; g.fillStyle = c ? 'rgb(255 255 255 / 10%)' : 'rgb(0 20 40 / 6%)'; g.fillRect(c * a, 0, a, h); gap(c * a, 0, 6, h, 0.6); for (let y = 24; y < h; y += 42) for (const x of [c * a + 22, c * a + a - 16]) { dab(x, y + 3, 5, 8, 'rgb(0 10 30 / 45%)'); dab(x, y, 4.5, 6, 'rgb(255 255 255 / 60%)'); } }
+  }, { repeat: true });
+}
 
 /** Light and shadow of every tile as a small soft picture: dark inside, coloured where lamps stand. Its alpha says where ground is. */
 function shades(grid: Grid, look: LandLook, lamps: Lamp[]) {
@@ -202,7 +217,8 @@ export class Land extends THREE.Group {
       for (let i = 0; i + 1 < line.length; i++) for (let r = 0; r + 1 < SHAPE.length; r++) { const a = first + i * SHAPE.length + r; strip.index.push(a, a + SHAPE.length, a + 1, a + 1, a + SHAPE.length, a + SHAPE.length + 1); }
     }
     const stripGeo = strip.build(); stripGeo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
-    const cap = new THREE.Mesh(stripGeo, lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: trim.rough ?? 0.75, metalness: trim.metal ?? 0, side: THREE.DoubleSide }), 0.35)); cap.receiveShadow = true; this.add(cap);
+    const skinOf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: trim.rough ?? 0.75, metalness: trim.metal ?? 0, side: THREE.DoubleSide, ...(trim.grain ? { map: grain(trim.grain) } : {}) }); if (trim.grain) skinOf.color.setScalar(1.22);
+    const cap = new THREE.Mesh(stripGeo, lit(skinOf, 0.35)); cap.receiveShadow = true; this.add(cap);
     if (trim.edge) this.ribbon(lines, trim.edge, lit, 1);
     if (trim.hang) this.ribbon(runs(loops, false).map(r => dense(r)), trim.hang, lit, 1);
     if (trim.tubes) this.tubes(lines, trim.tubes);

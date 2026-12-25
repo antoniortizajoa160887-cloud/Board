@@ -25,17 +25,19 @@ export const drops = (g: G, w: number, top: number, n: number, depth: (i: number
   g.lineTo(w, top); g.closePath();
 };
 
-export const GRASS: Ribbon = { up: 0.3, down: 0.5, long: 4, draw(g, w, _h, t) {
+/** Grass from its light tips to its deep roots: colours of the turf, of the hanging blades and of the standing ones. */
+export const turf = (sod: [string, string, string], hanging: [string, string, string], standing: [string, string, string, string], shadow: string): Ribbon => ({ up: 0.3, down: 0.5, long: 4, draw(g, w, _h, t) {
   const r = makeRng(5), y = 0.3 * t, deep = Array.from({ length: 13 }, () => (0.16 + r() * 0.26) * t);
-  g.save(); g.shadowColor = 'rgba(70,35,10,.55)'; g.shadowBlur = 9; g.shadowOffsetY = 5;
-  const turf = g.createLinearGradient(0, y - 8, 0, y + 0.44 * t); turf.addColorStop(0, '#a4e34f'); turf.addColorStop(0.3, '#62bf3a'); turf.addColorStop(1, '#2a7d35'); g.fillStyle = turf;
+  g.save(); g.shadowColor = shadow; g.shadowBlur = 9; g.shadowOffsetY = 5;
+  const fill = g.createLinearGradient(0, y - 8, 0, y + 0.44 * t); fill.addColorStop(0, sod[0]); fill.addColorStop(0.3, sod[1]); fill.addColorStop(1, sod[2]); g.fillStyle = fill;
   drops(g, w, y - 5, 13, i => deep[i]); g.fill(); g.restore();
   const long = Array.from({ length: 70 }, () => [r() * w, r(), r(), r()]), tall = Array.from({ length: 120 }, () => [r() * w, r(), r(), r()]);
   loop(g, w, () => {
-    for (const [x, a, b, c] of long) blade(g, x, y + (0.02 + a * 0.12) * t, -(0.12 + b * 0.2) * t, (c - 0.5) * 12, 3, ['#4fae36', '#3a9438', '#7fd045'][Math.floor(a * 3)]);
-    for (const [x, a, b, c] of tall) blade(g, x, y + 4, (0.1 + b * 0.2) * t, (c - 0.5) * 16, 2.6, ['#57b53a', '#8fdc4a', '#b9ee66', '#6cc640'][Math.floor(a * 4)]);
+    for (const [x, a, b, c] of long) blade(g, x, y + (0.02 + a * 0.12) * t, -(0.12 + b * 0.2) * t, (c - 0.5) * 12, 3, hanging[Math.floor(a * 3)]);
+    for (const [x, a, b, c] of tall) blade(g, x, y + 4, (0.1 + b * 0.2) * t, (c - 0.5) * 16, 2.6, standing[Math.floor(a * 4)]);
   });
-} };
+} });
+export const GRASS = turf(['#a4e34f', '#62bf3a', '#2a7d35'], ['#4fae36', '#3a9438', '#7fd045'], ['#57b53a', '#8fdc4a', '#b9ee66', '#6cc640'], 'rgba(70,35,10,.55)');
 
 export const MOSS: Ribbon = { up: 0.12, down: 0.62, long: 4, glow: 0.42, draw(g, w, _h, t) {
   const r = makeRng(11), y = 0.12 * t, deep = Array.from({ length: 15 }, () => (0.12 + r() * 0.3) * t), hairs = Array.from({ length: 26 }, () => [r() * w, r(), r()]), dots = Array.from({ length: 60 }, () => [r() * w, r(), r()]);
@@ -75,4 +77,4 @@ export const PARAPET: Ribbon = { up: 0.05, down: 0.72, long: 4, glow: 0.14, draw
 } };
 
 /** Things that shine, and the light they throw on the ground. */
-export const SHINE: Record<string, [string, number]> = { crystals: ['#8f7bff', 3.4], mushroom: ['#c77bff', 3], 'blue-shrooms': ['#3fd0ff', 2.8], 'neon-palm': ['#ff5fc8', 3.4], 'neon-shell': ['#ff8a5f', 3], 'neon-arrow': ['#4ff0ff', 3], skylight: ['#ffd27a', 2.6] };
+export const SHINE: Record<string, [string, number]> = { crystals: ['#8f7bff', 3.4], mushroom: ['#c77bff', 3], 'blue-shrooms': ['#3fd0ff', 2.8], 'neon-palm': ['#ff5fc8', 3.4], 'neon-shell': ['#ff8a5f', 3], 'neon-arrow': ['#4ff0ff', 3], skylight: ['#ffd27a', 2.6], torch: ['#ff9a3c', 3.6], alarm: ['#ff4a3a', 2.8] };

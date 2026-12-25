@@ -9,6 +9,7 @@ import { glowing } from '../../kit/forge';
 import { glass } from '../../kit/globe';
 import { Iris } from '../../kit/iris';
 import { Lights, Sparks } from '../../kit/lights';
+import { Splinters, sunlight } from '../../kit/side/bits';
 import { Otter } from '../../kit/side/otter';
 import { Place } from '../../kit/side/place';
 import { satin } from '../../kit/shapes';
@@ -26,7 +27,6 @@ const TINT: Record<Treat, string> = { heart: '#c2264f', volt: '#1d7d9f', shield:
 const damp = (dt: number, k: number) => 1 - Math.exp(-dt * k);
 const clamp = THREE.MathUtils.clamp;
 interface Beast { c: Creature; foe: number; half: number; base: number; flat: number }
-interface Bit { x: number; y: number; z: number; vx: number; vy: number; vz: number; a: number; b: number; t: number; s: number }
 
 export class ZipView extends THREE.Group {
   place!: Place; shut = 1; run!: Run;
@@ -34,7 +34,7 @@ export class ZipView extends THREE.Group {
   /** Where the camera looks. */
   readonly look = { x: 0, y: 0 };
   private readonly lights = new Lights(520); private readonly dust = new Burst(200); private readonly iris = new Iris();
-  private readonly pearls: Swarm; private readonly bits: Swarm; private readonly chips: Bit[] = []; private treasures: (THREE.Object3D | null)[] = []; private readonly flying: { x: number; y: number; t: number }[] = [];
+  private readonly pearls: Swarm; private readonly bits = new Splinters(); private treasures: (THREE.Object3D | null)[] = []; private readonly flying: { x: number; y: number; t: number }[] = [];
   private readonly herd = new Map<FoeKind, Beast[]>(); private giant: Creature | null = null; private readonly grip: THREE.Group;
   private time = 0; private lead = 1; private base = 0; private fast = 0; private still = 0; private roar = 0;
   private readonly at = new THREE.Vector3(); private readonly to = new THREE.Vector3(); private readonly p = new THREE.Vector3(); private readonly hold = new THREE.Vector3();
@@ -42,7 +42,6 @@ export class ZipView extends THREE.Group {
   private constructor(readonly zip: Otter) {
     super();
     this.pearls = new Swarm(new THREE.SphereGeometry(0.25, 22, 16), new THREE.MeshStandardMaterial({ color: '#ffdf86', roughness: 0.16, metalness: 0.12, emissive: '#c87a10', emissiveIntensity: 0.42 }), 90); this.pearls.castShadow = true;
-    this.bits = new Swarm(new THREE.BoxGeometry(0.42, 0.13, 0.16), new THREE.MeshStandardMaterial({ color: '#b9783f', roughness: 0.6 }), 60); this.bits.castShadow = true;
     // The hook he holds on a wire.
     this.grip = new THREE.Group(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 8, 22).translate(0, 0.02, 0), satin('#ffc94a')), bar = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.34, 4, 8).rotateX(Math.PI / 2).translate(0, -0.16, 0), satin('#e2563c')); this.grip.add(ring, bar); this.grip.visible = false;
     this.add(zip, this.pearls, this.bits, this.grip, this.dust, this.lights, this.iris);
@@ -58,15 +57,14 @@ export class ZipView extends THREE.Group {
     if (this.place) { this.remove(this.place); dispose(this.place); } this.place = place; this.add(place);
     for (const t of this.treasures) if (t) { this.remove(t); dispose(t); }
     this.treasures = level.items.map(i => { if (i.kind === 'pearl') return null; const o = i.kind === 'shell' ? this.sun() : this.treat(i.kind); o.position.set(i.x, i.y, 0.1); this.add(o); return o; });
-    const { sun } = place.look; stage.keyFrom.set(...sun.from); stage.key.color.set(sun.color); stage.key.intensity = sun.power; stage.rim.color.set(sun.rim); stage.rim.intensity = sun.back; stage.rim.position.set(4, 6, -7); stage.fill.color.set(sun.sky); stage.fill.groundColor.set(sun.under); stage.fill.intensity = sun.fill;
-    (this.bits.material as THREE.MeshStandardMaterial).color.set(place.look.board[0]);
+    sunlight(stage, place.look); this.bits.dye(place.look.board[0]);
   }
   private sun() { const g = new THREE.Group(), s = scallop(0.52, 9), m = new THREE.MeshStandardMaterial({ color: '#ffc02e', roughness: 0.25, metalness: 0.4, emissive: '#a85200', emissiveIntensity: 0.55, side: THREE.DoubleSide }); s.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = m; }); s.rotation.x = -Math.PI / 2; s.position.y = -0.28; g.add(s); return g; }
   private treat(kind: Treat) { const g = new THREE.Group(), sign = new THREE.Mesh(TREATS[kind](), glowing(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.1 }))), ball = new THREE.Mesh(new THREE.SphereGeometry(0.5, 26, 18), glass(TINT[kind], 1.1)); sign.scale.setScalar(1.12); g.add(sign, ball); g.userData.kind = kind; return g; }
 
   /** A new run on the same or another level. */
   start(run: Run) {
-    this.run = run; const h = run.hero; this.look.x = h.x + 2; this.base = h.y; this.look.y = h.y + 2; this.lead = 1; this.still = 0; this.fast = 0; this.chips.length = 0; this.flying.length = 0; this.sparks.clear(); this.dust.empty(); this.zip.calm();
+    this.run = run; const h = run.hero; this.look.x = h.x + 2; this.base = h.y; this.look.y = h.y + 2; this.lead = 1; this.still = 0; this.fast = 0; this.bits.sweep(); this.flying.length = 0; this.sparks.clear(); this.dust.empty(); this.zip.calm();
     for (const list of this.herd.values()) for (const b of list) { b.foe = -1; b.c.visible = false; }
     this.treasures.forEach(t => { if (t) t.visible = true; });
   }
@@ -95,7 +93,7 @@ export class ZipView extends THREE.Group {
       case 'land': zip.stretch = -Math.min(0.34, 0.06 + e.n * 0.016); if (e.n > 9) smoke(Math.min(12, e.n * 0.7), 0.9, 0.35); break;
       case 'turbo': zip.stretch = 0.14; sparks.ring(e.x, e.y + 0.5, '#7df3ff', 2.4); sparks.spray(e.x - e.n * 0.3, e.y + 0.5, '#7df3ff', 12, 3, 1); break;
       case 'bonk': sparks.spray(e.x, e.y, '#fff3d0', 6, 2.4); place.nudge(e.x, e.y); break;
-      case 'crate': this.split(e.x, e.y); smoke(6, 0.9); break;
+      case 'crate': this.bits.split(e.x, e.y, this.run.hero.vx); smoke(6, 0.9); break;
       case 'bonus': place.nudge(e.x, e.y); sparks.spray(e.x, e.y + 0.7, '#ffd35c', 16, 3.4, 1.3); for (let i = 0; i < 5; i++) this.flying.push({ x: e.x + (i - 2) * 0.35, y: e.y + 0.9 + Math.abs(Math.sin(i * 2)) * 0.5, t: -i * 0.05 }); break;
       case 'crumble': smoke(4, 0.5, -0.2); break;
       case 'spring': place.hop(e.n); zip.stretch = 0.36; sparks.ring(e.x, e.y + 0.6, look.thorn[1], 2.2); smoke(5); break;
@@ -115,7 +113,6 @@ export class ZipView extends THREE.Group {
       case 'wind': sparks.ring(e.x, e.y + 0.5, '#ff8a5a', 1.4); break;
     }
   }
-  private split(x: number, y: number) { for (let i = 0; i < 9 && this.chips.length < 58; i++) { const a = Math.random() * 6.3; this.chips.push({ x: x + Math.cos(a) * 0.3, y: y + Math.sin(a) * 0.3, z: Math.random() * 0.8 - 0.2, vx: Math.cos(a) * 3 + this.run.hero.vx * 0.3, vy: 3.5 + Math.random() * 4, vz: Math.random() * 3 - 0.6, a, b: Math.random() * 6, t: 0, s: 0.7 + Math.random() * 0.7 }); } }
   /** Where something over his head should appear. */
   above(up = 1.7) { const h = this.run.hero; return new THREE.Vector3(h.x, h.y + up, 0); }
 
@@ -124,8 +121,7 @@ export class ZipView extends THREE.Group {
     const { run, lights, place } = this, { halfWide, halfTall } = this.camera(stage, dt), { x: cx, y: cy } = this.look, x0 = cx - halfWide * 1.15 - 1.5, x1 = cx + halfWide * 1.15 + 1.5, below = stage.height / Math.max(1, stage.safe.h), t = (this.time += dt);
     lights.begin(); place.tick(run, dt, x0, x1, cy - halfTall * (2 * below - 1) - 2, cy + halfTall * (2 * below - 1) + 2, lights);
     this.items(run, dt, x0, x1); this.beasts(run, dt, x0, x1); this.otter(run, dt);
-    // Splinters.
-    const { bits, chips } = this; bits.begin(); for (let i = chips.length - 1; i >= 0; i--) { const c = chips[i]; c.t += dt; if (c.t > 1.1) { chips.splice(i, 1); continue; } c.vy -= 24 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; c.a += dt * 9; c.b += dt * 7; bits.put(0, c.x, c.y, c.z, { s: c.s * Math.min(1, (1.1 - c.t) * 4), rx: c.b, rz: c.a }); } bits.done();
+    this.bits.tick(dt);
     if (this.giant && run.chase) this.monster(this.giant, run.chase, stage, dt, t, cx - halfWide);
     this.sparks.draw(lights, dt); lights.done(); this.dust.tick(dt * 1000);
   }

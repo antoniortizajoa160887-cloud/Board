@@ -14,11 +14,11 @@ import { Btn, EndCard, IconBtn } from '../ui/parts';
 import { Icon } from '../ui/icons';
 import { ShoutBox, type Shout, type Tone } from './casino';
 
-export type Press = 'left' | 'right' | 'up' | 'down' | 'a' | 'b';
+export type Press = 'left' | 'right' | 'up' | 'down' | 'a' | 'b' | 'c';
 
 const KEYS: Record<string, Press> = {
   arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down',
-  ' ': 'a', enter: 'a', k: 'a', x: 'b', j: 'b', shift: 'b', c: 'b',
+  ' ': 'a', enter: 'a', k: 'a', x: 'b', j: 'b', shift: 'b', c: 'b', e: 'c', v: 'c', q: 'c',
 };
 /** The rules move in steps of this many seconds, however fast the screen is. */
 export const TICK = 1 / 120;
@@ -35,7 +35,7 @@ export abstract class Arcade {
   readonly shout = signal<Shout | null>(null);
   readonly end = signal<Finish | null>(null);
   /** What is held down now, by a key or a thumb. */
-  readonly held: Record<Press, boolean> = { left: false, right: false, up: false, down: false, a: false, b: false };
+  readonly held: Record<Press, boolean> = { left: false, right: false, up: false, down: false, a: false, b: false, c: false };
   protected round = 0;
   private due = 0;
   private count = 0;

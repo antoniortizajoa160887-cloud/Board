@@ -85,8 +85,9 @@ export class Fighter {
     this.idea = idea; this.t = at; if (!at) this.tip = idea === tip ? tip : undefined;
   }
   /** One step of the real run. */
+  /** Sets the keys only; the game on screen moves the run by itself. */
+  press(dt: number) { this.t += dt; if ((this.next -= dt) <= 0) { this.think(); this.next = this.every; } Object.assign(this.run.keys, fingers(this.idea, this.t)); }
   step(dt: number) {
-    this.t += dt; if ((this.next -= dt) <= 0) { this.think(); this.next = this.every; }
-    const was = this.run.hearts; Object.assign(this.run.keys, fingers(this.idea, this.t)); this.run.step(dt); if (this.run.hearts < was) this.hurts += was - this.run.hearts;
+    const was = this.run.hearts; this.press(dt); this.run.step(dt); if (this.run.hearts < was) this.hurts += was - this.run.hearts;
   }
 }
