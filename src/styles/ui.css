@@ -217,10 +217,14 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .look b { display: block; font-weight: 600; font-size: .9375rem; line-height: 1.15; }
 .look small { color: var(--gold); }
 .gift-sheet { text-align: center; }
-.gift-wheel { position: relative; width: min(100%, 340px); margin: 6px auto 14px; }
+.gift-wheel { position: relative; width: min(100%, 340px, 50dvh); margin: 6px auto 14px; }
 .gift-wheel canvas { width: 100%; display: block; }
 .gift-wheel .pin { position: absolute; left: 50%; top: -6px; width: 34px; height: 40px; margin-left: -17px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(180deg, #fff3cf, #e0a033); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
-.gift-wheel .face { position: absolute; right: -14px; bottom: -14px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
-.gift-sheet p { margin-bottom: 14px; }
-.won { font-size: 2rem !important; }
+@media (max-height: 700px) { .gift-wheel { width: min(100%, 42dvh); } .gift-sheet h3 { font-size: 1.125rem; } }
+/* Ollie talks next to the button. */
+.gift-say { display: flex; align-items: center; gap: 12px; text-align: left; }
+.gift-say > div { flex: 1; min-width: 0; }
+.gift-say .face { flex: none; margin: -8px 0 -6px -6px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
+.gift-sheet p { margin-bottom: 12px; }
+.won { margin-top: 0 !important; font-size: clamp(1.5rem, 6.6vw, 2rem) !important; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .news { animation: none; } }

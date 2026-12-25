@@ -1,8 +1,9 @@
 .hall { position: absolute; inset: 0; --view: clamp(260px, 47dvh, 520px); }
-.hall-top { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(var(--st) + 8px) calc(var(--sr) + 10px) 8px calc(var(--sl) + 10px); }
+.hall-top { position: absolute; z-index: 7; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(var(--st) + 8px) calc(var(--sr) + 10px) 8px calc(var(--sl) + 10px); }
 .hall-top::before { content: ''; position: absolute; inset: 0 0 -20px; background: linear-gradient(rgba(6, 9, 34, .82), transparent); pointer-events: none; }
-.hall-top::after { content: ''; position: absolute; inset: 0 0 -18px; background: linear-gradient(#141c4e, #1b2561 80%); opacity: 0; transition: opacity .18s; pointer-events: none; }
+.hall-top::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--st) + 57px); background: linear-gradient(#141c4e, #1b2561 80%); opacity: 0; pointer-events: none; }
 .hall.down .hall-top::after { opacity: 1; }
+.hall.down .hall-top::before { opacity: 0; }
 .hall-top > * { position: relative; z-index: 1; }
 .grow { flex: 1; }
 .medal-btn { display: flex; align-items: center; min-height: 44px; }
@@ -24,7 +25,7 @@
 .hall-panel::before { inset: 0 0 auto; height: 200px; background: linear-gradient(180deg, rgba(255, 238, 190, .95), rgba(226, 169, 59, .25) 40%, transparent 90%); z-index: 5; }
 .hall:not(.lit) .hall-panel { animation: slide-up .6s cubic-bezier(.2, .9, .3, 1) both; }
 
-.tabs { position: sticky; top: calc(var(--st) + 56px); z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px calc(var(--sr) + 12px) 10px calc(var(--sl) + 12px); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #1b2561 70%, rgba(27, 37, 97, 0)); }
+.tabs { position: sticky; top: calc(var(--st) + 56px); z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px calc(var(--sr) + 12px) 10px calc(var(--sl) + 12px); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #1b2561 calc(100% - 9px), rgba(27, 37, 97, 0)); }
 .tab { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 58px; padding: 6px 2px 7px; border-radius: 17px; color: #c3c9f0; font-size: .875rem; font-weight: 600; line-height: 1.05; text-align: center; transition: color .2s; }
 .tab svg { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 .tab.on { color: #fff; background: linear-gradient(180deg, var(--room), var(--room-2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(247, 212, 136, .5), 0 5px 14px rgba(0, 0, 0, .38); }
@@ -72,12 +73,12 @@
 .poster-text { position: absolute; z-index: 1; left: 13px; right: 11px; bottom: 11px; }
 .poster-text b { display: block; font: 400 1.25rem/1.08 'Limelight', serif; color: #ffe9b8; text-shadow: 0 2px 5px rgba(0, 0, 0, .8); text-wrap: balance; }
 .poster-text small { display: block; margin-top: 3px; font-size: .875rem; line-height: 1.22; color: #dde0f8; }
-.tagged { position: absolute; z-index: 1; top: 10px; left: 10px; padding: 2px 10px 3px; border-radius: 12px; font-style: normal; font-size: .8125rem; font-weight: 650; color: #042c2a; background: linear-gradient(180deg, #a9fff2, #35d3c4); box-shadow: 0 2px 7px rgba(0, 0, 0, .4); }
+.tagged { white-space: nowrap; position: absolute; z-index: 1; top: 10px; left: 10px; padding: 2px 10px 3px; border-radius: 12px; font-style: normal; font-size: .8125rem; font-weight: 650; color: #042c2a; background: linear-gradient(180deg, #a9fff2, #35d3c4); box-shadow: 0 2px 7px rgba(0, 0, 0, .4); }
 .tagged.best { color: #ffe9b8; background: rgba(8, 11, 38, .82); }
 .fine { margin-top: 20px; text-align: center; color: #959dd2; font-size: .875rem; }
 
-/* Wide screens: the lagoon on the left, the games on the right. */
-@media (min-width: 900px) {
+/* Wide screens and phones held sideways: the lagoon on the left, the games on the right. */
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
   .hall { --side: clamp(460px, 44vw, 720px); }
   .hall-edge.below { display: none; }
   .hall-edge.up { height: calc(var(--st) + 130px); }
@@ -93,5 +94,17 @@
   .hall-body { padding: 6px 20px 30px; }
   .posters { gap: 14px; }
 }
-/* A phone on its side. */
-@media (max-height: 500px) and (max-width: 899px) { .hall { --view: 74dvh; } .logo { top: calc(var(--st) + 10px); font-size: 1.75rem; } .hall-edge.up { height: 56px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .hall { --side: clamp(330px, 55vw, 500px); }
+  .hall-edge.up { height: calc(var(--st) + 50px); }
+  .hall-top::before { background: linear-gradient(90deg, transparent 40%, rgba(6, 9, 34, .82) 60%); -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); }
+  .logo { z-index: 6; top: calc(var(--st) + 14px); left: 112px; right: 8px; font-size: clamp(1.25rem, 3.4vw, 1.75rem); }
+  .hall-panel { height: calc(100% - var(--st) - 56px); margin-top: calc(var(--st) + 56px); border-radius: 20px 0 0 0; }
+  .tabs { gap: 4px; padding: 6px calc(var(--sr) + 10px) 8px 10px; border-radius: 20px 0 0 0; }
+  .tab { grid-auto-flow: row; min-height: 48px; padding: 3px 2px 4px; border-radius: 14px; font-size: .8125rem; }
+  .tab svg { width: 20px; height: 20px; }
+  .hall-body { padding: 2px calc(var(--sr) + 12px) calc(var(--sb) + 20px) 12px; }
+  .posters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .poster small { display: none; }
+  .tagged { top: 7px; left: 7px; padding: 1px 8px 2px; }
+}

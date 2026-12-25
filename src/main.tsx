@@ -18,6 +18,7 @@ import { onBack, turnFreely } from './platform';
 import { lang, setLang } from './lang';
 import { profile, save } from './state/save';
 import * as updates from './state/update';
+import { tell } from './state/progress';
 import { App, Backdrop } from './ui/App';
 import { measure, watchLayout } from './ui/layout';
 
@@ -75,7 +76,7 @@ async function boot() {
   gl.addEventListener('webglcontextlost', e => e.preventDefault());
   gl.addEventListener('webglcontextrestored', () => { forgetEnvironments(); stage.room(stage.look.id); });
 
-  if (testing) Object.assign(window, { __ll: { stage, clock, profile, updates, openGame, goHall, sheet, open, setLang, step: (ms: number, by = 16) => { for (let t = 0; t < ms; t += by) clock.advance(by); }, render: () => stage.draw() } });
+  if (testing) Object.assign(window, { __ll: { stage, clock, profile, updates, tell, openGame, goHall, sheet, open, setLang, step: (ms: number, by = 16) => { for (let t = 0; t < ms; t += by) clock.advance(by); }, render: () => stage.draw() } });
   else loop();
   $('boot').classList.add('gone');
   setTimeout(() => $('boot').remove(), 500);

@@ -22,6 +22,7 @@ export function Hall() {
   /** The list has been pushed up under the top bar, which then needs a solid ground. */
   const [down, setDown] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const s = new HallScene(stage);
@@ -40,7 +41,11 @@ export function Hall() {
     setRoom(r);
     setPref('room', r);
     scene.current?.focus(r);
-    if (scroll) scroller.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    const list = scroller.current, view = list?.firstElementChild as HTMLElement | undefined;
+    if (scroll) list?.scrollTo({ top: 0, behavior: 'smooth' });
+    // With the list pushed up, the new room starts at its first games again.
+    else if (list && view && list.scrollTop > view.offsetHeight - 58) list.scrollTop = view.offsetHeight - 58;
+    if (panel.current) panel.current.scrollTop = 0;
   };
 
   const info = ROOMS.find(r => r.id === room)!, games = GAMES.filter(g => g.room === room);
@@ -75,7 +80,7 @@ export function Hall() {
           }}>
           <h1 class="logo"><span>Lucky Lagoon</span></h1>
         </div>
-        <main class="hall-panel">
+        <main class="hall-panel" ref={panel}>
           <nav class="tabs" role="tablist" aria-label={tr('Rooms', 'Salas')}>
             {ROOMS.map(r => (
               <button type="button" role="tab" aria-selected={r.id === room} class={`tab t-${r.id} ${r.id === room ? 'on' : ''}`} key={r.id} onClick={() => pick(r.id)}>

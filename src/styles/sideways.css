@@ -1,5 +1,9 @@
 /* A phone held sideways: the dock stands at the right side, so the table keeps the height. */
 @media (orientation: landscape) and (max-height: 500px) {
+  .gift-sheet { width: min(640px, 94vw); }
+  .gift-sheet .sheet-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
+  .gift-wheel { width: min(40vw, calc(88dvh - 104px)); margin: 6px 0 0; }
+  .gift-say .face { width: 92px !important; }
   .dock { --edge: right; inset: 0 0 0 auto; width: calc(clamp(300px, 44vw, 380px) + var(--sr)); animation-name: slide-side; }
   .dock .dock-in {
     width: 100%; min-width: 0; max-width: none; height: 100%; max-height: none; overflow: hidden auto; overscroll-behavior: contain;

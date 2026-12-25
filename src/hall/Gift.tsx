@@ -28,12 +28,14 @@ export function Gift() {
     const target = Math.PI * 2 * 6 - (r.slice + 0.5) * seg + (Math.random() - 0.5) * seg * 0.6, from = turn.current % (Math.PI * 2);
     let last = -1;
     sfx('spin');
-    await scope.current.tween(5200, k => {
+    // Leaving during the spin ends it quietly; the chips are the player's already.
+    const done = await scope.current.tween(5200, k => {
       turn.current = from + (target - from) * k;
       const s = Math.floor(turn.current / seg);
       if (s !== last) { last = s; sfx('tick', { vol: 0.9 }); }
       draw();
-    }, k => 1 - (1 - k) ** 3.4);
+    }, k => 1 - (1 - k) ** 3.4).then(() => true, () => false);
+    if (!done) return;
     sfx(r.chips >= 5000 ? 'bigwin' : 'win');
     setWon(r);
     setBusy(false);
@@ -43,18 +45,23 @@ export function Gift() {
   };
   return (
     <Sheet title={tr('Daily wheel', 'Rueda diaria')} onClose={() => { if (!busy) sheet.value = null; }} class="gift-sheet">
-      <div class="gift-wheel"><canvas ref={cv} width={640} height={640} /><i class="pin" /><Face who="ollie" mood={won ? 'cheer' : 'wave'} size={118} /></div>
-      {won ? (
-        <><h3 class="won">+{num(won.chips)} {tr('chips', 'fichas')}</h3>
-          <p>{won.days > 1 ? tr(`${won.days} days in a row: ${10 * Math.min(10, won.days - 1)}% more.`, `${won.days} días seguidos: ${10 * Math.min(10, won.days - 1)}% más.`) : tr('Come back tomorrow for 10% more.', 'Vuelve mañana y recibe un 10% más.')}</p>
-          <Btn kind="gold" wide onClick={() => { sheet.value = null; }}>{tr('Thank you, Ollie', 'Gracias, Ollie')}</Btn></>
-      ) : giftReady() || busy ? (
-        <><p>{tr('One free spin a day. Every day in a row adds 10%.', 'Un giro gratis al día. Cada día seguido suma un 10%.')}</p>
-          <Btn kind="gold" wide size="big" disabled={!ready} sound={null} onClick={() => void spin()}>{tr('Spin', 'Girar')}</Btn></>
-      ) : (
-        <><p>{tr(`You have ${num(chips.value)} chips. The wheel is ready again tomorrow.`, `Tienes ${num(chips.value)} fichas. La rueda vuelve mañana.`)} {profile.streak.n > 1 ? tr(`${profile.streak.n} days in a row so far.`, `Llevas ${profile.streak.n} días seguidos.`) : ''}</p>
-          {profile.wallet.chips < 100 && <Btn kind="gold" wide disabled={!refillReady()} onClick={() => { takeRefill(); sfx('chips'); }}>{refillReady() ? tr('Take 1,000 free chips', 'Tomar 1,000 fichas gratis') : tr(`Free chips in ${refillMinutes()} min`, `Fichas gratis en ${refillMinutes()} min`)}</Btn>}</>
-      )}
+      <div class="gift-wheel"><canvas ref={cv} width={640} height={640} /><i class="pin" /></div>
+      <div class="gift-say">
+        <Face who="ollie" mood={won ? 'cheer' : 'wave'} size={112} />
+        <div>
+          {won ? (
+            <><h3 class="won">+{num(won.chips)} {tr('chips', 'fichas')}</h3>
+              <p>{won.days > 1 ? tr(`${won.days} days in a row: ${10 * Math.min(10, won.days - 1)}% more.`, `${won.days} días seguidos: ${10 * Math.min(10, won.days - 1)}% más.`) : tr('Come back tomorrow for 10% more.', 'Vuelve mañana y recibe un 10% más.')}</p>
+              <Btn kind="gold" wide onClick={() => { sheet.value = null; }}>{tr('Thank you, Ollie', 'Gracias, Ollie')}</Btn></>
+          ) : giftReady() || busy ? (
+            <><p>{tr('One free spin a day. Every day in a row adds 10%.', 'Un giro gratis al día. Cada día seguido suma un 10%.')}</p>
+              <Btn kind="gold" wide size="big" disabled={!ready} sound={null} onClick={() => void spin()}>{tr('Spin', 'Girar')}</Btn></>
+          ) : (
+            <><p>{tr(`You have ${num(chips.value)} chips. The wheel is ready again tomorrow.`, `Tienes ${num(chips.value)} fichas. La rueda vuelve mañana.`)} {profile.streak.n > 1 ? tr(`${profile.streak.n} days in a row so far.`, `Llevas ${profile.streak.n} días seguidos.`) : ''}</p>
+              {profile.wallet.chips < 100 && <Btn kind="gold" wide disabled={!refillReady()} onClick={() => { takeRefill(); sfx('chips'); }}>{refillReady() ? tr('Take 1,000 free chips', 'Tomar 1,000 fichas gratis') : tr(`Free chips in ${refillMinutes()} min`, `Fichas gratis en ${refillMinutes()} min`)}</Btn>}</>
+          )}
+        </div>
+      </div>
     </Sheet>
   );
 }
