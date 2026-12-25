@@ -2,7 +2,6 @@ import { signal } from '@preact/signals';
 import { DEFAULT_RULES, type Rules } from '../rules/colors';
 import { JACKPOT_SEED } from '../rules/slots';
 import { START_CHIPS, type Wallet } from '../rules/wallet';
-import type { Game as TycoonGame } from '../rules/tycoon';
 
 export type Lang = 'en' | 'es';
 
@@ -22,7 +21,6 @@ export interface Profile {
   stats: { played: Record<string, number>; won: Record<string, number> };
   colors: { rules: Rules; opponents: number };
   zip: { stars: number[] };
-  tycoon: TycoonGame | null;
   pokerBingo: { boards: number[]; opponents: number; ante: number };
   xp: number;
   last: string;
@@ -51,7 +49,6 @@ export function fresh(): Profile {
     stats: { played: {}, won: {} },
     colors: { rules: { ...DEFAULT_RULES }, opponents: 3 },
     zip: { stars: [] },
-    tycoon: null,
     pokerBingo: { boards: [1, 13], opponents: 3, ante: 5 },
     xp: 0,
     last: '',
@@ -100,7 +97,6 @@ export function read(raw: string | null): Profile {
     stats: { played, won },
     colors: { rules: { ...base.colors.rules, ...p.colors?.rules }, opponents: p.colors?.opponents ?? base.colors.opponents },
     zip: { stars: Array.isArray(p.zip?.stars) ? p.zip.stars.map(n => (Number.isFinite(n) ? n : 0)) : [] },
-    tycoon: p.tycoon && Array.isArray(p.tycoon.players) && Array.isArray(p.tycoon.deeds) ? { ...p.tycoon, events: [] } : null,
     pokerBingo: {
       boards: pickedBoards(p.pokerBingo?.boards) ?? base.pokerBingo.boards,
       opponents: [1, 2, 3].includes(opp) ? opp : 3,
