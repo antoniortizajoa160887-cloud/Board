@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { canvas } from './paint';
 import { ellipse, sheet, type P2 } from './shapes';
 
-export interface WaterLook { shallow?: string; deep?: string; light?: string; /** Size of the waves. */ scale?: number; foam?: number }
+export interface WaterLook { shallow?: string; deep?: string; light?: string; /** Size of the waves. */ scale?: number; foam?: number; /** How much of the room mirrors in it. */ mirror?: number; rough?: number }
 interface Ring { x: number; z: number; age: number; power: number }
 
 const RINGS = 6;
@@ -15,7 +15,7 @@ export class Water extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMa
 
   /** Water inside an ellipse with a shallow edge, or, with `path`, a sea without a shore. */
   constructor(rx: number, rz: number, look: WaterLook = {}, path?: P2[]) {
-    super(sheet(path ?? ellipse(rx, rz, 72), 0), new THREE.MeshStandardMaterial({ roughness: 0.16, metalness: 0, envMapIntensity: 0.55 }));
+    super(sheet(path ?? ellipse(rx, rz, 72), 0), new THREE.MeshStandardMaterial({ roughness: look.rough ?? 0.16, metalness: 0, envMapIntensity: look.mirror ?? 0.55 }));
     const c = (v: string) => new THREE.Color(v);
     this.u = {
       uT: { value: 0 }, uSize: { value: new THREE.Vector2(path ? 1e5 : rx, path ? 1e5 : rz) }, uScale: { value: look.scale ?? 1 }, uFoam: { value: look.foam ?? 0.7 },

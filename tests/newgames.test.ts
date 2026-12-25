@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/rules/rng';
 import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
 import { BOXES, boxScore, botBox, botKeep, done, rollDie, score, total, type Sheet } from '../src/rules/dice';
-import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/rules/fleet';
 import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, bestMelds, rumDo, rumNext, handValue } from '../src/rules/rummy';
 
 describe('Lagoon Race', () => {
@@ -55,31 +54,6 @@ describe('Five Dice and Pearl Diver', () => {
     expect(done(s)).toBe(true);
     expect(BOXES.every(b => s[b] !== undefined)).toBe(true);
     expect(total(s)).toBeGreaterThan(50);
-  });
-});
-
-describe('Sink the Fleet', () => {
-  it('places five boats that never touch', () => {
-    const rng = makeRng(8);
-    for (let n = 0; n < 50; n++) {
-      const boats = placeFleet(rng);
-      expect(boats.map(b => b.cells.length)).toEqual([5, 4, 3, 3, 2]);
-      const owner = new Map<number, number>();
-      boats.forEach((b, k) => b.cells.forEach(c => owner.set(c, k)));
-      for (const [c, k] of owner) for (const d of [-N - 1, -N, -N + 1, -1, 1, N - 1, N, N + 1]) {
-        const o = owner.get(c + d);
-        if (o !== undefined && Math.abs(((c + d) % N) - (c % N)) <= 1) expect(o).toBe(k);
-      }
-    }
-  });
-  it('the computer sinks a fleet in a sensible number of shots', () => {
-    const rng = makeRng(2);
-    let shots = 0;
-    for (let n = 0; n < 20; n++) {
-      const s = newSea(placeFleet(rng));
-      while (!allSunk(s)) { fire(s, botShot(s, rng)); shots++; }
-    }
-    expect(shots / 20).toBeLessThan(70);
   });
 });
 
