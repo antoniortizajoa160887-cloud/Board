@@ -41,7 +41,7 @@ export class Stage {
   readonly fill = new THREE.HemisphereLight('#ffffff', '#101030', 0.5);
   /** Where the main lamp hangs, seen from the thing it lights. */
   readonly keyFrom = new THREE.Vector3(0, 9, 4);
-  private readonly keyAt = { half: 4.5, x: 0, z: 0 };
+  private readonly keyAt = { half: 4.5, x: 0, z: 0, y: 0 };
   width = 1;
   height = 1;
   look: RoomLook = roomLook('lagoon');
@@ -120,7 +120,7 @@ export class Stage {
     this.key.color.set(l.key.color);
     this.key.intensity = l.key.power;
     this.keyFrom.set(...l.key.from);
-    this.shadowBox(this.keyAt.half, this.keyAt.x, this.keyAt.z);
+    this.shadowBox(this.keyAt.half, this.keyAt.x, this.keyAt.z, this.keyAt.y);
     this.rim.color.set(l.rim.color);
     this.rim.intensity = l.rim.power;
     this.rim.position.set(...l.rim.from);
@@ -131,15 +131,15 @@ export class Stage {
   }
 
   /** Half the width of the square the shadows are drawn for, and its middle. */
-  shadowBox(half: number, x = 0, z = 0) {
+  shadowBox(half: number, x = 0, z = 0, y = 0) {
     const c = this.key.shadow.camera;
     c.left = c.bottom = -half;
     c.right = c.top = half;
     c.near = 0.5;
     c.far = 30;
     c.updateProjectionMatrix();
-    Object.assign(this.keyAt, { half, x, z });
-    this.key.target.position.set(x, 0, z);
+    Object.assign(this.keyAt, { half, x, z, y });
+    this.key.target.position.set(x, y, z);
     this.key.position.copy(this.key.target.position).add(this.keyFrom);
     this.key.shadow.needsUpdate = true;
   }

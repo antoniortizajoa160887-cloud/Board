@@ -23,6 +23,7 @@ export class Actor extends THREE.Group {
   private readonly reachTo = new THREE.Vector3();
   private reachWant = 0;
   private reachNow = 0;
+  private held = false;
   readonly hand: THREE.Object3D | undefined;
 
   private constructor(readonly who: CharacterId, scene: THREE.Group, clips: THREE.AnimationClip[]) {
@@ -57,6 +58,7 @@ export class Actor extends THREE.Group {
     const last = this.actions.get(this.current);
     if (!next) return;
     const fade = o.fade ?? 0.25;
+    this.held = false;
     next.reset();
     next.timeScale = o.speed ?? 1;
     next.setEffectiveWeight(1);
@@ -66,6 +68,15 @@ export class Actor extends THREE.Group {
     this.current = move;
     if (o.hold) { this.rest = move; this.backAt = 0; }
     else this.backAt = move === this.rest ? 0 : this.time + (next.getClip().duration / next.timeScale) * (o.times ?? 1) - fade;
+  }
+
+  /** Plays the current move faster or slower. */
+  pace(speed: number) { const now = this.actions.get(this.current); if (now) now.timeScale = speed; }
+
+  /** Holds one moment of a move; called again it glides to another moment of the same move. */
+  freeze(move: Move, at: number, fade = 0.1) {
+    if (this.current !== move || !this.held) { this.play(move, { hold: true, fade, speed: 0 }); this.held = true; }
+    const now = this.actions.get(move); if (now) now.time = at;
   }
 
   /** What it does between moves. */

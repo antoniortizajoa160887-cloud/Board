@@ -9,6 +9,8 @@ import { glass } from '../../kit/globe';
 import { ADD, Lights, Sparks } from '../../kit/lights';
 import { paint } from '../../kit/paint';
 import { Swarm } from '../../kit/swarm';
+import { Iris } from '../../kit/iris';
+import { TREATS } from '../../kit/treats';
 import type { Happening, P, Reef, TreatKind } from '../../rules/eel';
 import { pearlSkin } from '../pearl-diver/sea';
 import { Eel, HERO, MORAYS } from './body';
@@ -27,13 +29,6 @@ const COLORS = ['#7feaff', '#ffd98a', '#ff6fa8', '#ffb36a'].map(c => new THREE.C
 const TREAT: Record<TreatKind, string> = { shield: '#7fe0ff', magnet: '#ff6a7a', volt: '#ffe066', heart: '#ff5a8c' };
 const rand = (a: number, b: number) => a + Math.random() * (b - a), pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 
-function treats(): Record<TreatKind, THREE.BufferGeometry> {
-  const flat = (path: [number, number][], h: number, c: string, glow = 0.5, f = new Forge()) => { const s = new THREE.Shape(path.map(([x, y]) => new THREE.Vector2(x, y))); return f.add(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.03, bevelSegments: 2 }), c, 0, 0, -h / 2, { glow }); };
-  const heart: [number, number][] = Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * Math.PI * 2; return [0.0155 * 16 * Math.sin(a) ** 3, 0.0155 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) + 0.03]; });
-  const badge: [number, number][] = [[-0.22, 0.2], [0, 0.27], [0.22, 0.2], [0.21, -0.04], [0.12, -0.19], [0, -0.28], [-0.12, -0.19], [-0.21, -0.04]], m = new Forge().add(new THREE.TorusGeometry(0.17, 0.065, 10, 20, Math.PI), '#e8303f', 0, 0.02, 0, { glow: 0.45 });
-  for (const s of [-1, 1]) m.rod(0.065, 0.065, 0.1, '#e8303f', s * 0.17, -0.08, 0, { glow: 0.45 }).rod(0.066, 0.066, 0.1, '#eef4ff', s * 0.17, -0.18, 0, { glow: 0.3 });
-  return { heart: flat(heart, 0.1, '#ff3f74').build(), volt: flat([[0.05, 0.29], [-0.17, -0.04], [-0.02, -0.04], [-0.07, -0.29], [0.17, 0.07], [0.02, 0.07]], 0.1, '#ffd83a', 0.7).build(), shield: flat(badge.map(([x, y]) => [x * 0.68, y * 0.68] as [number, number]), 0.16, '#dff8ff', 0.3, flat(badge, 0.1, '#1f8fe0')).build(), magnet: m.build() };
-}
 function urchin() {
   const f = new Forge(); f.ball(0.26, '#3b1c66', 0, 0, 0, { glow: 0.12 }); const v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), e = new THREE.Euler();
   for (let i = 0; i < 74; i++) { const y = 1 - (i / 73) * 1.65, a = i * 2.39996, r = Math.sqrt(Math.max(0, 1 - y * y)); v.set(Math.cos(a) * r, y, Math.sin(a) * r); if (v.z > 0.42 && v.y > 0.35 && Math.abs(v.x) < 0.62) continue; e.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, v), 'YXZ'); const t = { rx: e.x, ry: e.y, rz: e.z }; f.add(new THREE.CylinderGeometry(0.012, 0.03, 0.2, 5), '#7a35c4', v.x * 0.34, v.y * 0.34, v.z * 0.34, { ...t, glow: 0.15 }).add(new THREE.ConeGeometry(0.013, 0.1, 5), '#ff5fb0', v.x * 0.48, v.y * 0.48, v.z * 0.48, { ...t, glow: 0.9 }); }
@@ -54,7 +49,7 @@ export class ReefView extends THREE.Group {
   private readonly foot: THREE.InstancedMesh; private readonly petals: Swarm; private readonly globes: Swarm; private readonly links: Swarm; private readonly shades: Swarm;
   private readonly pearls = new Swarm(new THREE.SphereGeometry(1, 16, 12), pearlSkin(), 260); private readonly urchins = new Swarm(urchin(), glowing(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 })), 12); private readonly arrows: Swarm;
   private readonly lights = new Lights(900, 7); readonly sparks = new Sparks(0.75, 240); private readonly jellies: Creature[] = []; private readonly puffers: Creature[] = [];
-  private readonly gifts: { group: THREE.Group; icons: Record<TreatKind, THREE.Mesh> }[] = []; private readonly bubble: THREE.Mesh; private webs: Web[] = []; private readonly iris: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private readonly gifts: { group: THREE.Group; icons: Record<TreatKind, THREE.Mesh> }[] = []; private readonly bubble: THREE.Mesh; private webs: Web[] = []; private readonly iris = new Iris();
   private readonly open: number[] = []; private readonly plankton = Array.from({ length: 46 }, () => ({ x: rand(-9, 9), y: rand(-11, 11), h: rand(0.3, 2.4), v: Math.random() * 9 })); private readonly ground: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   private time = 0; private day = 0.1; private glare = 0; private readonly at = new THREE.Vector3(); private readonly to = new THREE.Vector3(); private look = { x: 0, y: 0 }; private readonly c = new THREE.Color(); /** Closes over the picture between two reefs, 0 to 1. */ shut = 0;
 
@@ -66,10 +61,8 @@ export class ReefView extends THREE.Group {
     this.shades = new Swarm(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: paint(128, 128, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, w * 0.1, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(4,8,36,.62)'); q.addColorStop(0.6, 'rgba(4,8,36,.34)'); q.addColorStop(1, 'rgba(4,8,36,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }) }), 420); this.shades.renderOrder = 1;
     const tip = new THREE.Shape([[0, 0.24], [0.2, -0.1], [0, -0.02], [-0.2, -0.1]].map(([x, y]) => new THREE.Vector2(x, y))); this.arrows = new Swarm(new THREE.ExtrudeGeometry(tip, { depth: 0.04, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 1 }).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false }), 8); this.arrows.renderOrder = 8;
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(0.7, 28, 20), glass('#9feaff', 1)); this.bubble.renderOrder = 6; this.bubble.visible = false; this.lights.rotation.x = -Math.PI / 2; this.urchins.castShadow = this.pearls.castShadow = true;
-    const icons = treats(), solid = glowing(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.1 })), skin = glass('#1d5f9c', 1.1), ball = new THREE.SphereGeometry(0.47, 24, 18);
+    const icons: Record<TreatKind, THREE.BufferGeometry> = { shield: TREATS.shield(), magnet: TREATS.magnet(), volt: TREATS.volt(), heart: TREATS.heart() }, solid = glowing(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.1 })), skin = glass('#1d5f9c', 1.1), ball = new THREE.SphereGeometry(0.47, 24, 18);
     for (let i = 0; i < 5; i++) { const group = new THREE.Group(), all = {} as Record<TreatKind, THREE.Mesh>; for (const k of Object.keys(icons) as TreatKind[]) { const m = all[k] = new THREE.Mesh(icons[k], solid); m.scale.setScalar(1.12); m.rotation.x = -0.75; group.add(m); } const b = new THREE.Mesh(ball, skin); b.renderOrder = 5; group.add(b); group.visible = false; this.gifts.push({ group, icons: all }); this.add(group); }
-    this.iris = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uAt: { value: new THREE.Vector2() }, uR: { value: 9 }, uA: { value: 1 } }, vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 vP; uniform vec2 uAt; uniform float uR, uA; void main() { vec2 d = (vP - uAt) * vec2(uA, 1.); float l = length(d); gl_FragColor = vec4(mix(vec3(.02, .035, .12), vec3(.85, .66, .3), smoothstep(uR + .05, uR + .02, l)), smoothstep(uR - .004, uR + .004, l)); }' }));
-    this.iris.frustumCulled = false; this.iris.renderOrder = 99; this.iris.visible = false;
     this.add(this.ground, this.shades, this.beds, this.foot, this.petals, this.globes, this.links, this.pearls, this.urchins, this.hero, this.bubble, this.lights, this.arrows, this.iris);
   }
   static async make(): Promise<ReefView> {
@@ -102,7 +95,7 @@ export class ReefView extends THREE.Group {
     this.look.x += (r.hero.x + Math.cos(r.hero.dir) * lead - this.look.x) * k; this.look.y += (r.hero.y + Math.sin(r.hero.dir) * lead - this.look.y) * k;
     this.to.set(this.look.x, 0.2, this.look.y); this.at.set(this.look.x, Math.sin(pitch) * far, this.look.y + Math.cos(pitch) * far); stage.aim(this.at, this.to, F);
     const q = 0.5, x = Math.round(this.look.x / q) * q, y = Math.round(this.look.y / q) * q; stage.shadowBox(Math.min(13, Math.max(7, far * t * 0.8)), x, y);
-    if (this.iris.visible = this.shut > 0) { const u = this.iris.material.uniforms, p = this.at.set(r.hero.x, 0.3, r.hero.y).project(stage.camera); u.uAt.value.set(p.x, p.y); u.uA.value = stage.width / stage.height; u.uR.value = (1 - this.shut) ** 1.6 * 2.6; }
+    this.iris.shut = this.shut; this.iris.at(stage, r.hero.x, 0.3, r.hero.y);
   }
   spot(x: number, y: number, up = 0.5) { return new THREE.Vector3(x, up, y); }
 
