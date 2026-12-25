@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { clock, easeInOut, onFrame, type Ease } from './clock';
+import { Pace } from './pace';
 import { roomLook, type RoomId, type RoomLook } from './rooms';
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
@@ -30,6 +31,9 @@ interface Pose { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number }
 const RAD = Math.PI / 180;
 const NONE: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
+/** How sharp the picture is at each step, as a part of the best one. */
+const SHARP = [1, 0.8, 0.64, 0.5];
+
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -52,6 +56,9 @@ export class Stage {
   private stale = true;
   private ratio = 1;
   private lite = false;
+  /** Slow phones get a coarser picture instead of a jerky one. */
+  readonly pace = new Pace(0, SHARP.length - 1);
+  onPace: ((step: number) => void) | null = null;
   private readonly drawn = new Set<() => void>();
   private readonly resized = new Set<() => void>();
   private shakeLeft = 0;
@@ -86,7 +93,8 @@ export class Stage {
   resize(w: number, h: number) {
     this.width = Math.max(1, w);
     this.height = Math.max(1, h);
-    this.ratio = Math.min(window.devicePixelRatio || 1, this.lite ? 1.25 : 2);
+    const best = Math.min(window.devicePixelRatio || 1, this.lite ? 1.25 : 2);
+    this.ratio = Math.max(Math.min(best, 0.75), best * SHARP[this.pace.step]);
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(this.width, this.height, false);
     this.refit();
@@ -114,6 +122,7 @@ export class Stage {
 
   room(id: RoomId) {
     const l = roomLook(id);
+    this.pace.pause();
     this.look = l;
     this.scene.environment = l.environment(this.renderer);
     this.scene.environmentIntensity = l.envPower;
@@ -154,6 +163,7 @@ export class Stage {
     this.world = new THREE.Group();
     this.scene.add(this.world);
     this.shadowBox(4.5);
+    this.pace.pause();
     this.shakeLeft = 0;
     this.dirty();
   }
@@ -274,6 +284,7 @@ export class Stage {
   tick(dt: number, force = false) {
     const busy = clock.advance(dt);
     if (!busy && !this.stale && !force) return;
+    if (this.pace.feed(dt)) { this.resize(this.width, this.height); this.onPace?.(this.pace.step); }
     this.draw();
   }
 

@@ -16,7 +16,7 @@ import { picture, warm } from './engine/assets';
 import { forgetEnvironments } from './engine/rooms';
 import { onBack, turnFreely } from './platform';
 import { lang, setLang } from './lang';
-import { profile, save } from './state/save';
+import { pref, profile, save, setPref } from './state/save';
 import * as updates from './state/update';
 import { tell } from './state/progress';
 import { App, Backdrop } from './ui/App';
@@ -55,6 +55,9 @@ async function boot() {
   await Promise.all(jobs.map(j => Promise.resolve(j as Promise<unknown>).catch(() => {}).then(() => { bar.style.width = `${(100 * ++done) / jobs.length}%`; })));
 
   start({ canvas: $<HTMLCanvasElement>('gl'), fx: $<HTMLCanvasElement>('fx'), labels: $('labels') });
+  // Every start tries one step sharper than the last visit ended with.
+  stage.pace.step = Math.max(0, pref('sharp', 0) - 1);
+  stage.onPace = step => setPref('sharp', step);
   stage.setLite(profile.settings.lite);
   clock.setSpeed(profile.settings.fast ? 1.8 : 1);
   if (!profile.settings.turn) turnFreely(false);
