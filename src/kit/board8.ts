@@ -14,6 +14,8 @@ export interface BoardLook {
   line: string;
   /** Wood of the frame: light and dark grain. */
   frame: [string, string];
+  /** Stone instead of wood. */
+  marble?: boolean;
   /** Letters and numbers along the edge. */
   names?: boolean;
   /** More to paint on the squares. */
@@ -74,6 +76,7 @@ export class Board8 extends THREE.Group {
       for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
         const x = x0 + col * c, y = x0 + row * c, dark = (row + col) % 2 === 1;
         g.fillStyle = dark ? look.dark : look.light; g.fillRect(x, y, c + 1, c + 1);
+        if (look.marble) { veins(g, x, y, c, row * 8 + col, dark); continue; }
         // Faint grain, so that no square looks like a plain tile.
         g.save(); g.beginPath(); g.rect(x, y, c, c); g.clip(); g.globalAlpha = dark ? 0.1 : 0.075; g.strokeStyle = dark ? '#ffffff' : '#5b3210'; g.lineWidth = 2;
         for (let i = -2; i < 9; i++) { const s = Math.sin(row * 7.1 + col * 3.7 + i * 1.9) * c * 0.09; g.beginPath(); g.moveTo(x, y + i * c * 0.13 + s); g.bezierCurveTo(x + c * 0.3, y + i * c * 0.13 - s, x + c * 0.7, y + i * c * 0.13 + 2 * s, x + c, y + i * c * 0.13 + s * 0.4); g.stroke(); }
@@ -84,7 +87,7 @@ export class Board8 extends THREE.Group {
       for (let i = 0; i <= n; i++) { const p = x0 + i * c; g.beginPath(); g.moveTo(x0, p); g.lineTo(x0 + n * c, p); g.moveTo(p, x0); g.lineTo(p, x0 + n * c); g.stroke(); }
       g.strokeStyle = gold(g, 0, 0, w, w); g.lineWidth = 8; g.strokeRect(x0 - 5, x0 - 5, n * c + 10, n * c + 10);
       if (look.names) {
-        g.fillStyle = '#ffdf96'; g.font = `600 ${x0 * 0.46}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = '#ffdf96'; g.font = `600 ${x0 * 0.6}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
         for (let i = 0; i < n; i++) {
           const letter = 'abcdefgh'[this.turned ? n - 1 - i : i], digit = String(this.turned ? i + 1 : n - i), p = x0 + (i + 0.5) * c;
           g.fillText(letter, p, w - x0 * 0.6); g.fillText(digit, x0 * 0.62, p);
@@ -125,7 +128,7 @@ export class Board8 extends THREE.Group {
     g.clearRect(0, 0, W, W);
     const each = (k: Mark, fn: (x: number, y: number) => void) => { for (const q of this.marks.get(k) ?? []) { const i = this.turned ? n2 - 1 - q : q; fn((i % this.n) * c, Math.floor(i / this.n) * c); } };
     const frame = (x: number, y: number, color: string, w: number) => { g.strokeStyle = color; g.lineWidth = w; rounded(g, x + w / 2 + 1, y + w / 2 + 1, c - w - 2, c - w - 2, 9); g.stroke(); };
-    each('last', (x, y) => { g.fillStyle = 'rgba(255,205,90,.34)'; g.fillRect(x + 1, y + 1, c - 2, c - 2); });
+    each('last', (x, y) => { g.fillStyle = 'rgba(255,205,90,.42)'; g.fillRect(x + 1, y + 1, c - 2, c - 2); });
     each('check', (x, y) => { const h = g.createRadialGradient(x + c / 2, y + c / 2, 2, x + c / 2, y + c / 2, c * 0.62); h.addColorStop(0, 'rgba(255,40,40,.95)'); h.addColorStop(1, 'rgba(255,40,40,0)'); g.fillStyle = h; g.fillRect(x, y, c, c); });
     each('from', (x, y) => { g.fillStyle = 'rgba(255,214,110,.5)'; g.fillRect(x + 1, y + 1, c - 2, c - 2); frame(x, y, '#ffe39a', 5); });
     each('hint', (x, y) => { g.fillStyle = 'rgba(60,240,220,.3)'; g.fillRect(x + 1, y + 1, c - 2, c - 2); frame(x, y, '#5ff5e4', 6); });
@@ -154,6 +157,20 @@ export class Board8 extends THREE.Group {
     const tap = (t: Touch) => { const c = under(t); if (c >= 0) h.pick(c); };
     input.drag(scope, this.crowd, drag, { tap, when: h.when, reach: 0 });
   }
+}
+
+/** One square of polished stone: clouds, and thin crooked veins that differ from square to square. */
+function veins(g: G, x: number, y: number, c: number, seed: number, dark: boolean) {
+  let s = seed * 9301 + 49297; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  g.save(); g.beginPath(); g.rect(x, y, c, c); g.clip();
+  for (let i = 0; i < 4; i++) { const px = x + r() * c, py = y + r() * c, q = g.createRadialGradient(px, py, 0, px, py, c * (0.35 + r() * 0.4)); q.addColorStop(0, dark ? 'rgba(150,170,230,.14)' : r() < 0.5 ? 'rgba(255,255,255,.17)' : 'rgba(120,90,70,.13)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x, y, c, c); }
+  g.lineCap = g.lineJoin = 'round';
+  for (let i = 0; i < 3; i++) {
+    let px = x + r() * c, py = y - 4, a = 1.1 + r() * 0.9; g.beginPath(); g.moveTo(px, py);
+    while (py < y + c + 4) { a += (r() - 0.5) * 1.1; a = Math.min(2.5, Math.max(0.5, a)); px += Math.cos(a) * 16; py += Math.sin(a) * 16; g.lineTo(px, py); }
+    g.strokeStyle = dark ? '#cfd8ff' : '#6d5648'; g.globalAlpha = 0.12 + r() * 0.2; g.lineWidth = 1 + r() * 2.2; g.stroke();
+  }
+  g.restore();
 }
 
 /** Carries a thing to a place in an arc. */

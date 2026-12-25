@@ -29,6 +29,8 @@ export abstract class BoardDuel extends Duel {
   board!: Board8;
   /** Pieces off the board: [mine, taken by the friend; the friend's, taken by me]. */
   readonly out: [Piece[], Piece[]] = [[], []];
+  /** The sign of the player's own pieces. */
+  protected own: 1 | -1 = 1;
   protected readonly z = 0.62;
   protected readonly cell: number = 0.392;
   protected readonly sides: 8 | number = 8;
@@ -89,7 +91,7 @@ export abstract class BoardDuel extends Duel {
   }
   /** Carries a taken piece to its row beside the board. */
   async takeOff(p: Piece, delay = 0, ms = 460) {
-    const { scope } = this.ctx, side = p.code > 0 ? 0 : 1;
+    const { scope } = this.ctx, side = p.code * this.own > 0 ? 0 : 1;
     this.out[side].push(p); p.cell = -1;
     this.rows(side, p);
     const from = p.scale.x;
@@ -110,7 +112,7 @@ export abstract class BoardDuel extends Duel {
     let n = 0;
     const seat = (p: Piece, c: number) => {
       const from = p.scale.x, wait = n++ * step;
-      b.men.set(c, p); p.cell = c; if (!p.parent) { p.position.copy(this.spot(p.code > 0 ? 0 : 1, 0, 1)).setY(0.1); b.crowd.add(p); }
+      b.men.set(c, p); p.cell = c; if (!p.parent) { p.position.copy(this.spot(p.code * this.own > 0 ? 0 : 1, 0, 1)).setY(0.1); b.crowd.add(p); }
       jobs.push(fly(scope, p, b.at(c), ms, 0.45, easeInOut, wait), scope.tween(ms, k => { p.scale.setScalar(from + (1 - from) * k); }, easeInOut, wait));
     };
     const rest: number[] = [];
