@@ -118,8 +118,8 @@ export function Versus({ me = 'zip', him, name, mine, count, bar, mid, dots, thi
   return <div class={`pd-top ${mid ? '' : 'duo'}`}>{side(me, tr('You', 'Tú'), count[0], mine, 'me', bar?.[0], dots?.[0])}{mid}{side(him, name, count[1], !mine, 'his', bar?.[1], dots?.[1])}</div>;
 }
 
-export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string]; third?: Third; /** Something else in the place of the two players. */ line?: ComponentChildren }
-export function DuelHud({ g, options, children, mid, bar, dots, third, line, hint = true }: { g: Duel } & HudParts) {
+export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string]; third?: Third; /** Something else in the place of the two players. */ line?: ComponentChildren; /** Cards and sheets of the game itself, above everything. */ over?: ComponentChildren }
+export function DuelHud({ g, options, children, mid, bar, dots, third, line, over, hint = true }: { g: Duel } & HudParts) {
   const play = g.phase.value === 'play', end = g.end.value, foe = g.foes[g.against];
   return (
     <>
@@ -135,6 +135,7 @@ export function DuelHud({ g, options, children, mid, bar, dots, third, line, hin
           <p class="hint-line" aria-live="polite">{g.note.value || '\u00a0'}</p>
         </div>
       </div>
+      {over}
       {g.phase.value === 'over' && end && !g.sheet.value && (
         <EndCard title={end.title} who={end.won ? 'zip' : end.who ?? foe.who} mood={end.won === null ? 'shrug' : 'cheer'} tone={end.won ? 'good' : end.won === null ? 'even' : 'bad'} lines={end.lines} text={end.text}>
           <Btn kind="gold" size="big" icon="again" onClick={() => g.start()}>{tr('Play again', 'Jugar otra vez')}</Btn>
