@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { makeRng } from '../src/core/rng';
-import { newBoard, PICS, picPayouts, picState, playPictures } from '../src/core/pictures';
-import { domBot, domDraw, domMoves, domPass, domPlay, domScore, fullSet, handPips, newDomGame } from '../src/core/dominoes';
-import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/core/race';
-import { HOLES, POINTS, newStars, reach, starBot, starMove, NEIGHBOURS, at } from '../src/core/stars';
-import { BOXES, boxScore, botBox, botKeep, done, newDive, diveRoll, diveBank, botBanks, rollDie, score, total, type Sheet } from '../src/core/dice';
-import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/core/fleet';
-import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, rumBot } from '../src/core/rummy';
+import { makeRng } from '../src/rules/rng';
+import { newBoard, PICS, picPayouts, picState, playPictures } from '../src/rules/pictures';
+import { domBot, domDraw, domMoves, domPass, domPlay, domScore, fullSet, handPips, newDomGame } from '../src/rules/dominoes';
+import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
+import { HOLES, POINTS, newStars, reach, starBot, starMove, NEIGHBOURS, at } from '../src/rules/stars';
+import { BOXES, boxScore, botBox, botKeep, done, newDive, diveRoll, diveBank, botBanks, rollDie, score, total, type Sheet } from '../src/rules/dice';
+import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/rules/fleet';
+import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, rumBot } from '../src/rules/rummy';
 
 describe('Picture Bingo', () => {
   it('has 36 pictures and boards of 16 different ones', () => {
@@ -208,7 +208,7 @@ describe('Rummy and Go Fish', () => {
 
 describe('Memory match', () => {
   it('deals pairs and Ollie with a perfect memory clears the board', async () => {
-    const { deal, olliePick, stars } = await import('../src/core/memory');
+    const { deal, olliePick, stars } = await import('../src/rules/memory');
     const rng = makeRng(3);
     const deck = deal(rng, 24, 36);
     expect(deck.length).toBe(24);

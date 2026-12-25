@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { drawKeno, kenoReturn } from '../src/core/keno';
-import { makeRng } from '../src/core/rng';
+import { drawKeno, kenoReturn } from '../src/rules/keno';
+import { makeRng } from '../src/rules/rng';
 
 describe('keno', () => {
   it('draws 20 different numbers from 1 to 80', () => {

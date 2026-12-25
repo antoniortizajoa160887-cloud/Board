@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bacPayout, bankerDraws, playCoup, total } from '../src/core/baccarat';
-import { shuffledDeck, type Card } from '../src/core/cards';
-import { roll, type CrapsState } from '../src/core/craps';
-import { makeRng, randInt } from '../src/core/rng';
+import { bacPayout, bankerDraws, playCoup, total } from '../src/rules/baccarat';
+import { shuffledDeck, type Card } from '../src/rules/cards';
+import { roll, type CrapsState } from '../src/rules/craps';
+import { makeRng, randInt } from '../src/rules/rng';
 
 const c = (rank: number): Card => ({ rank, suit: 'S' });
 

@@ -1,0 +1,84 @@
+/** Every game: where it lives, what it is called and how to open it. The code of a game loads when it is opened. */
+import type { ComponentChildren, FunctionComponent } from 'preact';
+import type * as THREE from 'three';
+import type { Fx } from '../engine/fx';
+import type { Input } from '../engine/input';
+import type { Labels } from '../engine/labels';
+import type { RoomId } from '../engine/rooms';
+import type { Scope } from '../engine/clock';
+import type { Stage } from '../engine/stage';
+import type { Track } from '../engine/audio';
+import type { Two } from '../lang';
+import type { Played } from '../state/progress';
+
+export type RoomKey = 'casino' | 'cards' | 'boards' | 'arcade';
+
+export interface GameDef {
+  /** Also the name of its poster in public/art/posters. */
+  id: string;
+  room: RoomKey;
+  name: Two;
+  tag: Two;
+  /** Backdrop and light, when not those of the room. */
+  scene?: RoomId;
+  music?: Track;
+  load: () => Promise<{ default: GameModule }>;
+}
+
+export interface How {
+  goal: string;
+  steps: [title: string, text: string][];
+  tips?: string[];
+  /** A small table, such as what pays how much. */
+  table?: { title: string; rows: [string, string][] };
+}
+
+export interface Ctx {
+  def: GameDef;
+  stage: Stage;
+  /** Everything the game puts in the scene goes in here. */
+  root: THREE.Group;
+  scope: Scope;
+  input: Input;
+  fx: Fx;
+  labels: Labels;
+  /** Leaves for the hall. */
+  exit(): void;
+  /** Opens the instructions. */
+  how(): void;
+  /** Counts a finished round for level, quests, trophies and best scores. */
+  played(p: Played): boolean;
+  /** Hands out a trophy. */
+  feat(id: string): void;
+  toast(text: string, kind?: 'info' | 'good' | 'bad'): void;
+  /** Loading progress while the game opens, 0 to 1. */
+  loading(k: number): void;
+}
+
+export interface GameView {
+  /** The buttons and numbers around the table. */
+  Hud: FunctionComponent;
+  /** Something between the title bar and the buttons: extra tabs, a menu entry. */
+  menu?: () => ComponentChildren;
+  /** The back button; return true to stay in the game. */
+  onBack?: () => boolean;
+  /** The game itself, for the screen checks in `?test=1`. */
+  test?: unknown;
+}
+
+export interface GameModule {
+  how: () => How;
+  open(ctx: Ctx): GameView | Promise<GameView>;
+}
+
+export const ROOMS: { id: RoomKey; name: Two; text: Two }[] = [
+  { id: 'casino', name: ['Casino', 'Casino'], text: ['Tables, slots and bingo, all with play chips', 'Mesas, tragamonedas y bingo, todo con fichas de juego'] },
+  { id: 'cards', name: ['Card Lounge', 'Salón de Cartas'], text: ['Card and dice games against the lagoon crew', 'Juegos de cartas y dados contra la gente de la laguna'] },
+  { id: 'boards', name: ['Board Harbor', 'Puerto de Tableros'], text: ['Classic boards and a harbor to buy up', 'Tableros clásicos y un puerto entero por comprar'] },
+  { id: 'arcade', name: ['Arcade', 'Arcade'], text: ['Quick hands and high scores', 'Manos rápidas y récords'] },
+];
+
+export const GAMES: GameDef[] = [
+  { id: 'blackjack', room: 'casino', name: ['Blackjack', 'Blackjack'], tag: ['Get close to 21 and beat Ollie', 'Acércate a 21 y gánale a Ollie'], load: () => import('./blackjack') },
+];
+export const gameById = (id: string) => GAMES.find(g => g.id === id);

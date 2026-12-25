@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { makeRng } from '../src/core/rng';
+import { makeRng } from '../src/rules/rng';
 import {
   applyOffer, BOARD, botAccepts, botTurn, build, buy, canBuild, endTurn, FOG, groupLots, leaveFog, mortgage,
   netWorth, newGame, pass, PASS_START, rentFor, roll, START_CASH,
-} from '../src/core/tycoon';
+} from '../src/rules/tycoon';
 
 const four = () => newGame([
   { name: 'You', token: 'a', bot: false }, { name: 'B1', token: 'b', bot: true },

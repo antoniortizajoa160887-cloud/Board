@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeRng } from '../src/core/rng';
-import { evaluateGrid, LINES, lineWin, spin } from '../src/core/slots';
+import { makeRng } from '../src/rules/rng';
+import { evaluateGrid, LINES, lineWin, spin } from '../src/rules/slots';
 
 describe('slots', () => {
   it('pays wilds as any symbol but never as the jackpot', () => {

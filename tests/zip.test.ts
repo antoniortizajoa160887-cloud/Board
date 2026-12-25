@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { chipsFor, makeWorld, reachable, starsFor, step, type Input, type World } from '../src/core/platformer';
-import { LEVELS, levelRows } from '../src/core/zipLevels';
+import { chipsFor, makeWorld, reachable, starsFor, step, type Input, type World } from '../src/rules/platformer';
+import { LEVELS, levelRows } from '../src/rules/zipLevels';
 
 const idle: Input = { left: false, right: false, jump: false, jumpPressed: false };
 const run = (w: World, inp: Partial<Input>, secs: number) => { for (let t = 0; t < secs; t += 1 / 120) step(w, { ...idle, ...inp }, 1 / 120); };

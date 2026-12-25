@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeRng } from '../src/core/rng';
-import { BOARD_COUNT, BOARDS, CENTER, CORNERS, LINES, boardState, botBoards, cardKey, payouts, playRound, potSize, type Round, type Seat } from '../src/core/pokerBingo';
+import { makeRng } from '../src/rules/rng';
+import { BOARD_COUNT, BOARDS, CENTER, CORNERS, LINES, boardState, botBoards, cardKey, payouts, playRound, potSize, type Round, type Seat } from '../src/rules/pokerBingo';
 
 describe('Poker Bingo', () => {
   it('has 24 fixed boards of 25 different real cards', () => {

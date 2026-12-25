@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { botChoice, botJumpIn, canPlay, drawTurn, newDeck, newGame, pass, play, roundPoints, type GameState, type Rules } from '../src/core/colors';
-import { makeRng } from '../src/core/rng';
+import { botChoice, botJumpIn, canPlay, drawTurn, newDeck, newGame, pass, play, roundPoints, type GameState, type Rules } from '../src/rules/colors';
+import { makeRng } from '../src/rules/rng';
 
 const total = (s: GameState) => s.draw.length + s.discard.length + s.players.reduce((a, p) => a + p.hand.length, 0);
 

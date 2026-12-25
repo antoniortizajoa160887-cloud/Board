@@ -1,0 +1,94 @@
+/** Felt tables with padded rails, gold trims and printed cloth. */
+import * as THREE from 'three';
+import { profile } from '../state/save';
+import { bounds, clothTile, goldMetal, grow, leather, sheet, sweep, wood, type P2 } from './shapes';
+import { gold, paint, type G } from './paint';
+
+export interface Felt { id: string; name: readonly [string, string]; main: string; deep: string; line: string }
+
+/** Cloth colours. `house` takes the colour of the room; the others can be unlocked. */
+export const FELTS: Felt[] = [
+  { id: 'casino', name: ['Burgundy', 'Borgoña'], main: '#7d1431', deep: '#3f0819', line: '#f0c56a' },
+  { id: 'cards', name: ['Emerald', 'Esmeralda'], main: '#0f7a53', deep: '#063b2b', line: '#f0cf86' },
+  { id: 'boards', name: ['Plum', 'Ciruela'], main: '#6b2c68', deep: '#371336', line: '#ffcf9a' },
+  { id: 'arcade', name: ['Violet', 'Violeta'], main: '#4a2aa8', deep: '#201056', line: '#9fe9ff' },
+  { id: 'lagoon', name: ['Lagoon', 'Laguna'], main: '#0f7f8e', deep: '#063c4e', line: '#ffe0a0' },
+  { id: 'midnight', name: ['Midnight', 'Medianoche'], main: '#23307f', deep: '#0c1238', line: '#f3cd7a' },
+  { id: 'coral', name: ['Coral', 'Coral'], main: '#c2483d', deep: '#6b1a1f', line: '#ffe2a8' },
+];
+export const feltOf = (room: string): Felt => {
+  const pick = profile.look.felt === 'house' ? room : profile.look.felt;
+  return FELTS.find(f => f.id === pick) ?? FELTS[0];
+};
+
+export interface TableOptions {
+  shape: P2[];
+  felt: Felt;
+  /** Draws lines and words on the cloth. The canvas covers the box around the outline. */
+  print?: (g: G, at: Print) => void;
+  /** The leather of the rail. */
+  rail?: string;
+  /** Rail width; 0 leaves it out. */
+  railWidth?: number;
+  /** Picture points per world unit. */
+  detail?: number;
+}
+
+/** Turns table places into places on the print. */
+export interface Print { w: number; h: number; s: number; x(v: number): number; y(z: number): number; felt: Felt }
+
+export class Table extends THREE.Group {
+  readonly cloth: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  constructor(private readonly o: TableOptions) {
+    super();
+    this.cloth = new THREE.Mesh(sheet(o.shape), new THREE.MeshStandardMaterial({ map: this.draw(), roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }));
+    this.cloth.receiveShadow = true;
+    this.add(this.cloth);
+    const rw = o.railWidth ?? 0.3;
+    if (rw > 0) {
+      const add = (g: THREE.BufferGeometry, m: THREE.Material, cast = true) => { const x = new THREE.Mesh(g, m); x.castShadow = cast; x.receiveShadow = true; this.add(x); };
+      // A gold line where cloth and rail meet, the padded rail, a second gold line, and the wooden side.
+      add(sweep(o.shape, [[-0.012, 0], [-0.008, 0.022], [0.012, 0.03], [0.034, 0.024], [0.04, 0]]), goldMetal(), false);
+      const pad: [number, number][] = [];
+      for (let i = 0; i <= 12; i++) { const a = Math.PI - (i / 12) * Math.PI; pad.push([0.04 + rw / 2 + (Math.cos(a) * rw) / 2, 0.02 + Math.sin(a) ** 0.72 * rw * 0.44]); }
+      add(sweep(o.shape, pad, 2.4), leather(o.rail ?? '#24337d'));
+      const e = 0.04 + rw;
+      add(sweep(o.shape, [[e - 0.01, 0.03], [e + 0.012, 0.035], [e + 0.03, 0.01], [e + 0.024, -0.03], [e, -0.045]]), goldMetal());
+      add(sweep(o.shape, [[e + 0.004, -0.04], [e - 0.02, -0.16], [e - 0.1, -0.34], [e - 0.3, -0.5]], 0.9), wood());
+    }
+  }
+
+  private draw() {
+    const b = bounds(this.o.shape), s = this.o.detail ?? 190, w = Math.round(b.w * s), h = Math.round(b.d * s), f = this.o.felt;
+    return paint(w, h, g => {
+      const q = g.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.62);
+      q.addColorStop(0, f.main); q.addColorStop(0.6, f.main); q.addColorStop(1, f.deep);
+      g.fillStyle = q; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.34;
+      g.fillStyle = g.createPattern(clothTile(), 'repeat')!; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      this.o.print?.(g, { w, h, s, felt: f, x: v => (v - b.x) * s, y: z => (z - b.z) * s });
+    });
+  }
+
+  /** Prints the cloth again, after a change of language or colour. */
+  reprint(felt?: Felt) {
+    if (felt) this.o.felt = felt;
+    this.cloth.material.map?.dispose();
+    this.cloth.material.map = this.draw();
+    this.cloth.material.needsUpdate = true;
+  }
+}
+
+/** The border line that follows the edge of the cloth. */
+export function printEdge(g: G, at: Print, shape: P2[], inset = 0.12, width = 0.014) {
+  const p = grow(shape, -inset);
+  g.beginPath();
+  p.forEach(([x, z], i) => (i ? g.lineTo(at.x(x), at.y(z)) : g.moveTo(at.x(x), at.y(z))));
+  g.closePath();
+  g.lineWidth = width * at.s;
+  g.strokeStyle = gold(g, 0, 0, at.w, at.h);
+  g.globalAlpha = 0.8;
+  g.stroke();
+  g.globalAlpha = 1;
+}

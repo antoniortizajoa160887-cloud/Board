@@ -1,0 +1,74 @@
+/* Fonts come with the app, so it looks the same without a connection. */
+@font-face { font-family: 'Limelight'; src: url('../../node_modules/@fontsource/limelight/files/limelight-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Limelight'; src: url('../../node_modules/@fontsource/limelight/files/limelight-latin-ext-400-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Jost'; font-weight: 100 900; src: url('../../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Jost'; font-weight: 100 900; src: url('../../node_modules/@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2') format('woff2'); font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --navy-0: #070b24; --navy-1: #0b1030; --navy-2: #131b4a; --navy-3: #1f2b70;
+  --gold-1: #ffe9ae; --gold: #f7cf76; --gold-2: #e2a93b; --gold-3: #9c6a1e;
+  --cream: #f8efdc; --soft: #b9bfe6; --ink: #3a2204;
+  --aqua: #37e0d0; --magenta: #ff3d8b; --violet: #8a5bff; --coral: #ff7a59; --good: #7cf0a8; --bad: #ff9a8b;
+  --glass: rgba(12, 17, 52, .84); --glass-2: rgba(28, 38, 98, .72); --line: rgba(247, 212, 136, .3);
+  --hair: linear-gradient(180deg, rgba(255, 238, 190, .95), rgba(226, 169, 59, .28) 42%, rgba(226, 169, 59, .5));
+  --gold-fill: linear-gradient(180deg, #ffe9ae, #f7cf76 38%, #e3a63a);
+  --gold-text: linear-gradient(180deg, #fff3cf 8%, #f7cf76 48%, #cf8f2c 92%);
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --room: #b3244d; --room-2: #4d0f2b; --glow: #ffb45e;
+  font-family: 'Jost', system-ui, sans-serif; font-size: 16px; line-height: 1.35; font-weight: 450;
+  color-scheme: dark; -webkit-text-size-adjust: 100%;
+}
+.room-cards { --room: #17805a; --room-2: #093526; --glow: #7dffc0; }
+.room-boards { --room: #c9573f; --room-2: #4b2148; --glow: #ffb07a; }
+.room-arcade { --room: #6a3cf0; --room-2: #21105a; --glow: #5fd6ff; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--navy-0); color: var(--cream); overscroll-behavior: none; }
+body { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: default; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; text-wrap: balance; }
+small { font-size: .8125rem; }
+img { display: block; }
+svg { display: block; flex: none; }
+:focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
+[tabindex='-1']:focus { outline: none; }
+
+/* The layers: painting, 3D picture, labels, buttons, sparks. */
+#app { position: fixed; inset: 0; overflow: hidden; height: 100%; }
+#backdrop, #gl, #labels, #ui, #fx { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gl { touch-action: none; }
+#labels, #fx { pointer-events: none; overflow: hidden; }
+#ui { pointer-events: none; }
+#ui :is(button, input, a, .sheet, .dock-in, .on-table, .hall-scroll, .scroll) { pointer-events: auto; }
+
+.painting { position: absolute; inset: 0; overflow: hidden; background: var(--floor); animation: fade .6s both; }
+.painting:first-child { animation: none; }
+.painting img {
+  --size: max(100vw, min(156vw, 72dvh));
+  position: absolute; left: 50%; width: var(--size); height: var(--size); max-width: none; object-fit: cover;
+  top: min(0px, calc(42dvh - var(--table, .55) * var(--size))); transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(#000 74%, transparent 99%); mask-image: linear-gradient(#000 74%, transparent 99%);
+}
+.p-casino { --table: .47; } .p-cards { --table: .6; } .p-boards { --table: .63; } .p-arcade { --table: .62; }
+.p-lagoon img { top: var(--sky-y, 0px); width: var(--sky-w, 100vw); height: var(--sky-w, 100vw); left: var(--sky-x, 0px); transform: none; }
+.p-reef img, .p-sea img { --size: max(100vw, 100dvh); top: 0; -webkit-mask-image: none; mask-image: none; }
+
+/* Fine gold line around a panel. */
+.hair { position: relative; }
+.hair::before, .sheet::before, .dock-in::before, .end-card::before, .hall-panel::before, .poster::before, .btn.glass::before, .chips-pill::before, .resume::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--hair); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-18px); } }
+@keyframes grow { from { opacity: 0; transform: scale(.82); } 60% { transform: scale(1.03); } }
+@keyframes slide-up { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }

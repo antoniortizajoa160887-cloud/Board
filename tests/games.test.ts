@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from '../src/core/cards';
-import { handTotal, settle } from '../src/core/blackjack';
-import { evaluate } from '../src/core/poker';
-import { colorOf, payout, WHEEL_ORDER } from '../src/core/roulette';
-import { BALLS_PER_GAME, drawOrder, makeCard, PRIZE_PAYS, prizes } from '../src/core/bingo';
-import { makeRng } from '../src/core/rng';
+import type { Card } from '../src/rules/cards';
+import { handTotal, settle } from '../src/rules/blackjack';
+import { evaluate } from '../src/rules/poker';
+import { colorOf, payout, WHEEL_ORDER } from '../src/rules/roulette';
+import { BALLS_PER_GAME, drawOrder, makeCard, PRIZE_PAYS, prizes } from '../src/rules/bingo';
+import { makeRng } from '../src/rules/rng';
 
 const c = (s: string): Card => {
   const r = s.slice(0, -1);

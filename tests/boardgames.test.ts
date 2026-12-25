@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aiMove, apply, count, idx, legalMoves, startBoard } from '../src/core/checkers';
-import { aiColumn, drop, emptyGrid, landRow, winLine, at } from '../src/core/four';
-import { makeRng } from '../src/core/rng';
+import { aiMove, apply, count, idx, legalMoves, startBoard } from '../src/rules/checkers';
+import { aiColumn, drop, emptyGrid, landRow, winLine, at } from '../src/rules/four';
+import { makeRng } from '../src/rules/rng';
 
 describe('Checkers', () => {
   it('starts with 12 each and 7 opening moves', () => {

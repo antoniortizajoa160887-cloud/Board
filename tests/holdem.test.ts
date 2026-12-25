@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from '../src/core/cards';
-import { act, award, best, botAction, categoryOf, newHand, pot, score5, type Hand, type Seat } from '../src/core/holdem';
-import { makeRng } from '../src/core/rng';
+import type { Card } from '../src/rules/cards';
+import { act, award, best, botAction, categoryOf, newHand, pot, score5, type Hand, type Seat } from '../src/rules/holdem';
+import { makeRng } from '../src/rules/rng';
 
 const P = (s: string): Card[] => s.split(' ').map(t => ({ rank: '23456789TJQKA'.indexOf(t[0]) + 2, suit: t[1] as Card['suit'] }));
 const seat = (name: string, stack: number, bot = true): Seat => ({ name, stack, hole: [], bet: 0, total: 0, folded: false, allIn: false, acted: false, bot, out: false });
