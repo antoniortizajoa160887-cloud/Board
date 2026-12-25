@@ -202,6 +202,7 @@ export class ZipView extends THREE.Group {
     const frozen = air || rope || run.state === 'carry', low = Math.min(...this.feet.map(f => hero.worldToLocal(f.getWorldPosition(p)).y)) - this.rest / hero.scale.y; this.drop += ((frozen ? low * hero.scale.y : 0) - this.drop) * damp(dt, 24); hero.position.y = -this.drop;
     // Hands on the wire.
     this.grip.visible = rope; if (rope) { const r = run.level.ropes[h.rope], x = h.x + h.dir * 0.12, y = ropeY(r, x); this.grip.position.set(x, y, 0.02); this.hold.set(x, y - 0.18, 0.1); hero.reach(this.hold); if (Math.random() < dt * 50) sparks.spray(x, y, '#ffe9a0', 1, 2.4, 0.8); } else hero.reach(null);
+    if (place.look.halo) lights.dot(h.x, high + 0.66, -0.5, 3, '#8fdcff', place.look.halo);
     // Fire under the shoes.
     const jets = h.hover ? 1 : air && h.jets === 0 && h.vy > 0 ? 0.9 : h.turbo > 0 || h.boost > 0 ? 0.7 : 0, away = h.turbo > 0 || h.boost > 0 ? h.dir * Math.PI / 2 : Math.PI + this.lean;
     if (jets) for (const f of this.feet) { f.getWorldPosition(p); const j = 0.85 + Math.random() * 0.3, dx = away === Math.PI + this.lean ? 0 : -h.dir * 0.32; lights.flame(p.x + dx, p.y - (dx ? 0 : 0.36), p.z + 0.12, 0.6 * jets * j, away, '#ff9a3a', 0.95, 1.7); lights.flame(p.x + dx * 0.6, p.y - (dx ? 0 : 0.2), p.z + 0.14, 0.34 * jets, away, '#fff0b8', 0.95, 1.5); lights.dot(p.x, p.y - 0.1, p.z, 1.3 * jets, '#ff7a2a', 0.4); }

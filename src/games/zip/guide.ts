@@ -11,7 +11,7 @@ const SAY: Record<string, Two> = {
   jet: ['In the air, jump once more: the jet shoes fire', 'En el aire, salta otra vez: ¡los tenis turbo!'],
   hover: ['Keep holding jump while you fall and you glide', 'Mantén saltar mientras caes y planeas'],
   turbo: ['Turbo breaks crates and knocks creatures out', 'El turbo rompe cajas y tumba criaturas'],
-  bonus: ['Hit the ? crate from below', 'Golpea la caja ? desde abajo'],
+  bonus: ['Hit the blue star box from below', 'Golpea desde abajo la caja azul con estrella'],
   crab: ['Land on top of a crab, or use turbo', 'Cae encima del cangrejo o usa el turbo'],
   robot: ['The robot charges when it sees you. Jump on it!', 'El robot embiste al verte. ¡Salta encima!'],
   jelly: ['Jellyfish drift up and down. Jump on top of them', 'Las medusas suben y bajan. Salta encima'],

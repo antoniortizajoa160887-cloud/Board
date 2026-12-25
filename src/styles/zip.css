@@ -39,6 +39,8 @@
 
 @media (min-width: 900px) and (min-height: 501px) { .zip-map { bottom: 22px; } .zip-way { margin-top: 5px; } }
 @media (max-width: 380px) { .zip-map { padding: 10px 12px 13px; } .zip-map li { width: 62px; } .zip-map li button { width: 60px; height: 60px; } .zip-map ol::before { top: 28px; } .zip-shells { padding: 4px 7px; gap: 2px; } .zip-shells .zip-sun { width: 26px; height: 26px; } .zip-count { min-width: 66px; padding-right: 10px; } .zip-hint { font-size: 1.0625rem; } }
+/* A low phone held upright: the face is smaller, so the whole card fits. */
+@media (max-height: 700px) and (min-height: 501px) and (max-width: 700px) { .zip-done { margin-top: 70px; padding-top: 74px; } .zip-done .end-face { top: -66px; width: 132px; height: 132px; margin-left: -66px; } .zip-done h2 { font-size: 1.5rem; } .zip-done dl div { padding: 4px 2px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .zip-map { --edge: right; left: auto; right: calc(var(--sr) + 10px); top: calc(var(--st) + 56px); bottom: calc(var(--sb) + 8px); width: 330px; padding: 6px 14px 10px; border-radius: 22px; display: grid; align-content: space-between; overflow: auto; }
   .zip-map h2 { font-size: 1.25rem; } .zip-map ol { margin: 4px 0; } .zip-map > p { margin: 0 0 6px; }

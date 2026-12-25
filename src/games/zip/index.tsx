@@ -4,9 +4,6 @@ import { tr, two } from '../../lang';
 import type { How } from '../registry';
 import { Zip } from './play';
 import { SunShell, ZipBar, ZipDone, ZipMap, ZipRest } from './map';
-import { Icon } from '../../ui/icons';
-
-const Sign = ({ name, color }: { name: string; color: string }) => <span style={{ display: 'grid', placeItems: 'center', width: 54, height: 54, flex: 'none', borderRadius: '50%', background: color, color: '#fff' }}><Icon name={name} size={28} /></span>;
 
 const how = (): How => ({
   goal: tr('Run Zip the otter to the golden shell at the end of every level. There are sixteen levels in four worlds.', 'Lleva a Zip, la nutria, hasta la concha dorada al final de cada nivel. Hay dieciséis niveles en cuatro mundos.'),
@@ -26,7 +23,7 @@ const how = (): How => ({
       ['how/puffer.webp', tr('Pufferfish', 'Pez globo'), tr('Blows itself up. While it is big only turbo helps.', 'Se infla. Cuando está grande, solo sirve el turbo.')],
       ['how/bot.webp', tr('Roof robot', 'Robot de azotea'), tr('Shakes, then charges at you. Jump on it.', 'Tiembla y luego embiste. Salta encima.')],
       [<SunShell on size={54} />, tr('Sun shell', 'Concha de sol'), tr('Three in every level, often off the main path.', 'Tres en cada nivel, casi siempre fuera del camino.')],
-      [<Sign name="flag" color="#c9761a" />, tr('Lantern', 'Linterna'), tr('Light it and you come back here.', 'Enciéndela y volverás aquí.')],
+      ['how/lantern.webp', tr('Lantern', 'Linterna'), tr('Light it and you come back here.', 'Enciéndela y volverás aquí.')],
       [medal('magnet'), tr('Pearl magnet', 'Imán de perlas'), tr('Pearls fly to Zip for a while.', 'Las perlas vuelan hacia Zip por un rato.')],
       [medal('shield'), tr('Bubble shield', 'Escudo burbuja'), tr('Takes one hit for you.', 'Recibe un golpe por ti.')],
       [medal('star'), tr('Turbo star', 'Estrella turbo'), tr('Nothing can hurt Zip, and he knocks everything over.', 'Nada le hace daño a Zip y lo tumba todo.')],
@@ -34,7 +31,7 @@ const how = (): How => ({
   },
   tips: [
     tr('After jumping on a creature you get your jet jump back.', 'Al saltar sobre una criatura recuperas el salto turbo.'),
-    tr('Hit the ? crates from below: five pearls each.', 'Golpea las cajas ? desde abajo: cinco perlas cada una.'),
+    tr('Hit the blue star boxes from below: five pearls each.', 'Golpea desde abajo las cajas azules con estrella: cinco perlas cada una.'),
     tr('Turbo works in the air too, once until you land.', 'El turbo también sirve en el aire, una vez hasta caer.'),
   ],
 });

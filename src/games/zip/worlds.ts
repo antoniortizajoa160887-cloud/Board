@@ -10,7 +10,7 @@ export interface WorldLook {
   /** Things behind the path (one every so many tiles), and small ones before it. */
   behind: Thing[]; every: number; before: Thing[];
   /** Colours: boards, posts and frames, thorns, dust under the feet, and what a floor that moves is. */
-  board: [string, string]; post: string; thorn: [string, string]; dust: string; lift: 'turtle' | 'crystal' | 'slab' | 'disc'; accent: string;
+  board: [string, string]; post: string; thorn: [string, string]; dust: string; lift: 'turtle' | 'crystal' | 'slab' | 'disc'; accent: string; /** Light round Zip in the dark worlds. */ halo: number;
 }
 
 /** Draws something three times, a picture's length apart, so that the ribbon has no seam. */
@@ -76,7 +76,7 @@ const PARAPET: Ribbon = { up: 0.05, down: 0.72, long: 4, glow: 0.14, draw(g, w, 
 
 export const LOOKS: WorldLook[] = [
   { // Sunny Shore
-    ground: 'ground/sand', accent: '#ffb84a', dust: '#f2dcae', board: ['#d99a5b', '#8a5227'], post: '#a8693a', thorn: ['#7d2b4a', '#ff7a6b'], lift: 'turtle',
+    ground: 'ground/sand', halo: 0, accent: '#ffb84a', dust: '#f2dcae', board: ['#d99a5b', '#8a5227'], post: '#a8693a', thorn: ['#7d2b4a', '#ff7a6b'], lift: 'turtle',
     land: { tile: 6, tint: '#ffe9cf', deep: '#7a4326', dark: 0.72, trim: { top: '#6cc243', lip: '#a4e34f', thick: 0.07, edge: GRASS } },
     sun: { color: '#fff0d2', power: 2.5, from: [-4, 9, 8], rim: '#8fe4ff', back: 1.1, sky: '#d8f4ff', under: '#d9a565', fill: 0.95 },
     behind: [['palm', 3.4, 4, 0.03, 0.03], ['fern', 1, 3], ['banana', 2.4, 2, 0.05, 0.025], ['hibiscus', 1.15, 3, 0.08], ['umbrella', 2, 1, 0.04]], every: 3.2,
@@ -91,7 +91,7 @@ export const LOOKS: WorldLook[] = [
     },
   },
   { // Crystal Caves
-    ground: 'ground/rock', accent: '#5fe6ff', dust: '#a9b6ff', board: ['#8b7bd0', '#3d3478'], post: '#6d62b8', thorn: ['#3a1f78', '#ff5fc8'], lift: 'crystal',
+    ground: 'ground/rock', halo: 0.2, accent: '#5fe6ff', dust: '#a9b6ff', board: ['#8b7bd0', '#3d3478'], post: '#6d62b8', thorn: ['#3a1f78', '#ff5fc8'], lift: 'crystal',
     land: { tile: 5, tint: '#c9ccff', deep: '#140f38', dark: 0.8, trim: { top: '#1c8f97', lip: '#5ff0e0', thick: 0.06, edge: MOSS, hang: FANGS } },
     sun: { color: '#cfe4ff', power: 2.1, from: [-3, 9, 8], rim: '#c06bff', back: 1.7, sky: '#8fc0ff', under: '#3a2a8a', fill: 0.85 },
     behind: [['crystals', 1.5, 4, 0.08], ['mushroom', 1.7, 3, 0.06], ['blue-shrooms', 1.2, 3, 0.08], ['stalagmite', 2, 3, 0.05]], every: 3.4,
@@ -107,7 +107,7 @@ export const LOOKS: WorldLook[] = [
     },
   },
   { // Golden Ruins
-    ground: 'ground/gold', accent: '#ffd05a', dust: '#f6d9a0', board: ['#e0a860', '#8f5424'], post: '#c98b3e', thorn: ['#7a2030', '#ff7f50'], lift: 'slab',
+    ground: 'ground/gold', halo: 0, accent: '#ffd05a', dust: '#f6d9a0', board: ['#e0a860', '#8f5424'], post: '#c98b3e', thorn: ['#7a2030', '#ff7f50'], lift: 'slab',
     land: { tile: 6, tint: '#ffe2b0', deep: '#6b2c1c', dark: 0.7, trim: { top: '#f3cd7c', lip: '#fff0bb', thick: 0.05, rough: 0.5, metal: 0.12, edge: CORNICE } },
     sun: { color: '#ffd9a0', power: 2.6, from: [-5, 7, 8], rim: '#ff6f8f', back: 1.5, sky: '#ffc9b0', under: '#8a3a4a', fill: 0.8 },
     behind: [['column', 3.1, 4, 0.02], ['arch', 3.5, 2, 0.02], ['urn', 1.05, 3, 0.04], ['ruin', 2.7, 2, 0.03], ['fern', 1, 3], ['seahorse', 2.1, 1, 0.03], ['hibiscus', 1.1, 2, 0.08]], every: 3.4,
@@ -122,7 +122,7 @@ export const LOOKS: WorldLook[] = [
     },
   },
   { // Neon Roofs
-    ground: 'ground/neon', accent: '#ff6fd8', dust: '#b9b4ff', board: ['#b9b0ea', '#4a4290'], post: '#7a72c0', thorn: ['#2a2468', '#ff4fb0'], lift: 'disc',
+    ground: 'ground/neon', halo: 0.16, accent: '#ff6fd8', dust: '#b9b4ff', board: ['#b9b0ea', '#4a4290'], post: '#7a72c0', thorn: ['#2a2468', '#ff4fb0'], lift: 'disc',
     land: { tile: 5, tint: '#d6dcff', deep: '#10133c', dark: 0.42, trim: { top: '#5a5299', lip: '#efe6ff', thick: 0.05, rough: 0.45, metal: 0.15, edge: PARAPET, tubes: { colors: ['#39f0ff', '#ff4fc4', '#ffc24a'], at: 0.44, r: 0.036 } } },
     sun: { color: '#dfe6ff', power: 2.1, from: [-3, 8, 9], rim: '#ff4fc0', back: 2, sky: '#8fa8ff', under: '#5a2a8a', fill: 0.85 },
     behind: [['water-tank', 3, 2, 0.02], ['spire', 3.8, 2, 0.02], ['vent', 1.15, 3, 0.04], ['pot-palm', 1.8, 3, 0.03], ['neon-palm', 2.5, 2, 0.02], ['neon-shell', 1.9, 1.6, 0.02], ['neon-arrow', 1.7, 1.2, 0.02], ['skylight', 1.05, 2, 0.05], ['lounger', 1, 1.5, 0.06]], every: 3.3,
