@@ -1,0 +1,47 @@
+/* Games with levels: the map of the worlds, the bar while running, the card at the goal. */
+.zip-map { position: absolute; z-index: 5; left: calc(var(--sl) + 10px); right: calc(var(--sr) + 10px); bottom: calc(var(--sb) + 10px); max-width: 520px; margin: 0 auto; padding: 12px 16px 16px; pointer-events: auto; border-radius: 28px; text-align: center; background: linear-gradient(180deg, rgb(33 43 116 / 94%), rgb(12 18 60 / 96%)); box-shadow: inset 0 0 0 1.5px rgb(247 212 136 / 55%), inset 0 0 0 5px rgb(6 9 34 / 45%), 0 18px 50px rgb(0 0 0 / 45%); animation: rise .35s ease-out both; }
+.zip-map header { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.zip-map h2 { font: 400 1.5rem/1.1 'Limelight', serif; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.zip-dots { display: flex; justify-content: center; gap: 7px; margin-top: 7px; }
+.zip-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / 24%); } .zip-dots i.on { width: 20px; border-radius: 5px; background: var(--gold); }
+.zip-map ol { position: relative; display: flex; justify-content: space-between; margin: 14px 4px 8px; padding: 0; list-style: none; }
+.zip-map ol::before { content: ''; position: absolute; left: 34px; right: 34px; top: 31px; height: 5px; background: radial-gradient(circle, rgb(255 224 150 / 75%) 42%, transparent 48%) 0 0 / 14px 5px; }
+.zip-map li { position: relative; display: grid; justify-items: center; gap: 6px; width: 68px; }
+.zip-map li button { position: relative; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; color: #4a2904; background: radial-gradient(circle at 50% 24%, #fff0bd, #f3c25c 55%, #b9771f); box-shadow: inset 0 0 0 2px rgb(255 246 214 / 90%), inset 0 0 0 6px rgb(160 92 16 / 28%), 0 5px 12px rgb(0 0 0 / 45%); transition: transform .18s; }
+.zip-map li button b { font: 400 1.75rem/1 'Limelight', serif; }
+.zip-map li.done button { color: #06302f; background: radial-gradient(circle at 50% 24%, #ccfff8, #35cfc0 55%, #0c6f70); box-shadow: inset 0 0 0 2px rgb(224 255 250 / 85%), inset 0 0 0 6px rgb(0 70 74 / 25%), 0 5px 12px rgb(0 0 0 / 45%); }
+.zip-map li.shut button { color: #aab3ea; background: radial-gradient(circle at 50% 24%, #46539f, #232d6b 60%, #131a47); box-shadow: inset 0 0 0 2px rgb(170 184 255 / 35%), 0 4px 10px rgb(0 0 0 / 45%); }
+.zip-map li.here button { transform: scale(1.1); }
+.zip-map li.here button::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 0 3px #fff3cf, 0 0 18px 3px rgb(255 214 120 / 70%); animation: zip-here 1.5s ease-in-out infinite; }
+@keyframes zip-here { 50% { opacity: .45; } }
+.zip-map li img { width: 50px; height: 50px; }
+.zip-stars { display: inline-flex; gap: 1px; } .zip-stars i { display: grid; color: rgb(255 255 255 / 20%); } .zip-stars i.on { color: #ffd35c; } .zip-stars svg { fill: currentColor; }
+.zip-map > p { display: grid; gap: 1px; margin: 6px 0 12px; } .zip-map > p b { font-size: 1.1875rem; font-weight: 700; color: #fff6dc; } .zip-map > p span { font-size: 1rem; color: #cfd6ff; }
+.zip-total { display: flex; align-items: center; gap: 6px; padding: 5px 16px; border-radius: 18px; color: #ffd35c; background: rgb(9 13 44 / 74%); box-shadow: inset 0 0 0 1px var(--line); } .zip-total svg { fill: currentColor; } .zip-total b { font-size: 1.25rem; font-variant-numeric: tabular-nums; } .zip-total small { font-size: .9375rem; color: var(--soft); }
+
+.zip-shells { display: flex; gap: 5px; padding: 4px 10px; border-radius: 18px; background: rgb(9 13 44 / 74%); box-shadow: inset 0 0 0 1px var(--line); }
+.zip-sun { flex: none; fill: rgb(255 255 255 / 14%); stroke: rgb(255 255 255 / 40%); stroke-width: 1; stroke-linejoin: round; } .zip-sun .ribs { fill: none; stroke-width: .9; }
+.zip-sun.on { fill: #ffc531; stroke: #8a4d05; filter: drop-shadow(0 0 5px rgb(255 190 60 / 80%)); }
+.zip-shells .zip-sun.on { animation: pop .4s; }
+.zip-count { display: inline-flex; align-items: center; gap: 7px; min-width: 74px; padding: 5px 13px 5px 9px; border-radius: 18px; background: rgb(9 13 44 / 74%); box-shadow: inset 0 0 0 1px var(--line); } .zip-count b { margin-left: auto; font-size: 1.25rem; font-weight: 750; color: #fff8e2; font-variant-numeric: tabular-nums; }
+.zip-pearl { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fffbe6, #ffd35c 38%, #d98912 78%, #a75d06); box-shadow: 0 0 6px rgb(255 190 70 / 55%); }
+.zip-way { grid-column: 1 / -1; height: 6px; margin: 7px 9px 0; border-radius: 4px; background: rgb(9 13 44 / 74%); box-shadow: inset 0 0 0 1px var(--line); }
+.zip-way i { position: absolute; display: block; } .zip-way { position: relative; } .zip-way i { top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #dffcf7, #25bfae 60%, #0b6a66); box-shadow: 0 0 0 2px #fff3cf; transition: left .25s linear; }
+.zip-powers { left: 50%; top: calc(var(--bar) + 10px); } .zip-powers svg { width: 32px; height: 32px; }
+.zip-hint { position: absolute; z-index: 4; left: 50%; bottom: calc(var(--dock) + 10px); width: max-content; max-width: min(92vw, 460px); padding: 9px 18px 10px; translate: -50% 0; border-radius: 20px; text-align: center; font-size: 1.125rem; font-weight: 600; line-height: 1.25; color: #fff6dc; background: rgb(9 13 44 / 84%); box-shadow: inset 0 0 0 1.5px rgb(247 212 136 / 50%), 0 6px 18px rgb(0 0 0 / 35%); pointer-events: none; animation: rise .3s ease-out both; }
+
+.zip-done .zip-three { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 8px 0 4px; } .zip-three i { display: grid; color: rgb(255 255 255 / 14%); } .zip-three i:nth-child(2) { translate: 0 -8px; scale: 1.16; } .zip-three svg { fill: currentColor; }
+.zip-three i.on { color: #ffd04d; filter: drop-shadow(0 3px 8px rgb(255 180 40 / 55%)); animation: zip-star .5s cubic-bezier(.3, 1.7, .5, 1) both; } .zip-three i:nth-child(1).on { animation-delay: .15s; } .zip-three i:nth-child(2).on { animation-delay: .4s; } .zip-three i:nth-child(3).on { animation-delay: .65s; }
+@keyframes zip-star { from { transform: scale(0) rotate(-60deg); opacity: 0; } }
+.zip-done ul { display: grid; gap: 4px; width: max-content; max-width: 100%; margin: 6px auto 0; padding: 0; list-style: none; text-align: left; } .zip-done li { display: flex; align-items: center; gap: 9px; color: #aeb6e4; } .zip-done li.on { color: #f3f5ff; } .zip-done li svg { color: #7d87c4; } .zip-done li.on svg { color: #6fe3a0; }
+.zip-done dl { margin-top: 10px; } .zip-done dl div { padding: 6px 2px; } .zip-done dd em { margin-left: 8px; padding: 1px 9px 2px; border-radius: 10px; font-style: normal; font-size: .875rem; color: #3a2204; background: var(--gold-fill); }
+.zip-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+@media (min-width: 900px) and (min-height: 501px) { .zip-map { bottom: 22px; } .zip-way { margin-top: 5px; } }
+@media (max-width: 380px) { .zip-map { padding: 10px 12px 13px; } .zip-map li { width: 62px; } .zip-map li button { width: 60px; height: 60px; } .zip-map ol::before { top: 28px; } .zip-shells { padding: 4px 7px; gap: 2px; } .zip-shells .zip-sun { width: 26px; height: 26px; } .zip-count { min-width: 66px; padding-right: 10px; } .zip-hint { font-size: 1.0625rem; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .zip-map { --edge: right; left: auto; right: calc(var(--sr) + 10px); top: calc(var(--st) + 56px); bottom: calc(var(--sb) + 8px); width: 330px; padding: 6px 14px 10px; border-radius: 22px; display: grid; align-content: space-between; overflow: auto; }
+  .zip-map h2 { font-size: 1.25rem; } .zip-map ol { margin: 4px 0; } .zip-map > p { margin: 0 0 6px; }
+  .zip-way { display: none; } .zip-hint { bottom: 14px; max-width: calc(100vw - 380px); }
+  .zip-bar { grid-template-columns: auto 1fr auto; }
+}

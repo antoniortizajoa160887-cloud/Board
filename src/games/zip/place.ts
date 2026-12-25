@@ -63,7 +63,7 @@ export class Place extends THREE.Group {
         const m = things.mesh(name, h, { sway, mirror: rng() < 0.5 && name !== 'neon-arrow' }); m.position.set(x, f.y + up - sink * h, -1.15 - rng() * 0.7); plants.push(m);
         if (name in SHINE) lamps.push({ x, y: f.y + h * 0.4, color: SHINE[name][0], r: SHINE[name][1], k: 0.55 });
       }
-      for (let x = f.x0 + 0.5 + rng() * 3; x < f.x1 - 0.5; x += 2.6 + rng() * 5) {
+      if (before.length) for (let x = f.x0 + 0.5 + rng() * 3; x < f.x1 - 0.5; x += 2.6 + rng() * 5) {
         const [name, tall, , sink = 0.1, sway = 0] = pickThing(before, rng), h = tall * (0.85 + rng() * 0.4); if (!free(x, f.y, 1.3)) continue;
         const m = things.mesh(name, h, { sway, mirror: rng() < 0.5 }); m.position.set(x, f.y + up - sink * h, 1.14); m.renderOrder = 3; plants.push(m);
       }

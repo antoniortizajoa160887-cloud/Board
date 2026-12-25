@@ -14,7 +14,7 @@ export type Thing = [name: string, tall: number, often: number, sink?: number, s
 export interface VistaLook {
   painting: string; /** Where the horizon is in the painting, from below, and how much of the screen lies under it. */ horizon: number; at: number;
   sky: string; zenith: string; floor: string; haze: string; ridges: Ridge[];
-  water: { near: string; far: string; light: string; foam?: string };
+  water: { near: string; far: string; light: string; foam?: string; /** Colour of the ground mirrored in front of the land, and of the water nearest to the eye. */ soil: string; deep: string };
 }
 
 /** One clock for everything that moves in the wind. */
@@ -75,22 +75,23 @@ export class Vista extends THREE.Group {
     this.sky.renderOrder = -20; this.sky.frustumCulled = false; this.add(this.sky);
     for (const r of look.ridges) this.ridges.push({ group: this.ridge(r, ground, things, rng), pace: r.pace });
     const w = look.water;
-    this.sea = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uNear: { value: plain(w.near) }, uFar: { value: plain(w.far) }, uLight: { value: plain(w.light) }, uFoam: { value: plain(w.foam ?? '#ffffff') }, uTime: wind, uNoise: { value: cloudy() }, uShade: { value: shade.map }, uBox: { value: shade.box }, uLevel: { value: 0 } },
+    this.sea = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uNear: { value: plain(w.near) }, uFar: { value: plain(w.far) }, uLight: { value: plain(w.light) }, uFoam: { value: plain(w.foam ?? '#ffffff') }, uSoil: { value: plain(w.soil) }, uDeep: { value: plain(w.deep) }, uTime: wind, uNoise: { value: cloudy() }, uShade: { value: shade.map }, uBox: { value: shade.box }, uLevel: { value: 0 } },
       vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `varying vec3 vW; uniform vec3 uNear, uFar, uLight, uFoam; uniform float uTime, uLevel; uniform sampler2D uNoise, uShade; uniform vec4 uBox;
+      fragmentShader: `varying vec3 vW; uniform vec3 uNear, uFar, uLight, uFoam, uSoil, uDeep; uniform float uTime, uLevel; uniform sampler2D uNoise, uShade; uniform vec4 uBox;
         void main() {
           float d = clamp((3. - vW.z) / 19., 0., 1.); vec2 p = vec2(vW.x, vW.z * 2.4);
           float a = texture2D(uNoise, p * .041 + uTime * vec2(.011, .017)).r + texture2D(uNoise, p * .077 - uTime * vec2(.016, .009)).r - 1.;
-          vec3 c = mix(uNear, uFar, pow(d, .65)); c += uLight * (smoothstep(.1, .3, a) * .34 + smoothstep(.3, .36, a) * .4) * (.35 + .65 * d);
+          float front = smoothstep(1., 15., vW.z); vec3 c = mix(mix(uNear, uFar, pow(d, .65)), uDeep, front * .85); c += uLight * (smoothstep(.1, .3, a) * .34 + smoothstep(.3, .36, a) * .4) * (.35 + .65 * d);
           float land = texture2D(uShade, (vec2(vW.x, uLevel) - uBox.xy) / uBox.zw).a, edge = vW.z - 1.06 - .07 * sin(vW.x * 2.6 + uTime * 1.4) - .05 * sin(vW.x * 5.3 - uTime * 1.9);
+          c = mix(c, uSoil, land * smoothstep(1., 1.3, vW.z) * smoothstep(6.5 + a * 5., 1.2, vW.z) * .62);
           c = mix(c, uFoam, land * smoothstep(.16, .0, abs(edge)) * .7);
-          gl_FragColor = vec4(c, mix(.8, .95, d) * smoothstep(0., .06, 1. - d));
+          gl_FragColor = vec4(c, max(mix(.8, .95, d), mix(.84, .97, front)) * smoothstep(0., .06, 1. - d));
         }` }));
-    this.sea.position.z = -6.5; this.sea.renderOrder = -1; this.sea.frustumCulled = false; this.add(this.sea);
+    this.sea.position.z = 2.5; this.sea.renderOrder = -1; this.sea.frustumCulled = false; this.add(this.sea);
   }
 
   static async make(look: VistaLook, ground: THREE.Texture, things: Things, rng: Rng, land: { wide: number; level(x: number): number; ground(x: number): number }, shade: { map: THREE.Texture; box: THREE.Vector4 }) {
-    const [img, map] = await Promise.all([picture(look.painting), texture(look.painting, { color: false })]); map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
+    const [img, map] = await Promise.all([picture(`${look.painting}.webp`), texture(`${look.painting}.webp`, { color: false })]); map.generateMipmaps = false; map.minFilter = THREE.LinearFilter;
     return new Vista(look, map, img.naturalWidth / img.naturalHeight, ground, things, rng, land, shade);
   }
 
@@ -115,7 +116,7 @@ export class Vista extends THREE.Group {
     m.onBeforeCompile = s => {
       s.uniforms.uAir = air; s.uniforms.uLip = lip; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDown; varying float vDown;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDown = aDown;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDown; uniform vec3 uAir, uLip;').replace('#include <map_fragment>', `#include <map_fragment>
-        diffuseColor.rgb = mix(uLip, diffuseColor.rgb * ${r.dark.toFixed(2)}, smoothstep(.02, .06, vDown)); diffuseColor.rgb = mix(diffuseColor.rgb, uAir, clamp(${r.haze.toFixed(2)} + smoothstep(.06, .55, vDown) * .75, 0., 1.));`);
+        diffuseColor.rgb = mix(uLip, diffuseColor.rgb * ${r.dark.toFixed(2)}, smoothstep(.02, .06, vDown)); diffuseColor.rgb = mix(diffuseColor.rgb, uAir, clamp(${r.haze.toFixed(2)} + smoothstep(.08, .8, vDown) * .7, 0., 1.));`);
     };
     m.customProgramCacheKey = () => `ridge-${r.haze}-${r.dark}`;
     const hill = new THREE.Mesh(geo, m); hill.renderOrder = -10 + r.z * 0.1; group.add(hill);
@@ -137,6 +138,6 @@ export class Vista extends THREE.Group {
     const tall = Math.max(h * 0.74, (w * 1.16) / shape), long = tall * shape, way = Math.max(0, Math.min(1, x / land.wide)), low = h * look.at - tall * look.horizon - Math.max(-1.6, Math.min(1.6, (y - land.level(x) - 6) * 0.09));
     (this.sky.material.uniforms.uMove.value as THREE.Vector4).set(w / long, h / tall, way * (1 - w / long), -low / tall);
     for (const l of this.ridges) { l.group.position.x = x * (1 - l.pace); l.group.position.y = y * (1 - l.pace); }
-    const level = land.level(x); this.sea.position.set(x, level, -6.5); this.sea.scale.set(w * 1.3, 1, 19); this.sea.material.uniforms.uLevel.value = level;
+    const level = land.level(x); this.sea.position.set(x, level, 2.5); this.sea.scale.set(w * 1.3, 1, 37); this.sea.material.uniforms.uLevel.value = level;
   }
 }

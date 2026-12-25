@@ -16,7 +16,7 @@ export const FRONT = 1, BACK = -2.1;
 
 const inside = (grid: Grid) => {
   const { w, h } = grid;
-  return (x: number, y: number) => { const c = grid.at(Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y))); return y < 0 || y >= h ? (c === ROCK ? ROCK : 0) : c; };
+  return (x: number, y: number) => { if (x < -SIDE || x >= w + SIDE || y < -BELOW || y >= h + ABOVE) return 0; const c = grid.at(Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y))); return y < 0 || y >= h ? (c === ROCK ? ROCK : 0) : c; };
 };
 
 /** Walks round all ground, in half tiles, and gives closed loops: ground lies to the left, so holes run the other way round. */

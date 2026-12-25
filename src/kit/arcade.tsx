@@ -78,7 +78,7 @@ export abstract class Arcade {
     if (down && (key === 'enter' || key === ' ') && !sheet.peek()) {
       if (phase === 'ready') { this.go(); return true; }
       if (phase === 'pause') { this.resume(); return true; }
-      if (phase === 'over') { this.again(); return true; }
+      if (phase === 'over') { this.onward(); return true; }
     }
     if (down && phase === 'play' && this.special(key)) return true;
     const p = KEYS[key];
@@ -117,6 +117,9 @@ export abstract class Arcade {
     this.round++; this.end.value = null; this.shout.value = null; this.score.value = 0; this.level.value = 1; this.lives.value = 3;
     this.letGo(); this.fresh(); this.phase.value = 'ready';
   }
+
+  /** What Enter does on the last card. */
+  protected onward() { this.again(); }
 
   protected say(text: string, tone: Tone = 'win', ms = 1100, sub?: string) {
     const mine = { text, sub, tone, at: this.ctx.stage.safe.y + this.ctx.stage.safe.h * 0.3 };
@@ -255,6 +258,8 @@ export interface ArcadeParts {
   start?: { title?: string; text?: string; children?: ComponentChildren };
   /** Anything else on top. */
   over?: ComponentChildren;
+  /** Games with levels bring their own first card (a map) and last card, and what the pause offers besides going on. */
+  first?: ComponentChildren; last?: ComponentChildren; rest?: ComponentChildren;
   /** Who looks at the player from the last card. */
   who?: string;
 }
@@ -268,17 +273,18 @@ export function ArcadeHud({ g, parts }: { g: Arcade; parts: ArcadeParts }) {
       {parts.pads}
       <ShoutBox t={g} />
       {parts.over}
-      {phase === 'ready' && <StartCard g={g} {...parts.start} />}
+      {phase === 'ready' && (parts.first ?? <StartCard g={g} {...parts.start} />)}
       {phase === 'pause' && (
         <div class="scrim end">
           <div class="arc-card still" role="dialog" aria-modal="true">
             <h2>{tr('Paused', 'En pausa')}</h2>
             <Btn kind="gold" size="big" wide icon="play" onClick={() => g.resume()}>{tr('Go on', 'Seguir')}</Btn>
-            <Btn kind="glass" wide icon="again" onClick={() => g.again()}>{tr('Start again', 'Empezar de nuevo')}</Btn>
+            {parts.rest ?? <Btn kind="glass" wide icon="again" onClick={() => g.again()}>{tr('Start again', 'Empezar de nuevo')}</Btn>}
           </div>
         </div>
       )}
-      {phase === 'over' && end && (
+      {phase === 'over' && parts.last}
+      {phase === 'over' && !parts.last && end && (
         <EndCard title={end.best ? tr('New record!', '¡Nuevo récord!') : end.title} text={end.text} who={parts.who ?? 'zip'} mood={end.won || end.best ? 'cheer' : 'glad'} lines={end.lines} tone={end.won || end.best ? 'good' : 'even'}>
           <Btn kind="gold" size="big" wide icon="again" onClick={() => g.again()}>{tr('Play again', 'Jugar otra vez')}</Btn>
           <Btn kind="glass" wide icon="back" onClick={() => g.ctx.exit()}>{tr('Back to the hall', 'Volver a la sala')}</Btn>

@@ -16,7 +16,7 @@ import { TREATS, type Treat } from '../../kit/treats';
 import { puffed, ropeY, RUN, type Event, type Foe, type FoeKind, type Level, type Run } from '../../rules/zip';
 import { Place } from './place';
 
-const F = 26, TAN = Math.tan((F / 2) * (Math.PI / 180)), SIZE = 1.32;
+const F = 26, TAN = Math.tan((F / 2) * (Math.PI / 180)), SIZE = 1.56;
 const POOL: Record<FoeKind, { kind: 'crab' | 'jelly' | 'puffer' | 'bot'; size: number; sit: boolean }> = { crab: { kind: 'crab', size: 1.12, sit: true }, jelly: { kind: 'jelly', size: 1.05, sit: false }, puffer: { kind: 'puffer', size: 1, sit: false }, robot: { kind: 'bot', size: 1.12, sit: true } };
 const TINT: Record<Treat, string> = { heart: '#c2264f', volt: '#1d7d9f', shield: '#1d5f9c', magnet: '#8c2440', star: '#9a6a10' }, GLOW: Record<Treat, string> = { heart: '#ff6f91', volt: '#6fe8ff', shield: '#6fc4ff', magnet: '#ff7a8a', star: '#ffd35c' };
 const damp = (dt: number, k: number) => 1 - Math.exp(-dt * k);
@@ -38,8 +38,10 @@ export class ZipView extends THREE.Group {
 
   private constructor(readonly hero: Actor) {
     super(); hero.scale.setScalar(SIZE / 1.3); this.body.add(hero);
+    // He is dark, and the worlds are bright: his own colours shine a little by themselves.
+    hero.traverse(o => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!m?.map) return; const own = m.clone(); own.emissive.set('#ffffff'); own.emissiveMap = m.map; own.emissiveIntensity = 0.28; (o as THREE.Mesh).material = own; });
     this.feet = ['LeftFoot', 'RightFoot'].map(n => hero.getObjectByName(n)!); hero.updateMatrixWorld(true); this.rest = Math.min(...this.feet.map(f => f.getWorldPosition(this.p).y));
-    this.pearls = new Swarm(new THREE.SphereGeometry(0.24, 22, 16), new THREE.MeshStandardMaterial({ color: '#ffc443', roughness: 0.2, metalness: 0.35, emissive: '#b05a00', emissiveIntensity: 0.5 }), 90); this.pearls.castShadow = true;
+    this.pearls = new Swarm(new THREE.SphereGeometry(0.25, 22, 16), new THREE.MeshStandardMaterial({ color: '#ffdf86', roughness: 0.16, metalness: 0.12, emissive: '#c87a10', emissiveIntensity: 0.42 }), 90); this.pearls.castShadow = true;
     this.bits = new Swarm(new THREE.BoxGeometry(0.42, 0.13, 0.16), new THREE.MeshStandardMaterial({ color: '#b9783f', roughness: 0.6 }), 60); this.bits.castShadow = true;
     this.shell = new THREE.Mesh(new THREE.SphereGeometry(0.92, 32, 24), glass('#1d5f9c', 1.3)); this.shell.visible = false;
     // The hook he holds on a wire.
@@ -71,7 +73,7 @@ export class ZipView extends THREE.Group {
 
   // ---- camera ------------------------------------------------------------------------------------
   camera(stage: Stage, dt: number) {
-    const { w, h } = stage.safe, { run, look } = this, z = run.hero, upright = w < h, far = Math.max((upright ? 4.9 : 5.2) / (TAN * (w / h)), (upright ? 4.6 : 4.9) / TAN) * (1 + this.fast * 0.13), halfTall = far * TAN, halfWide = halfTall * (w / h), wide = this.place.level.grid.w;
+    const { w, h } = stage.safe, { run, look } = this, z = run.hero, upright = w < h, far = Math.max((upright ? 4.6 : 5.2) / (TAN * (w / h)), (upright ? 4.4 : 4.8) / TAN) * (1 + this.fast * 0.13), halfTall = far * TAN, halfWide = halfTall * (w / h), wide = this.place.level.grid.w;
     const speed = Math.abs(z.vx); this.fast += ((run.state === 'run' ? clamp((speed - RUN) / 6, 0, 1) : 0) - this.fast) * damp(dt, 1.6);
     this.lead += ((run.state === 'run' ? z.dir : 0) - this.lead) * damp(dt, 2.6);
     look.x = clamp(z.x + this.lead * halfWide * (upright ? 0.34 : 0.26), halfWide - 2.2, wide - halfWide + 2.2);
@@ -133,7 +135,7 @@ export class ZipView extends THREE.Group {
     level.items.forEach((o, i) => {
       const show = this.treasures[i]; if (o.x < x0 || o.x > x1 || run.got[i]) { if (show) show.visible = false; return; }
       const up = Math.sin(t * 2.4 + o.x * 0.7) * 0.07;
-      if (o.kind === 'pearl') { pearls.put(0, o.x, o.y + up, 0); if (Math.sin(t * 1.7 + o.x * 2.1 + o.y) > 0.93) lights.star(o.x + 0.09, o.y + up + 0.1, 0.5, 0.7, '#fff6d8', 0.9); return; }
+      if (o.kind === 'pearl') { pearls.put(0, o.x, o.y + up, 0); lights.dot(o.x - 0.07, o.y + up + 0.09, 0.27, 0.2, '#fffbe8', 0.95); lights.dot(o.x, o.y + up, -0.3, 1.15, '#ffc64a', 0.2); if (Math.sin(t * 1.7 + o.x * 2.1 + o.y) > 0.93) lights.star(o.x + 0.09, o.y + up + 0.1, 0.5, 0.7, '#fff6d8', 0.9); return; }
       show!.visible = true; show!.position.y = o.y + up; const k = o.kind;
       if (k === 'shell') { show!.rotation.y = Math.sin(t * 1.3 + i) * 0.7; lights.dot(o.x, o.y + up, -0.3, 2.8, '#ffb52e', 0.5); lights.star(o.x + 0.2, o.y + up + 0.2, 0.6, 0.9 + Math.sin(t * 5) * 0.2, '#fff6d8', 0.6, t); }
       else { show!.children[0].rotation.y = Math.sin(t * 1.8 + i) * 0.55; lights.dot(o.x, o.y + up, -0.4, 2, GLOW[k], 0.36); }

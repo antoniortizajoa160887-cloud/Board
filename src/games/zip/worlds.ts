@@ -82,11 +82,11 @@ export const LOOKS: WorldLook[] = [
     behind: [['palm', 3.4, 4, 0.03, 0.03], ['fern', 1, 3], ['banana', 2.4, 2, 0.05, 0.025], ['hibiscus', 1.15, 3, 0.08], ['umbrella', 2, 1, 0.04]], every: 3.2,
     before: [['grass', 0.55, 5, 0.12, 0.05], ['shells', 0.42, 2, 0.15], ['hibiscus', 0.75, 1, 0.12]],
     vista: {
-      painting: 'worlds/lagoon', horizon: 0.4, at: 0.45, sky: '#dcd2bb', zenith: '#6fb9d8', floor: '#2aa9a6', haze: '#cfe3d2',
-      water: { near: '#12aeb0', far: '#79d9d0', light: '#ffffff' },
+      painting: 'worlds/lagoon', horizon: 0.4, at: 0.45, sky: '#dcd2bb', zenith: '#6fb9d8', floor: '#2aa9a6', haze: '#a9d3c6',
+      water: { near: '#12aeb0', far: '#79d9d0', light: '#ffffff', soil: '#7d5a2c', deep: '#07617f' },
       ridges: [
-        { z: -10, pace: 0.46, rise: 0.4, swing: 1.9, haze: 0.62, lip: '#a9cf86', dark: 0.95, every: 5, things: [['palm', 3.6, 3], ['fern', 1.4, 2], ['banana', 2.8, 2]] },
-        { z: -5.2, pace: 0.74, rise: -0.9, swing: 1.5, haze: 0.3, lip: '#8fd05a', dark: 0.9, every: 4, things: [['palm', 4, 4, 0.05, 0.02], ['fern', 1.3, 3], ['banana', 2.8, 2], ['hibiscus', 1.3, 2], ['boat', 1.7, 0.6]] },
+        { z: -10, pace: 0.46, rise: 0.4, swing: 1.9, haze: 0.46, lip: '#a9cf86', dark: 0.95, every: 5, things: [['palm', 3.6, 3], ['fern', 1.4, 2], ['banana', 2.8, 2]] },
+        { z: -5.2, pace: 0.74, rise: -0.9, swing: 1.5, haze: 0.15, lip: '#8fd05a', dark: 0.9, every: 4, things: [['palm', 4, 4, 0.05, 0.02], ['fern', 1.3, 3], ['banana', 2.8, 2], ['hibiscus', 1.3, 2], ['boat', 1.7, 0.6]] },
       ],
     },
   },
@@ -98,10 +98,10 @@ export const LOOKS: WorldLook[] = [
     before: [['blue-shrooms', 0.6, 3, 0.12], ['crystals', 0.6, 2, 0.14]],
     vista: {
       painting: 'worlds/cave', horizon: 0.3, at: 0.36, sky: '#0a1222', zenith: '#050714', floor: '#0f2038', haze: '#1d3566',
-      water: { near: '#0c4d86', far: '#2b6aa8', light: '#8fe6ff', foam: '#9fe8ff' },
+      water: { near: '#0c4d86', far: '#2b6aa8', light: '#8fe6ff', foam: '#9fe8ff', soil: '#1c2f5e', deep: '#071d47' },
       ridges: [
-        { z: -10, pace: 0.46, rise: 0.2, swing: 1.8, haze: 0.66, lip: '#3f78b8', dark: 0.85, every: 5, things: [['stalagmite', 2.6, 3], ['crystals', 2, 2], ['mushroom', 2.2, 1]] },
-        { z: -5.2, pace: 0.74, rise: -0.9, swing: 1.5, haze: 0.36, lip: '#35a5b8', dark: 0.8, every: 4, things: [['stalagmite', 2.4, 3], ['crystals', 1.9, 3], ['mushroom', 2.1, 2], ['blue-shrooms', 1.4, 2]] },
+        { z: -10, pace: 0.46, rise: 0.2, swing: 1.8, haze: 0.5, lip: '#3f78b8', dark: 0.85, every: 5, things: [['stalagmite', 2.6, 3], ['crystals', 2, 2], ['mushroom', 2.2, 1]] },
+        { z: -5.2, pace: 0.74, rise: -0.9, swing: 1.5, haze: 0.2, lip: '#35a5b8', dark: 0.8, every: 4, things: [['stalagmite', 2.4, 3], ['crystals', 1.9, 3], ['mushroom', 2.1, 2], ['blue-shrooms', 1.4, 2]] },
         { z: -7.4, pace: 0.6, rise: 11, swing: 1.6, haze: 0.5, lip: '#2f4f92', dark: 0.7, every: 3, over: true, things: [['stalagmite', 2.4, 3], ['stalagmite', 1.4, 3]] },
       ],
     },
@@ -114,10 +114,10 @@ export const LOOKS: WorldLook[] = [
     before: [['fern', 0.6, 3, 0.12], ['grass', 0.45, 2, 0.12]],
     vista: {
       painting: 'worlds/palace', horizon: 0.3, at: 0.38, sky: '#ac5c5b', zenith: '#43245f', floor: '#7d3d2d', haze: '#d98a62',
-      water: { near: '#a8482f', far: '#e79a5c', light: '#ffe2a0', foam: '#ffe9c0' },
+      water: { near: '#a8482f', far: '#e79a5c', light: '#ffe2a0', foam: '#ffe9c0', soil: '#8f5320', deep: '#5a1f38' },
       ridges: [
-        { z: -10, pace: 0.46, rise: 0.4, swing: 1.8, haze: 0.62, lip: '#f0b878', dark: 0.9, every: 5, things: [['column', 3.6, 3], ['ruin', 3.2, 2], ['arch', 4, 2], ['palm', 3.4, 1]] },
-        { z: -5.2, pace: 0.74, rise: -0.9, swing: 1.5, haze: 0.32, lip: '#f5cf86', dark: 0.85, every: 4, things: [['column', 3.8, 3], ['ruin', 3.2, 2], ['arch', 4, 2], ['fern', 1.4, 2], ['seahorse', 2.6, 1]] },
+        { z: -10, pace: 0.46, rise: 0.4, swing: 1.8, haze: 0.46, lip: '#f0b878', dark: 0.9, every: 5, things: [['column', 3.6, 3], ['ruin', 3.2, 2], ['arch', 4, 2], ['palm', 3.4, 1]] },
+        { z: -5.2, pace: 0.74, rise: -0.9, swing: 1.5, haze: 0.16, lip: '#f5cf86', dark: 0.85, every: 4, things: [['column', 3.8, 3], ['ruin', 3.2, 2], ['arch', 4, 2], ['fern', 1.4, 2], ['seahorse', 2.6, 1]] },
       ],
     },
   },
@@ -129,10 +129,10 @@ export const LOOKS: WorldLook[] = [
     before: [],
     vista: {
       painting: 'worlds/neon', horizon: 0.27, at: 0.36, sky: '#121e3a', zenith: '#060920', floor: '#0d1730', haze: '#26356e',
-      water: { near: '#0b1c4a', far: '#25408a', light: '#ff9fe0', foam: '#8fb8ff' },
+      water: { near: '#0b1c4a', far: '#25408a', light: '#ff9fe0', foam: '#8fb8ff', soil: '#2b2560', deep: '#070d2c' },
       ridges: [
-        { z: -10, pace: 0.46, rise: 0.8, swing: 2.4, haze: 0.55, lip: '#7a74c8', dark: 0.8, every: 5, block: 4.5, things: [['spire', 4, 3], ['water-tank', 3, 2], ['neon-palm', 3, 1]] },
-        { z: -5.2, pace: 0.74, rise: -0.8, swing: 2, haze: 0.26, lip: '#a49be8', dark: 0.75, every: 4, block: 3.8, things: [['water-tank', 3.2, 3], ['spire', 4, 2], ['neon-palm', 2.8, 1.4], ['neon-shell', 2.2, 1], ['vent', 1.3, 2], ['pot-palm', 2, 1]] },
+        { z: -10, pace: 0.46, rise: 0.8, swing: 2.4, haze: 0.42, lip: '#7a74c8', dark: 0.8, every: 5, block: 4.5, things: [['spire', 4, 3], ['water-tank', 3, 2], ['neon-palm', 3, 1]] },
+        { z: -5.2, pace: 0.74, rise: -0.8, swing: 2, haze: 0.12, lip: '#a49be8', dark: 0.75, every: 4, block: 3.8, things: [['water-tank', 3.2, 3], ['spire', 4, 2], ['neon-palm', 2.8, 1.4], ['neon-shell', 2.2, 1], ['vent', 1.3, 2], ['pot-palm', 2, 1]] },
       ],
     },
   },
