@@ -108,7 +108,10 @@ export abstract class Machine {
       const next = await this.round(bet);
       this.cabinet.lamps = 'idle';
       this.phase.value = next ?? 'bet';
-      if (this.auto.peek()) { await scope.wait(profile.settings.fast ? 260 : 620); this.start(); }
+      if (!this.auto.peek()) return;
+      await scope.wait(profile.settings.fast ? 260 : 620);
+      // "Stop" may have been pressed in this short pause.
+      if (this.auto.peek()) this.start();
     });
   }
 
