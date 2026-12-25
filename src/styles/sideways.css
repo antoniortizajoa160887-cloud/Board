@@ -23,6 +23,7 @@
   .dock .btn:not(.spin-btn) > .ico { display: none; }
   .dock .btn { min-width: 0; padding-inline: 10px; }
   .dock .btn.big { font-size: 1.125rem; }
+  .refill img { float: left; height: 150px; margin: 0 18px 0 6px; } .refill p { max-width: none; padding-top: 14px; } .refill .btn.wide { width: auto; min-width: 260px; margin-inline: auto; }
   .fd-row.bonus { gap: 4px; padding-left: 6px; } .fd-row.bonus .n { font-size: .8125rem; }
   .dock .racers { grid-template-columns: 1fr 1fr; gap: 5px 6px; }
   .dock .play-row { flex: none; width: 100%; grid-template-columns: 1fr 84px 1fr; gap: 8px; }
