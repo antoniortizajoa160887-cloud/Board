@@ -282,6 +282,8 @@ export class CardMesh extends THREE.Group {
     if (!this.halo && power > 0) {
       this.halo = new THREE.Mesh(haloShape(), new THREE.MeshBasicMaterial({ map: haloMap(), transparent: true, depthWrite: false, toneMapped: false }));
       this.halo.position.y = -CARD_T * 0.2;
+      this.halo.raycast = () => {};
+      this.halo.userData.plain = true;
       this.add(this.halo);
     }
     if (!this.halo) return;

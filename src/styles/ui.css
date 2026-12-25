@@ -139,6 +139,11 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .pays dt img { width: 40px; height: 40px; margin: -4px 0; }
 .pays dd { white-space: nowrap; align-self: center; }
 .pays dd { font-weight: 650; color: var(--gold); text-align: right; font-variant-numeric: tabular-nums; }
+.things ul { display: grid; gap: 4px; }
+.things li { display: flex; align-items: center; gap: 14px; padding: 7px 0; border-bottom: 1px solid rgba(247, 212, 136, .13); color: #d5d9f5; }
+.things img { flex: none; width: 54px; height: 54px; object-fit: contain; }
+.things.tall img { width: 46px; height: 64px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4)); }
+.things b { display: block; color: #fff; font-weight: 650; }
 .tips li { position: relative; padding: 5px 0 5px 22px; color: #d5d9f5; }
 .tips li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gold-2); }
 .note { color: var(--soft); margin-top: 14px; }

@@ -3,6 +3,7 @@ import './styles/ui.css';
 import './styles/hall.css';
 import './styles/game.css';
 import './styles/calling.css';
+import './styles/lounge.css';
 import { render } from 'preact';
 import { back, goHall, open, openGame, sheet, stage, start, fx } from './app';
 import { wakeAudio } from './engine/audio';
