@@ -48,6 +48,9 @@ export class Actor extends THREE.Group {
     return x;
   }
 
+  /** Learns a move from another character; they all have the same bones. */
+  learn(clip: THREE.AnimationClip) { if (!this.actions.has(clip.name)) this.actions.set(clip.name, this.mixer.clipAction(clip)); }
+
   /** Plays a move once and goes back to resting, or keeps it when `hold` is set. */
   play(move: Move, o: { hold?: boolean; fade?: number; speed?: number; times?: number } = {}) {
     const next = this.actions.get(move) ?? this.actions.get('idle');

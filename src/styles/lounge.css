@@ -70,3 +70,25 @@
   .fd-col { grid-auto-rows: clamp(36px, calc((100vh - 270px) / 7), 56px); gap: 5px; }
   .fd-row { font-size: 1.0625rem; } .fd-row .v { width: 44px; }
 }
+
+/* Pearl Diver */
+.pd-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.pd-side { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px 4px 4px; border-radius: 16px; border: 1px solid transparent; transition: background .25s, border-color .25s; }
+.pd-side.his { flex-direction: row-reverse; padding: 4px 4px 4px 8px; text-align: right; }
+.pd-side.on { background: rgb(255 214 120 / .13); border-color: rgb(255 214 120 / .5); }
+.pd-side > div { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 8px; }
+.pd-side.his > div { grid-template-columns: auto 1fr; }
+.pd-side.his span { order: 1; }
+.pd-side.his i { order: 2; }
+.pd-side span { font-size: .875rem; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-side b { font-size: 1.25rem; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pd-side i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .16); overflow: hidden; }
+.pd-side u { display: block; height: 100%; border-radius: 3px; background: linear-gradient(#fff, #cfe3f5); transition: width .2s; }
+.pd-side.his i { transform: scaleX(-1); }
+.pd-net { display: grid; justify-items: center; }
+.pd-net span { font-size: .875rem; color: var(--soft); white-space: nowrap; }
+.pd-net b { display: flex; align-items: center; gap: 6px; font-size: 1.75rem; line-height: 1.05; font-weight: 700; color: var(--gold-1); font-variant-numeric: tabular-nums; }
+.pearl { width: 20px; height: 20px; }
+.pd-act .btn { flex: 1; padding-inline: 10px; white-space: nowrap; }
+@media (min-width: 900px) { .pd-dock .pd-top { min-width: 430px; flex: 1; } .pd-dock .pd-act { flex: none; } .pd-act .btn { min-width: 176px; } }
+@media (max-width: 380px) { .pd-top { gap: 6px; } .pd-side { gap: 5px; padding-inline: 3px 6px; } .pd-side.his { padding-inline: 6px 3px; } .pd-side .face { width: 34px !important; height: 34px !important; } .pd-side > div { column-gap: 5px; } }

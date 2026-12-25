@@ -145,29 +145,3 @@ export function bestKeep(s: Sheet, d: number[], left: number): boolean[] | null 
   const keep = sets.find(x => x.id === part)!.dice.slice();
   return d.map(v => { const i = keep.indexOf(v); if (i < 0) return false; keep.splice(i, 1); return true; });
 }
-
-// ---- Pearl Diver ----
-export const PEARL_GOAL = 100;
-export interface Dive { banked: number[]; dive: number; turn: number; winner: number | null }
-export const newDive = (players: number): Dive => ({ banked: Array(players).fill(0), dive: 0, turn: 0, winner: null });
-
-/** Rolls for the current diver. A 1 loses the dive and passes the turn. */
-export function diveRoll(g: Dive, v: number): 'lost' | 'ok' {
-  if (v === 1) { g.dive = 0; g.turn = (g.turn + 1) % g.banked.length; return 'lost'; }
-  g.dive += v;
-  return 'ok';
-}
-export function diveBank(g: Dive) {
-  g.banked[g.turn] += g.dive;
-  g.dive = 0;
-  if (g.banked[g.turn] >= PEARL_GOAL) { g.winner = g.turn; return; }
-  g.turn = (g.turn + 1) % g.banked.length;
-}
-/** The computer banks at 20 (less when it can win, more when far behind). */
-export function botBanks(g: Dive): boolean {
-  const me = g.banked[g.turn];
-  if (me + g.dive >= PEARL_GOAL) return true;
-  const lead = Math.max(...g.banked.filter((_, i) => i !== g.turn));
-  const aim = lead >= 80 ? 30 : lead - me > 30 ? 25 : 20;
-  return g.dive >= aim;
-}

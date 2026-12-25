@@ -3,7 +3,7 @@ import { makeRng } from '../src/rules/rng';
 import { domBot, domDraw, domMoves, domPass, domPlay, domScore, fullSet, handPips, newDomGame } from '../src/rules/dominoes';
 import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
 import { HOLES, POINTS, newStars, reach, starBot, starMove, NEIGHBOURS, at } from '../src/rules/stars';
-import { BOXES, boxScore, botBox, botKeep, done, newDive, diveRoll, diveBank, botBanks, rollDie, score, total, type Sheet } from '../src/rules/dice';
+import { BOXES, boxScore, botBox, botKeep, done, rollDie, score, total, type Sheet } from '../src/rules/dice';
 import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/rules/fleet';
 import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, bestMelds, rumDo, rumNext, handValue } from '../src/rules/rummy';
 
@@ -113,18 +113,6 @@ describe('Five Dice and Pearl Diver', () => {
     expect(done(s)).toBe(true);
     expect(BOXES.every(b => s[b] !== undefined)).toBe(true);
     expect(total(s)).toBeGreaterThan(50);
-  });
-  it('Pearl Diver: a 1 loses the dive, banking adds it', () => {
-    const g = newDive(2);
-    diveRoll(g, 6); diveRoll(g, 5);
-    expect(g.dive).toBe(11);
-    diveBank(g);
-    expect(g.banked[0]).toBe(11);
-    expect(g.turn).toBe(1);
-    diveRoll(g, 4); diveRoll(g, 1);
-    expect(g.banked[1]).toBe(0);
-    expect(g.turn).toBe(0);
-    g.dive = 25; expect(botBanks(g)).toBe(true);
   });
 });
 

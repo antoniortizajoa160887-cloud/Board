@@ -124,7 +124,7 @@ export const FEATS: Trophy[] = [
   { id: 'solitaire', icon: 'cards', name: ['All in order', 'Todo en orden'], text: ['Finish a game of Solitaire.', 'Termina un Solitario.'] },
   { id: 'memory', icon: 'cards', name: ['Elephant memory', 'Memoria de elefante'], text: ['Clear Memory with five misses or fewer.', 'Completa Memoria con cinco fallos o menos.'] },
   { id: 'fivedice', icon: 'dice', name: ['Five the same', 'Cinco iguales'], text: ['Roll five of a kind in Five Dice.', 'Saca cinco dados iguales en Cinco Dados.'] },
-  { id: 'diver', icon: 'dice', name: ['Deep breath', 'Respira hondo'], text: ['Bank 1,000 points in one dive.', 'Guarda 1,000 puntos en una inmersión.'] },
+  { id: 'diver', icon: 'dice', name: ['Deep breath', 'Respira hondo'], text: ['Have 40 pearls in the net in Pearl Diver.', 'Ten 40 perlas en la red en Buscador de Perlas.'] },
   { id: 'tycoon', icon: 'house', name: ['Harbor tycoon', 'Magnate del puerto'], text: ['Win Harbor Tycoon.', 'Gana Magnate del Puerto.'] },
   { id: 'fleet', icon: 'ship', name: ['Calm seas', 'Mar en calma'], text: ['Win Sea Fleet without losing a ship.', 'Gana Flota Marina sin perder un barco.'] },
   { id: 'chess', icon: 'crown', name: ['Checkmate', 'Jaque mate'], text: ['Win a game of chess.', 'Gana una partida de ajedrez.'] },
