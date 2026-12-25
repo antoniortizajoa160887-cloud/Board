@@ -23,6 +23,8 @@
 .room-arcade { --room: #6a3cf0; --room-2: #21105a; --glow: #5fd6ff; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* The scroll bars of a computer, thin and golden. Phones draw their own. */
+@media (hover: hover) { * { scrollbar-width: thin; scrollbar-color: rgba(233, 190, 106, 0.42) transparent; } }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--navy-0); color: var(--cream); overscroll-behavior: none; }
 body { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 button, input { font: inherit; color: inherit; }

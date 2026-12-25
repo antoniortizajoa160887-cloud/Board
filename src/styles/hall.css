@@ -87,8 +87,7 @@
   .hall-scroll { display: flex; overflow: hidden; }
   .hall-view { flex: 1; height: auto; }
   .logo { top: calc(var(--st) + 66px); font-size: clamp(2.75rem, 5vw, 4.5rem); }
-  .hall-panel { width: var(--side); height: calc(100% - 64px); margin-top: 64px; min-height: 0; overflow-y: auto; border-radius: 28px 0 0 0; scrollbar-width: none; }
-  .hall-panel::-webkit-scrollbar { display: none; }
+  .hall-panel { width: var(--side); height: calc(100% - 64px); margin-top: 64px; min-height: 0; overflow-y: auto; border-radius: 28px 0 0 0; }
   .hall-panel::before { display: none; }
   .tabs { top: 0; padding: 14px 20px 12px; border-radius: 28px 0 0 0; }
   .hall-body { padding: 6px 20px 30px; }
