@@ -5,7 +5,7 @@
  */
 import { shuffle, type Rng } from './rng';
 
-export const SIZES = [12, 16, 20, 24];
+export const SIZES = [12, 16, 20, 24, 30];
 
 /** A shuffled deck of picture indexes, each twice. */
 export function deal(rng: Rng, cards: number, pictures: number): number[] {

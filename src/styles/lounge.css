@@ -20,3 +20,15 @@
 .dock.sol .btn { min-width: 122px; min-height: 58px; }
 .opts { display: grid; gap: 8px; }
 .opt-name { font-weight: 650; }
+
+.sol-facts.start { justify-items: start; padding-left: 4px; }
+.sol-facts.start b { font-size: 1.1875rem; }
+/* Choosing who plays with you. */
+.rivals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rivals button { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 9px; border-radius: 18px; font-weight: 650; color: var(--soft); background: rgba(10, 14, 48, .5); box-shadow: inset 0 0 0 1px var(--hair); }
+.rivals button.on { color: var(--cream); background: linear-gradient(180deg, #34439c, #1b2467); box-shadow: inset 0 0 0 2px var(--gold); }
+.stars { display: flex; justify-content: center; gap: 10px; color: rgba(255, 255, 255, .16); }
+.stars .on { color: var(--gold); }
+.stars .on .ico { fill: currentColor; }
+.stars > :nth-child(2) { translate: 0 -8px; }
+.opts + .opts { margin-top: 14px; }
