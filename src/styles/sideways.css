@@ -1,5 +1,8 @@
 /* A phone held sideways: the dock stands at the right side, so the table keeps the height. */
 @media (orientation: landscape) and (max-height: 500px) {
+  /* Good news and short notes sit in the empty middle of the top bar, off the game and the end card. */
+  .news.below { top: calc(var(--st) + 5px); width: min(330px, 100% - 420px); min-width: 250px; }
+  .toasts { top: calc(var(--st) + 8px); }
   .gift-sheet { width: min(640px, 94vw); }
   .gift-sheet .sheet-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
   .gift-wheel { width: min(40vw, calc(88dvh - 104px)); margin: 6px 0 0; }
