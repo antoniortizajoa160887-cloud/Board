@@ -17,7 +17,8 @@ One page: a transparent 3D canvas over a painted backdrop (`#backdrop`), and the
 | `src/ui/` | Buttons, sheets, icons, measuring of the bars |
 | `src/state/` | Saved profile, trophies, quests, levels, update check |
 | `src/styles/` | One file per area; `sideways.css` comes last and holds phones held sideways |
-| `public/art/` | Pictures, 3D models, voice, music, sounds |
+| `public/art/` | Pictures and music |
+| `sound/`, `models/` | Voice and effects, 3D models: turned into other files when the game is built, see below |
 | `tools/` | Scripts that made or cut the art and the sound |
 
 Most games build on one of these: `kit/casino.tsx` (tables with chips), `kit/machine.tsx` (slots), `kit/calling.ts`

@@ -3,12 +3,12 @@
 // tools/art.json        single files. Entry: "path/name.webp": { "url", "w"?, "h"?, "fit"?: "cover"|"inside", "q"?: 82 }
 //                       under public/art. Audio is copied as it is. A file is fetched again only when its entry changes.
 // tools/art-packs.json  zip files that were already prepared (see tools/models). Every top folder of the zip
-//                       goes to public/art/<folder>, or to the place named in "folders".
+//                       goes to public/art/<folder>, or to the place named in "folders". GLB files go to models/.
 //
 // What was fetched is remembered in tools/fetched.json.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -51,6 +51,7 @@ for (const pack of await readJson('tools/art-packs.json', [])) {
       const to = pack.folders?.[folder] ?? join('public/art', folder);
       await mkdir(to, { recursive: true });
       await cp(join(dir, 'out', folder), to, { recursive: true });
+      for (const f of await readdir(to)) if (f.endsWith('.glb')) await rename(join(to, f), join('models', f));
     }
     await rm(dir, { recursive: true, force: true });
   });

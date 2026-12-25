@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { modelFiles } from './tools/model-files';
 import { soundPacks } from './tools/sound-packs';
 
 // A build id made from the game's own files, so every APK built from the same code gets the same
@@ -15,7 +16,7 @@ function hashTree(paths: string[]): string {
   for (const p of paths) walk(p);
   return h.digest('hex').slice(0, 12);
 }
-const BUILD_ID = process.env.BUILD_ID || hashTree(['index.html', 'src', 'public', 'sound', 'package-lock.json', 'vite.config.ts', 'tools/sound-packs.ts']);
+const BUILD_ID = process.env.BUILD_ID || hashTree(['index.html', 'src', 'public', 'sound', 'models', 'package-lock.json', 'vite.config.ts', 'tools/sound-packs.ts', 'tools/model-files.ts']);
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
 const versionFile = (): Plugin => ({
@@ -30,5 +31,5 @@ export default defineConfig({
   base: './',
   build: { outDir: 'dist', assetsInlineLimit: 0 },
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __APP_VERSION__: JSON.stringify(pkg.version) },
-  plugins: [soundPacks(), versionFile()],
+  plugins: [soundPacks(), modelFiles(), versionFile()],
 });

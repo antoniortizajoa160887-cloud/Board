@@ -59,18 +59,28 @@ const CHARACTERS = new Set<string>(['ollie', 'zip', 'pip', 'coral', 'moe']);
 const models = new Map<string, Promise<Model>>();
 const loader = new GLTFLoader();
 
+/** A model file is glTF as text with its numbers in base64 (tools/model-files.ts). The loader wants those as a file of their own. */
+async function gltf(id: string) {
+  const r = await fetch(art(`models/${id}.json`));
+  if (!r.ok) throw new Error(`model ${id}`);
+  const file = await r.json(), [numbers] = file.buffers, text = atob(numbers.uri.slice(numbers.uri.indexOf(',') + 1)), bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  numbers.uri = URL.createObjectURL(new Blob([bytes]));
+  return loader.parseAsync(file, '').finally(() => URL.revokeObjectURL(numbers.uri));
+}
+
 function load(id: CharacterId | ThingId): Promise<Model> {
   let p = models.get(id);
   if (!p) {
     const map = (suffix: string, color = false) => texture(`models/${id}${suffix}.webp`, { color, flip: false });
     p = Promise.all([
-      loader.loadAsync(art(`models/${id}.glb`)),
+      gltf(id),
       map('', true),
       map('-n'),
       CHARACTERS.has(id) ? null : map('-m'),
       HAS_GLOW.has(id) ? map('-e', true) : null,
-    ]).then(([gltf, color, normal, metal, glow]) => {
-      gltf.scene.traverse(o => {
+    ]).then(([{ scene, animations }, color, normal, metal, glow]) => {
+      scene.traverse(o => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;
         shared(mesh.geometry);
@@ -81,7 +91,7 @@ function load(id: CharacterId | ThingId): Promise<Model> {
         mesh.castShadow = true;
         mesh.receiveShadow = true;
       });
-      return { scene: gltf.scene, clips: gltf.animations };
+      return { scene, clips: animations };
     });
     models.set(id, p);
     p.catch(() => models.delete(id));
