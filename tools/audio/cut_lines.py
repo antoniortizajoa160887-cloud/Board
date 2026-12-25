@@ -54,7 +54,7 @@ def cut(y, start, end, before, after):
     first, last = heard[0], heard[-1]
     for i, j in zip(heard, heard[1:]):
         if j - i > 9 and j <= s + 4: first = j
-        if j - i > 9 and i >= e - 6: last = i; break
+        if j - i > 9 and (i >= e - 6 or j > e - 3): last = i; break  # word times can end late
     a, b = max(0, a + first - 3), min(len(lv), a + last + 7)
     x = y[a * SR // 100:b * SR // 100].astype(np.float64).copy()
     f, g = int(.012 * SR), int(.06 * SR)
