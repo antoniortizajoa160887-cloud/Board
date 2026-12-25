@@ -1,0 +1,8 @@
+[
+ {
+  "name": "rebuild-2.0",
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/2ff0c64c-0b0d-4437-87ee-34f2a0841e9a.zip",
+  "sha256": "f54fbe95510ffcbdd8e3d27edb01e8260764ffdd7ce2a4e63b5caa30c35c1ac5",
+  "folders": { "raw": "tools/raw", "scripts": "tools/models" }
+ }
+]
