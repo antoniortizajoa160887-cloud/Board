@@ -41,10 +41,10 @@ const RAD = Math.PI / 180;
 export function around(n: number, wide: boolean, squat = 0): Around {
   const o = wide
     ? { rx: 4.1, rz: 2.2, cz: 0.55, at: [[0], [-34, 34], [-52, 0, 52]], grow: [1.5, 1.44, 1.36], back: 0.5, fan: -0.42, size: 0.72 }
-    : { rx: 2.2, rz: 2.2, cz: 1.0, at: [[0], [-23, 23], [-37 - 5 * squat, 0, 37 + 5 * squat]], grow: [1.42, 1.3, 1.16], back: 0.42, fan: -0.34, size: 0.56 };
+    : { rx: 2.2, rz: 2.2, cz: 1.0, at: [[0], [-23, 23], [-37 - 5 * squat, 0, 37 + 5 * squat]], grow: [1.36, 1.28, 1.16], back: 0.42, fan: -0.34, size: 0.56 };
   const ring = (deg: number, d: number): P2 => [(o.rx + d) * Math.sin(deg * RAD), o.cz - (o.rz + d) * Math.cos(deg * RAD)];
   const spots = o.at[n - 1].map((a): Spot => {
-    const [x, z] = ring(a * (wide ? 1 : n > 2 ? 0.96 : 1.12), o.back), [px, pz] = ring(a, 0.08), [fx, fz] = ring(a * 0.95, o.fan), side = Math.sign(a), grow = o.grow[n - 1];
+    const [x, z] = ring(a * (wide ? 1 : n > 2 ? 0.96 : 1.12), o.back), [px, pz] = ring(a, 0.08), [fx, fz] = ring(a * 0.95, o.fan), side = Math.sign(a), grow = o.grow[n - 1] - squat * [0.32, 0.2, 0][n - 1];
     return {
       chair: { x, z, turn: -a * 0.7, size: grow * 1.45, sink: grow * 0.52, lean: 30, bubble: wide ? [side ? side * 0.9 : 1.05, 0.98] : [side ? -side * 0.5 : 0.95, side ? 1.42 * grow / 1.16 : 1.1] },
       plate: [px, wide ? 0.2 : 0.16, pz + (wide ? 0.12 : 0.1)],
