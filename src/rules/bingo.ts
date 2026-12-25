@@ -1,59 +1,31 @@
-import { randInt, shuffle, type Rng } from './rng';
+/**
+ * Bingo with 75 balls and friends at the table. Three pots:
+ *   Line      first to cover a whole row, column or diagonal
+ *   Corners   first to cover the four corners
+ *   Full      first to cover a whole card; this ends the game
+ */
+import { corners, lines, whole, type Board, type Pot } from './hall';
+import { shuffle, type Rng } from './rng';
 
-/** A 5x5 card, column B 1-15, I 16-30, N 31-45, G 46-60, O 61-75. Centre (index 12) is free (0). */
-export type BingoCard = number[];
-
-export function makeCard(rng: Rng): BingoCard {
-  const cols: number[][] = [];
-  for (let c = 0; c < 5; c++) {
-    const nums = Array.from({ length: 15 }, (_, i) => c * 15 + i + 1);
-    cols.push(shuffle(nums, rng).slice(0, 5));
-  }
-  const card: number[] = [];
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) card.push(r === 2 && c === 2 ? 0 : cols[c][r]);
-  return card;
-}
-
-export function drawOrder(rng: Rng): number[] {
-  return shuffle(Array.from({ length: 75 }, (_, i) => i + 1), rng);
-}
-
+export const BALLS = 75;
 export const LETTERS = 'BINGO';
-export const letterOf = (n: number) => LETTERS[Math.floor((n - 1) / 15)];
+/** The column a ball belongs to, 0-4: B 1-15, I 16-30, N 31-45, G 46-60, O 61-75. */
+export const columnOf = (n: number) => Math.floor((n - 1) / 15);
+export const letterOf = (n: number) => LETTERS[columnOf(n)];
 
-const LINES_IDX: number[][] = (() => {
-  const out: number[][] = [];
-  for (let r = 0; r < 5; r++) out.push([0, 1, 2, 3, 4].map(c => r * 5 + c));
-  for (let c = 0; c < 5; c++) out.push([0, 1, 2, 3, 4].map(r => r * 5 + c));
-  out.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
-  return out;
-})();
-const CORNERS = [0, 4, 20, 24];
+/** The name of a ball on a card and back to its number. */
+export const ball = (n: number) => `n${n}`;
+export const numberOf = (id: string) => Number(id.slice(1));
+export const ALL_BALLS = Array.from({ length: BALLS }, (_, i) => ball(i + 1));
 
-export type Prize = 'line' | 'corners' | 'twoLines' | 'full';
+export const POTS: Pot[] = [
+  { id: 'five', wins: lines(5) },
+  { id: 'corners', wins: [corners(5)] },
+  { id: 'full', wins: [whole(5)] },
+];
 
-/** Prizes per card, paid as times the card's price. Each prize pays once per card. */
-export const PRIZE_PAYS: Record<Prize, number> = { line: 1, corners: 2, twoLines: 4, full: 30 };
-
-export function marked(card: BingoCard, called: Set<number>): boolean[] {
-  return card.map(n => n === 0 || called.has(n));
-}
-
-/** Which prizes the card has right now. */
-export function prizes(card: BingoCard, called: Set<number>): Prize[] {
-  const m = marked(card, called);
-  const lines = LINES_IDX.filter(l => l.every(i => m[i])).length;
-  const out: Prize[] = [];
-  if (lines >= 1) out.push('line');
-  if (CORNERS.every(i => m[i])) out.push('corners');
-  if (lines >= 2) out.push('twoLines');
-  if (m.every(Boolean)) out.push('full');
-  return out;
-}
-
-/** Balls drawn in one game. */
-export const BALLS_PER_GAME = 39;
-
-export function quickNumber(rng: Rng, max: number) {
-  return randInt(rng, max);
+/** A new card: five numbers in each column, the middle is free. */
+export function makeCard(rng: Rng): Board {
+  const cols = [0, 1, 2, 3, 4].map(c => shuffle(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1), rng).slice(0, 5));
+  return Array.from({ length: 25 }, (_, i) => (i === 12 ? '' : ball(cols[i % 5][Math.floor(i / 5)])));
 }

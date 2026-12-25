@@ -4,8 +4,6 @@ import { handTotal, settle } from '../src/rules/blackjack';
 import { evaluate } from '../src/rules/poker';
 import { colorOf, covers, parseKey, payout, ratio, WHEEL_ORDER } from '../src/rules/roulette';
 import { betAt, spotOf } from '../src/games/roulette/layout';
-import { BALLS_PER_GAME, drawOrder, makeCard, PRIZE_PAYS, prizes } from '../src/rules/bingo';
-import { makeRng } from '../src/rules/rng';
 
 const c = (s: string): Card => {
   const r = s.slice(0, -1);
@@ -65,25 +63,5 @@ describe('roulette', () => {
       expect(betAt(s.x, s.z)).toBe(k);
       expect(covers(b).length * (ratio(b) + 1)).toBe(36);
     }
-  });
-});
-
-describe('bingo', () => {
-  it('makes valid cards and pays back less than it costs on average', () => {
-    const rng = makeRng(9);
-    const card = makeCard(rng);
-    expect(card[12]).toBe(0);
-    expect(new Set(card).size).toBe(25);
-    let paid = 0;
-    const games = 20000;
-    for (let g = 0; g < games; g++) {
-      const k = makeCard(rng);
-      const called = new Set(drawOrder(rng).slice(0, BALLS_PER_GAME));
-      for (const p of prizes(k, called)) paid += PRIZE_PAYS[p];
-    }
-    const rtp = paid / games;
-    console.log('bingo rtp', rtp);
-    expect(rtp).toBeGreaterThan(0.8);
-    expect(rtp).toBeLessThan(1);
   });
 });

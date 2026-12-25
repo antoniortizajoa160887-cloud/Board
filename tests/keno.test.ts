@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawKeno, kenoReturn } from '../src/rules/keno';
+import { drawKeno, kenoPay, kenoReturn } from '../src/rules/keno';
 import { makeRng } from '../src/rules/rng';
 
 describe('keno', () => {
@@ -8,6 +8,12 @@ describe('keno', () => {
     expect(new Set(d).size).toBe(20);
     expect(Math.min(...d)).toBeGreaterThanOrEqual(1);
     expect(Math.max(...d)).toBeLessThanOrEqual(80);
+  });
+  it('pays by the table, twice with the gold ball', () => {
+    expect(kenoPay(1, 1, 5)).toBe(17);
+    expect(kenoPay(8, 5, 25)).toBe(250);
+    expect(kenoPay(8, 5, 25, true)).toBe(500);
+    expect(kenoPay(8, 3, 25, true)).toBe(0);
   });
   for (let p = 1; p <= 10; p++) {
     it(`${p} picks returns 88–96%`, () => {

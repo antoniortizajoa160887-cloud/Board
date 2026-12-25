@@ -88,6 +88,10 @@ export const GAMES: GameDef[] = [
   { id: 'slots-reef', room: 'casino', name: ['Coral Cascade', 'Cascada de Coral'], tag: ['Eight alike burst and more fall in', 'Ocho iguales estallan y caen más'], load: () => import('./slots-reef') },
   { id: 'video-poker', room: 'casino', name: ['Video Poker', 'Video Póquer'], tag: ['Hold the good cards and draw new ones', 'Guarda las buenas y cambia las demás'], load: () => import('./video-poker') },
   { id: 'holdem', room: 'casino', name: ["Texas Hold'em", "Texas Hold'em"], tag: ['Real poker against four friends', 'Póker de verdad contra cuatro amigos'], load: () => import('./holdem') },
+  { id: 'bingo', room: 'casino', name: ['Bingo', 'Bingo'], tag: ['75 balls, three pots, four friends', '75 bolas, tres pozos, cuatro amigos'], load: () => import('./bingo') },
+  { id: 'poker-bingo', room: 'casino', name: ['Poker Bingo', 'Bingo Póquer'], tag: ['24 boards and four pots', '24 tablas y cuatro pozos'], load: () => import('./poker-bingo') },
+  { id: 'picture-bingo', room: 'casino', name: ['Picture Bingo', 'Lotería de la Laguna'], tag: ['36 painted cards to cover', '36 cartas pintadas para marcar'], load: () => import('./picture-bingo') },
+  { id: 'keno', room: 'casino', name: ['Keno', 'Keno'], tag: ['Pick up to ten numbers', 'Elige hasta diez números'], load: () => import('./keno') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

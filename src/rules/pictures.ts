@@ -5,6 +5,7 @@
  *   Full  first to cover a whole board; this ends the game
  * Players who finish on the same card split the pot.
  */
+import { lines, whole, type Board, type Pot } from './hall';
 import { shuffle, type Rng } from './rng';
 
 export const PICS: [id: string, en: string, es: string][] = [
@@ -21,59 +22,16 @@ export const PICS: [id: string, en: string, es: string][] = [
   ['bucket', 'The bucket', 'La cubeta'], ['sandcastle', 'The sandcastle', 'El castillo de arena'], ['hammock', 'The hammock', 'La hamaca'],
   ['guitar', 'The guitar', 'La guitarra'], ['wave', 'The wave', 'La ola'], ['rainbow', 'The rainbow', 'El arcoíris'],
 ];
-export const PIC_COUNT = PICS.length;
-export const SIZE = 4;
+export const PIC_IDS = PICS.map(p => p[0]);
+export const picName = (id: string): [en: string, es: string] => {
+  const p = PICS.find(q => q[0] === id)!;
+  return [p[1], p[2]];
+};
 
-/** Rows, columns and the two diagonals of a 4 × 4 board. */
-export const PIC_LINES: number[][] = [
-  ...[0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => r * 4 + c)),
-  ...[0, 1, 2, 3].map(c => [0, 1, 2, 3].map(r => r * 4 + c)),
-  [0, 5, 10, 15], [3, 6, 9, 12],
+export const PIC_POTS: Pot[] = [
+  { id: 'five', wins: lines(4) },
+  { id: 'full', wins: [whole(4)] },
 ];
 
-/** A board: 16 different picture numbers (0-35). */
-export const newBoard = (rng: Rng): number[] => shuffle(Array.from({ length: PIC_COUNT }, (_, i) => i), rng).slice(0, 16);
-
-export function picState(board: number[], called: Set<number>) {
-  const hit = (i: number) => called.has(board[i]);
-  return {
-    line: PIC_LINES.find(l => l.every(hit)) ?? null,
-    full: board.every(p => called.has(p)),
-    covered: board.filter(p => called.has(p)).length,
-  };
-}
-
-export type PicPot = 'line' | 'full';
-export interface PicCall { pic: number; won: Partial<Record<PicPot, number[]>> }
-export interface PicRound { calls: PicCall[]; winners: Record<PicPot, number[]> }
-
-/** Plays a whole game for seats that each hold some boards. The screen replays it call by call. */
-export function playPictures(rng: Rng, seats: number[][][]): PicRound {
-  const deck = shuffle(Array.from({ length: PIC_COUNT }, (_, i) => i), rng);
-  const called = new Set<number>();
-  const winners: Record<PicPot, number[]> = { line: [], full: [] };
-  const calls: PicCall[] = [];
-  for (const pic of deck) {
-    called.add(pic);
-    const won: PicCall['won'] = {};
-    for (const pot of ['line', 'full'] as const) {
-      if (winners[pot].length) continue;
-      const w = seats.flatMap((boards, i) => (boards.some(b => (pot === 'line' ? picState(b, called).line : picState(b, called).full)) ? [i] : []));
-      if (w.length) { winners[pot] = w; won[pot] = w; }
-    }
-    calls.push({ pic, won });
-    if (winners.full.length) break;
-  }
-  return { calls, winners };
-}
-
-/** What each seat takes home: every board pays the ante into each pot; ties split, odd chips to the first. */
-export function picPayouts(round: PicRound, seats: number[][][], ante: number): number[] {
-  const size = ante * seats.reduce((a, s) => a + s.length, 0);
-  const pay = seats.map(() => 0);
-  for (const pot of ['line', 'full'] as const) {
-    const w = round.winners[pot];
-    w.forEach((s, k) => { pay[s] += Math.floor(size / w.length) + (k === 0 ? size % w.length : 0); });
-  }
-  return pay;
-}
+/** A new board: 16 different pictures. */
+export const newBoard = (rng: Rng): Board => shuffle([...PIC_IDS], rng).slice(0, 16);

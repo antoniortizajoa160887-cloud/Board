@@ -9,21 +9,12 @@
  * 24 fixed, numbered boards in two sets of 12; every board holds 25 different cards.
  */
 import { newDeck, type Card, type Suit } from './cards';
+import { callAll, corners, deckOf, lines, payouts, split, type Board, type Pot, type Round } from './hall';
 import { score5 } from './holdem';
 import { shuffle, type Rng } from './rng';
 
 export const SET_SIZE = 12;
 export const BOARD_COUNT = 24;
-export const MAX_BOARDS = 4;
-export const CENTER = 12;
-export const CORNERS = [0, 4, 20, 24];
-
-/** Five in a row: 5 rows, 5 columns and the 2 diagonals. */
-export const LINES: number[][] = [
-  ...[0, 1, 2, 3, 4].map(r => [0, 1, 2, 3, 4].map(c => r * 5 + c)),
-  ...[0, 1, 2, 3, 4].map(c => [0, 1, 2, 3, 4].map(r => r * 5 + c)),
-  [0, 6, 12, 18, 24], [4, 8, 12, 16, 20],
-];
 
 /** The boards, row by row (T = 10). Set 1 is boards 1-12, set 2 is boards 13-24. */
 const BOARD_CODES = [
@@ -83,79 +74,45 @@ const parse = (code: string): Card => ({ rank: '23456789TJQKA'.indexOf(code[0]) 
 export const BOARDS: Card[][] = BOARD_CODES.map(b => b.split(' ').map(parse));
 
 export const cardKey = (c: Card) => `${c.rank}${c.suit}`;
+export const cardOf = (key: string): Card => ({ rank: parseInt(key, 10), suit: key.slice(-1) as Suit });
+export const ALL_CARDS = newDeck().map(cardKey);
 
-export type Pot = 'center' | 'corners' | 'five' | 'poker';
-export const POTS: Pot[] = ['center', 'corners', 'five', 'poker'];
+/** The numbered boards, ready to play: board n is `NUMBERED[n - 1]`. */
+export const NUMBERED: Board[] = BOARDS.map(b => b.map(cardKey));
 
-/** What one board has covered so far. */
-export function boardState(board: Card[], called: Set<string>) {
-  const hit = (i: number) => called.has(cardKey(board[i]));
-  return {
-    center: hit(CENTER),
-    corners: CORNERS.every(hit),
-    five: LINES.find(l => l.every(hit)) ?? null,
-    /** Most cards covered on any one line: how close the board is to five in a row. */
-    best: Math.max(...LINES.map(l => l.filter(hit).length)),
-  };
-}
+/** The pots that are won while cards are called. The fourth, the poker pot, comes after. */
+export const CALLED_POTS: Pot[] = [
+  { id: 'center', wins: [[12]] },
+  { id: 'corners', wins: [corners(5)] },
+  { id: 'five', wins: lines(5) },
+];
+export const POT_COUNT = CALLED_POTS.length + 1;
 
-/** A player at the table and the board numbers (1-24) they play. */
-export interface Seat { boards: number[] }
-
-export interface Call { card: Card; won: Partial<Record<'center' | 'corners' | 'five', number[]>> }
-export interface Round {
-  calls: Call[];
-  /** Each seat's five-card poker hand. */
+export interface PokerRound extends Round {
+  /** Each player's five cards for the poker pot; `winners.poker` holds the best. */
   hands: Card[][];
-  /** Seats that won each pot (empty = nobody; that pot went to the poker winners). */
-  winners: Record<Pot, number[]>;
 }
 
-/** Plays one game to the end. The screen replays the calls one by one. */
-export function playRound(rng: Rng, seats: Seat[]): Round {
-  const deck = shuffle(newDeck(), rng);
-  const called = new Set<string>();
-  const winners: Record<Pot, number[]> = { center: [], corners: [], five: [], poker: [] };
-  const calls: Call[] = [];
-  for (const card of deck) {
-    called.add(cardKey(card));
-    const won: Call['won'] = {};
-    for (const pot of ['center', 'corners', 'five'] as const) {
-      if (winners[pot].length) continue;
-      const w = seats.flatMap((s, i) => (s.boards.some(n => !!boardState(BOARDS[n - 1], called)[pot]) ? [i] : []));
-      if (w.length) { winners[pot] = w; won[pot] = w; }
-    }
-    calls.push({ card, won });
-    if (winners.five.length) break;
-  }
+/** Plays one game to the end. The screen replays it. */
+export function playRound(rng: Rng, seats: readonly (readonly Board[])[]): PokerRound {
+  const round = callAll(deckOf(ALL_CARDS, rng), CALLED_POTS, seats);
   const second = shuffle(newDeck(), rng);
   const hands = seats.map((_, i) => second.slice(i * 5, i * 5 + 5));
   const scores = hands.map(score5);
   const top = Math.max(...scores);
-  winners.poker = scores.flatMap((s, i) => (s === top ? [i] : []));
-  return { calls, hands, winners };
+  round.winners.poker = scores.flatMap((s, i) => (s === top ? [i] : []));
+  return { ...round, hands };
 }
 
-/** Chips in each pot: every board at the table pays the ante into every pot. */
-export function potSize(seats: Seat[], ante: number) {
-  return ante * seats.reduce((a, s) => a + s.boards.length, 0);
-}
+/** The pots nobody won while cards were called: they join the poker pot. */
+export const orphans = (round: Round) => CALLED_POTS.filter(p => !round.winners[p.id].length).length;
 
-/** What each seat takes home. Unwon pots join the poker pot; a split's odd chips go to the first winner. */
-export function payouts(round: Round, seats: Seat[], ante: number): number[] {
-  const size = potSize(seats, ante);
-  const pay = seats.map(() => 0);
-  const share = (amount: number, w: number[]) => w.forEach((s, k) => { pay[s] += Math.floor(amount / w.length) + (k === 0 ? amount % w.length : 0); });
-  let poker = size;
-  for (const pot of ['center', 'corners', 'five'] as const) {
-    if (round.winners[pot].length) share(size, round.winners[pot]); else poker += size;
-  }
-  share(poker, round.winners.poker);
+/** What every player takes home when each of the four pots holds `size` chips. */
+export function pokerPayouts(round: Round, size: number, seats: number): number[] {
+  const pay = payouts(round.winners, size, seats);
+  split(size * orphans(round), round.winners.poker, pay);
   return pay;
 }
 
-/** Board numbers for the computer players: 1 or 2 each, never one already taken. */
-export function botBoards(rng: Rng, taken: number[], bots: number): number[][] {
-  const free = shuffle(Array.from({ length: BOARD_COUNT }, (_, i) => i + 1).filter(n => !taken.includes(n)), rng);
-  return Array.from({ length: bots }, () => free.splice(0, rng() < 0.5 ? 1 : 2));
-}
+/** Board numbers nobody has yet, in a random order. */
+export const freeBoards = (rng: Rng, taken: readonly number[]) => shuffle(Array.from({ length: BOARD_COUNT }, (_, i) => i + 1).filter(n => !taken.includes(n)), rng);

@@ -147,7 +147,8 @@ export class ChipStack extends THREE.Group {
       for (const [v, n] of col) {
         const m = new THREE.Mesh(stackShape(n), material(chipOf(v)));
         m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-        m.rotation.y = i + n;
+        // A little out of line, like stacks put down by hand, but the value stays readable.
+        m.rotation.y = (((i * 5 + n * 3) % 7) - 3) * 0.075;
         m.castShadow = m.receiveShadow = true;
         this.add(m);
         y += n * CHIP_H;

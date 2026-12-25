@@ -1,33 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/rules/rng';
-import { newBoard, PICS, picPayouts, picState, playPictures } from '../src/rules/pictures';
 import { domBot, domDraw, domMoves, domPass, domPlay, domScore, fullSet, handPips, newDomGame } from '../src/rules/dominoes';
 import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
 import { HOLES, POINTS, newStars, reach, starBot, starMove, NEIGHBOURS, at } from '../src/rules/stars';
 import { BOXES, boxScore, botBox, botKeep, done, newDive, diveRoll, diveBank, botBanks, rollDie, score, total, type Sheet } from '../src/rules/dice';
 import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/rules/fleet';
 import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, rumBot } from '../src/rules/rummy';
-
-describe('Picture Bingo', () => {
-  it('has 36 pictures and boards of 16 different ones', () => {
-    expect(PICS.length).toBe(36);
-    expect(new Set(PICS.map(p => p[0])).size).toBe(36);
-    const b = newBoard(makeRng(1));
-    expect(new Set(b).size).toBe(16);
-  });
-  it('ends on a full board and pays out every chip', () => {
-    const rng = makeRng(4);
-    for (let g = 0; g < 100; g++) {
-      const seats = [[newBoard(rng), newBoard(rng)], [newBoard(rng)], [newBoard(rng)]];
-      const r = playPictures(rng, seats);
-      const called = new Set(r.calls.map(c => c.pic));
-      expect(r.winners.full.length).toBeGreaterThan(0);
-      expect(r.winners.line.length).toBeGreaterThan(0);
-      for (const w of r.winners.full) expect(seats[w].some(b => picState(b, called).full)).toBe(true);
-      expect(picPayouts(r, seats, 5).reduce((a, b) => a + b, 0)).toBe(5 * 4 * 2);
-    }
-  });
-});
 
 describe('Dominoes', () => {
   it('has 28 tiles and deals 7 each', () => {

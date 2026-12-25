@@ -212,6 +212,10 @@ export function faceMaterial(c: Card): THREE.MeshStandardMaterial {
   }
   return m;
 }
+/** A face of the game's own on the same paper, 288 × 402. */
+export function ownFace(draw: (g: G, w: number, h: number) => void): THREE.MeshStandardMaterial {
+  return shared(new THREE.MeshStandardMaterial({ ...paperLook, map: paint(PW, PH, g => draw(g, PW, PH), { keep: true }) }));
+}
 const backPicture = (look: string) => paint(PW, PH, g => drawBack(g, look), { keep: true });
 export function backMaterial(look = profile.look.back): THREE.MeshStandardMaterial {
   const have = backs[look] ? look : Object.keys(backs)[0] ?? look;

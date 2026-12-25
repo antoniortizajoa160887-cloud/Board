@@ -12,7 +12,7 @@ import type { Host } from './host';
 
 export type Tone = 'big' | 'win' | 'push' | 'lose';
 /** `at` writes it as one slim line at this height of the screen, where big words would hide the cards. */
-export interface Shout { text: string; sub?: string; tone?: Tone; at?: number }
+export interface Shout { text: string; sub?: string; tone?: Tone; /** Height on the screen for a slim one-line banner, and the strip it is centred in. */ at?: number; x?: number; w?: number }
 
 /** What a round did to one bet: a profit, 0 when the bet comes back, null when it is lost, undefined when it stays, `pays` when it wins and stays. */
 export type Fate = number | null | undefined | { pays: number };
@@ -139,7 +139,8 @@ export abstract class Casino {
 
 export function ShoutBox({ t }: { t: { shout: Signal<Shout | null> } }) {
   const s = t.shout.value;
-  return s && <div class={`shout ${s.tone ?? ''} ${s.at === undefined ? '' : 'slim'}`} style={s.at === undefined ? undefined : { top: `${s.at}px` }} key={s.text + (s.sub ?? '')}><b>{s.text}</b>{s.sub && <small>{s.sub}</small>}</div>;
+  const at = s && s.at !== undefined ? { top: `${s.at}px`, ...(s.w ? { left: `${s.x ?? 0}px`, width: `${s.w}px`, minWidth: 0, translate: '0 -50%', paddingInline: '4px' } : {}) } : undefined;
+  return s && <div class={`shout ${s.tone ?? ''} ${s.at === undefined ? '' : 'slim'}`} style={at} key={s.text + (s.sub ?? '')}><b>{s.text}</b>{s.sub && <small>{s.sub}</small>}</div>;
 }
 
 export interface BetDockProps {
