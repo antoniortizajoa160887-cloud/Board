@@ -242,6 +242,8 @@ export class Fan extends Nest<CardMesh> {
     this.pace = 0.13;
     this.sit(at);
   }
+  /** Turns the hand around, so that the player sees what is in it. */
+  show(on: boolean) { if (this.open !== on) { this.open = on; this.lay(); } }
   sit(at: { x: number; y?: number; z: number; turn?: number }) { this.position.set(at.x, at.y ?? 0.34, at.z); this.rotation.y = at.turn ?? 0; this.updateMatrixWorld(); }
 
   protected slots(): Slot[] {

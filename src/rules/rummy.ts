@@ -103,57 +103,85 @@ export const handValue = (h: Card[]) => h.reduce((a, c) => a + rumValue(c), 0);
 /** Points the winner collects: the other hands (less the winner's own cards when the round ran out). */
 export const rumScore = (g: Rummy) => Math.max(0, g.hands.reduce((s, h, i) => (i === g.winner ? s - handValue(h) : s + handValue(h)), 0));
 
-/** All melds that can be made from a hand (sets of 3-4, runs of 3+), largest first. */
+/** Every meld a hand holds: sets of 3 and 4, and runs of every length. */
 export function findMelds(hand: Card[]): Card[][] {
   const out: Card[][] = [];
-  const byRank = new Map<number, Card[]>();
-  hand.forEach(c => byRank.set(c.rank, [...(byRank.get(c.rank) ?? []), c]));
-  byRank.forEach(cs => { if (cs.length >= 3) out.push(cs.slice(0, 4)); });
+  for (let r = 2; r <= 14; r++) {
+    const cs = hand.filter(c => c.rank === r);
+    if (cs.length < 3) continue;
+    out.push(cs);
+    if (cs.length === 4) for (const no of cs) out.push(cs.filter(c => c !== no));
+  }
   for (const s of ['S', 'H', 'D', 'C']) {
     const cs = hand.filter(c => c.suit === s).sort((a, b) => rumRank(a) - rumRank(b));
-    let i = 0;
-    while (i < cs.length) {
-      let j = i;
-      while (j + 1 < cs.length && rumRank(cs[j + 1]) === rumRank(cs[j]) + 1) j++;
-      if (j - i >= 2) out.push(cs.slice(i, j + 1));
-      i = j + 1;
+    for (let i = 0; i < cs.length; i++) {
+      for (let j = i + 1; j < cs.length && rumRank(cs[j]) === rumRank(cs[j - 1]) + 1; j++) if (j - i >= 2) out.push(cs.slice(i, j + 1));
     }
   }
-  return out.sort((a, b) => b.length - a.length);
+  return out.sort((a, b) => b.length - a.length || handValue(b) - handValue(a));
 }
 
-/** Cards that are part of a meld or close to one (pairs, near-runs): the computer keeps these. */
-function keepValue(hand: Card[], c: Card): number {
+/** The melds that together use the most cards of a hand (then the most points); no card is used twice. */
+export function bestMelds(hand: Card[]): Card[][] {
+  const all = findMelds(hand);
+  let best: Card[][] = [], top = 0;
+  const go = (from: number, used: Set<Card>, picked: Card[][], worth: number) => {
+    if (worth > top) { top = worth; best = picked; }
+    for (let i = from; i < all.length; i++) {
+      if (all[i].some(c => used.has(c))) continue;
+      go(i + 1, new Set([...used, ...all[i]]), [...picked, all[i]], worth + all[i].length * 100 + handValue(all[i]));
+    }
+  };
+  go(0, new Set(), [], 0);
+  return best;
+}
+
+/** Which cards are still out there: not in this hand, not laid down, not in the discard pile. */
+function unseen(g: Rummy, hand: Card[]) {
+  const seen = new Set([...hand, ...g.melds.flat(), ...g.discard].map(c => `${c.rank}${c.suit}`));
+  return (rank: number, suit: string) => rank >= 1 && rank <= 13 && !seen.has(`${rank === 1 ? 14 : rank}${suit}`);
+}
+
+/** How much a card helps a hand: pairs and neighbours that can still become a meld, less what it costs to hold. */
+export function keepValue(g: Rummy, hand: Card[], c: Card): number {
+  const free = unseen(g, hand), r = rumRank(c);
   let v = 0;
   for (const o of hand) {
-    if (same(o, c)) continue;
-    if (o.rank === c.rank) v += 3;
-    if (o.suit === c.suit && Math.abs(rumRank(o) - rumRank(c)) <= 2) v += 2;
+    if (o === c) continue;
+    const q = rumRank(o);
+    if (o.rank === c.rank) v += 4 * 'SHDC'.split('').filter(s => s !== c.suit && s !== o.suit && free(r, s)).length;
+    else if (o.suit === c.suit && Math.abs(q - r) === 1) v += 4 * [Math.min(q, r) - 1, Math.max(q, r) + 1].filter(x => free(x, c.suit)).length;
+    else if (o.suit === c.suit && Math.abs(q - r) === 2) v += free((q + r) / 2, c.suit) ? 4 : 0;
   }
-  return v * 10 - rumValue(c);
+  return v * 1.6 - rumValue(c) * 0.5;
 }
 
-/** One full computer turn. Returns what it did, for the screen. */
-export function rumBot(g: Rummy): { fromDiscard: boolean; melded: number; laidOff: number; discarded: Card | null } {
-  const hand = () => g.hands[g.turn];
-  const top = g.discard[g.discard.length - 1];
-  const useful = top && (findMelds([...hand(), top]).some(m => m.some(c => same(c, top))) || g.melds.some(m => fits(m, top)));
-  rumDraw(g, !!useful);
-  let melded = 0, laidOff = 0;
-  for (let again = true; again && g.winner === null;) {
-    again = false;
-    const m = findMelds(hand())[0];
-    if (m) { rumMeld(g, m); melded++; again = true; continue; }
-    for (const c of [...hand()]) {
-      if (hand().length === 1) { const k = g.melds.findIndex(x => fits(x, c)); if (k >= 0) { rumLayOff(g, c, k); laidOff++; } break; }
-      const k = g.melds.findIndex(x => fits(x, c));
-      if (k >= 0) { rumLayOff(g, c, k); laidOff++; again = true; break; }
-    }
+export type RumStep = { do: 'draw'; discard: boolean } | { do: 'meld'; cards: Card[] } | { do: 'lay'; card: Card; meld: number } | { do: 'discard'; card: Card };
+
+/** The next good step for the player whose turn it is; also the hint for a beginner. */
+export function rumNext(g: Rummy): RumStep {
+  const hand = g.hands[g.turn];
+  if (!g.drawn) {
+    const top = g.discard[g.discard.length - 1];
+    if (!top) return { do: 'draw', discard: false };
+    const used = (h: Card[]) => bestMelds(h).reduce((n, m) => n + m.length, 0);
+    return { do: 'draw', discard: g.melds.some(m => fits(m, top)) || used([...hand, top]) > used(hand) };
   }
-  if (g.winner !== null) return { fromDiscard: !!useful, melded, laidOff, discarded: null };
-  const pick = [...hand()].filter(c => !(g.took && same(c, g.took)) || hand().length === 1).sort((a, b) => keepValue(hand(), a) - keepValue(hand(), b))[0];
-  rumDiscard(g, pick);
-  return { fromDiscard: !!useful, melded, laidOff, discarded: pick };
+  const melds = bestMelds(hand);
+  if (melds.length) return { do: 'meld', cards: melds[0] };
+  for (const card of hand) {
+    const meld = g.melds.findIndex(m => fits(m, card));
+    if (meld >= 0) return { do: 'lay', card, meld };
+  }
+  const may = hand.filter(c => !(g.took && same(c, g.took)) || hand.length === 1);
+  return { do: 'discard', card: may.reduce((a, c) => (keepValue(g, hand, c) < keepValue(g, hand, a) ? c : a)) };
+}
+
+export function rumDo(g: Rummy, s: RumStep) {
+  if (s.do === 'draw') rumDraw(g, s.discard);
+  else if (s.do === 'meld') rumMeld(g, s.cards);
+  else if (s.do === 'lay') rumLayOff(g, s.card, s.meld);
+  else rumDiscard(g, s.card);
 }
 
 // ---- Go Fish ----

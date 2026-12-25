@@ -32,7 +32,7 @@ export interface How {
   /** A small table, such as what pays how much. */
   table?: { title: string; rows: [name: string, pay: string, picture?: string][] };
   /** Things worth a picture of their own: special cards, pieces, enemies. */
-  things?: { title: string; tall?: boolean; list: [picture: string, name: string, text: string][] };
+  things?: { title: string; tall?: boolean; rows?: boolean; list: [picture: string, name: string, text: string][] };
 }
 
 export interface Ctx {
@@ -95,6 +95,7 @@ export const GAMES: GameDef[] = [
   { id: 'picture-bingo', room: 'casino', name: ['Picture Bingo', 'Lotería de la Laguna'], tag: ['36 painted cards to cover', '36 cartas pintadas para marcar'], load: () => import('./picture-bingo') },
   { id: 'keno', room: 'casino', name: ['Keno', 'Keno'], tag: ['Pick up to ten numbers', 'Elige hasta diez números'], load: () => import('./keno') },
   { id: 'colors', room: 'cards', name: ['Crazy Colors', 'Colores Locos'], tag: ['Match, stack and swap', 'Combina, acumula y cambia'], load: () => import('./colors') },
+  { id: 'rummy', room: 'cards', name: ['Rummy', 'Rummy'], tag: ['Sets and runs with friends', 'Grupos y escaleras con amigos'], load: () => import('./rummy') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

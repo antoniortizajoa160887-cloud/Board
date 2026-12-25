@@ -246,6 +246,23 @@ export function cardUrl(c: Card | 'back'): string {
   return u;
 }
 
+/** A few cards that overlap, as one picture. */
+export function rowUrl(cards: readonly Card[], step = 0.42): string {
+  const w = PW * (1 + (cards.length - 1) * step) + 24, h = PH + 24, [cv, g] = canvas(Math.round(w / 2), Math.round(h / 2));
+  g.scale(0.5, 0.5);
+  cards.forEach((c, i) => {
+    g.save();
+    g.translate(12 + i * PW * step, 10);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetX = -2;
+    rounded(g, 0, 0, PW, PH, 20); g.fillStyle = '#fbf6ea'; g.fill();
+    g.shadowColor = 'transparent';
+    rounded(g, 0, 0, PW, PH, 20); g.clip();
+    drawFace(g, c);
+    g.restore();
+  });
+  return cv.toDataURL('image/webp', 0.85);
+}
+
 // ---- the card -----------------------------------------------------------------------------------
 
 /**

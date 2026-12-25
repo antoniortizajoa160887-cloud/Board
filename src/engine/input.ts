@@ -162,7 +162,10 @@ export class Input {
   }
 }
 
+/** Whether a thing is on the stage and not hidden. */
 function shown(o: THREE.Object3D): boolean {
-  for (let q: THREE.Object3D | null = o; q; q = q.parent) if (!q.visible) return false;
-  return true;
+  for (let q = o; ; q = q.parent) {
+    if (!q.visible) return false;
+    if (!q.parent) return q instanceof THREE.Scene;
+  }
 }
