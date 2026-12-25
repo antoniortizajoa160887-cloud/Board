@@ -33,9 +33,10 @@ export interface Profile {
   look: { back: string; felt: string; owned: string[] };
   myBoards: MyBoard[];
   seen: string[];
-  /** Small per-game choices: bet size, number of rivals, level of play. */
-  prefs: Record<string, number | string>;
+  /** Small per-game choices: bet size, number of rivals, level of play, the last results. */
+  prefs: Record<string, Kept>;
 }
+export type Kept = number | string | number[] | string[];
 
 // The key and the shape of version 1 are kept, so an updated app finds the old chips and progress.
 export const SAVE_KEY = 'lucky-lagoon-v1';
@@ -145,11 +146,11 @@ export function addChips(delta: number): boolean {
   return true;
 }
 
-export function pref<T extends number | string>(key: string, fallback: T): T {
+export function pref<T extends Kept>(key: string, fallback: T): T {
   const v = profile.prefs[key];
-  return typeof v === typeof fallback ? (v as T) : fallback;
+  return typeof v === typeof fallback && Array.isArray(v) === Array.isArray(fallback) ? (v as T) : fallback;
 }
-export function setPref(key: string, v: number | string) { profile.prefs[key] = v; save(); }
+export function setPref(key: string, v: Kept) { profile.prefs[key] = v; save(); }
 
 export function resetProfile() {
   const lang = profile.settings.lang;

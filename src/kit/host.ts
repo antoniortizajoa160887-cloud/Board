@@ -32,13 +32,20 @@ export class Host extends THREE.Group {
 
   private constructor(private readonly ctx: Ctx, readonly who: CharacterId, readonly actor: Actor, seat: Seat) {
     super();
+    this.add(actor);
+    ctx.root.add(this);
+    this.bubble = ctx.labels.add(ctx.scope, new THREE.Vector3(), 'say');
+    this.sit(seat);
+  }
+
+  /** Takes a place at the table; games with another table on wide screens call it again. */
+  sit(seat: Seat) {
     const { x = 0, z = -1.95, turn = 0, size = 2.1, sink = 1.02, lean = 24, bubble = [0.98, 0.84] } = seat;
     this.position.set(x, -sink, z);
     this.rotation.set((-lean * Math.PI) / 180, (turn * Math.PI) / 180, 0, 'YXZ');
-    actor.scale.setScalar(size / HEIGHT[who]);
-    this.add(actor);
-    ctx.root.add(this);
-    this.bubble = ctx.labels.add(ctx.scope, new THREE.Vector3(x + bubble[0], bubble[1], z + 0.1), 'say');
+    this.actor.scale.setScalar(size / HEIGHT[this.who]);
+    const a = (turn * Math.PI) / 180, side = bubble[0];
+    this.bubble.to(new THREE.Vector3(x + Math.cos(a) * side + Math.sin(a) * 0.1, bubble[1], z - Math.sin(a) * side + Math.cos(a) * 0.1));
   }
 
   static async seat(ctx: Ctx, who: CharacterId, seat: Seat = {}) {

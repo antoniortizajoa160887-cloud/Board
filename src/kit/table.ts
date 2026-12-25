@@ -21,6 +21,9 @@ export const feltOf = (room: string): Felt => {
   return FELTS.find(f => f.id === pick) ?? FELTS[0];
 };
 
+/** The same cloth, darker: for tables that are seen from straight above, where the lamp shines right on them. */
+export const deeper = (f: Felt, k = 0.5): Felt => ({ ...f, main: `#${new THREE.Color(f.main).lerp(new THREE.Color(f.deep), k).getHexString()}`, deep: `#${new THREE.Color(f.deep).multiplyScalar(1 - k * 0.5).getHexString()}` });
+
 export interface TableOptions {
   shape: P2[];
   felt: Felt;

@@ -80,5 +80,6 @@ export const ROOMS: { id: RoomKey; name: Two; text: Two }[] = [
 
 export const GAMES: GameDef[] = [
   { id: 'blackjack', room: 'casino', name: ['Blackjack', 'Blackjack'], tag: ['Get close to 21 and beat Ollie', 'Acércate a 21 y gánale a Ollie'], load: () => import('./blackjack') },
+  { id: 'roulette', room: 'casino', name: ['Roulette', 'Ruleta'], tag: ['Bet on where the ball will land', 'Apuesta dónde caerá la bola'], load: () => import('./roulette') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

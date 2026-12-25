@@ -28,7 +28,13 @@ export interface TapOptions {
 }
 
 interface Target { object: THREE.Object3D; tap?: () => void; drag?: DragHandlers; when?: () => boolean; reach: number }
-interface Raw { down?(t: Touch): void; move?(t: Touch): void; up?(t: Touch): void }
+interface Raw {
+  down?(t: Touch): void;
+  move?(t: Touch): void;
+  up?(t: Touch): void;
+  /** The mouse moves without a button pressed, or leaves (null). */
+  hover?(at: { x: number; y: number } | null): void;
+}
 interface Down { t: Touch; at: number; target: Target | null; dragging: boolean; x0: number; y0: number }
 
 const p = new THREE.Vector3();
@@ -46,6 +52,7 @@ export class Input {
     el.addEventListener('pointermove', e => this.move(e));
     el.addEventListener('pointerup', e => this.up(e, false));
     el.addEventListener('pointercancel', e => this.up(e, true));
+    el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') for (const r of [...this.raws]) r.hover?.(null); });
     el.addEventListener('contextmenu', e => e.preventDefault());
     const key = (e: KeyboardEvent, down: boolean) => {
       if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -127,7 +134,10 @@ export class Input {
     const d = this.downs.get(e.pointerId);
     const { x, y } = this.place(e);
     if (!d) {
-      if (e.pointerType === 'mouse' && e.buttons === 0) this.el.style.cursor = this.find(x, y) ? 'pointer' : '';
+      if (e.pointerType === 'mouse' && e.buttons === 0) {
+        this.el.style.cursor = this.find(x, y) ? 'pointer' : '';
+        for (const r of [...this.raws]) r.hover?.({ x, y });
+      }
       return;
     }
     const t = d.t;

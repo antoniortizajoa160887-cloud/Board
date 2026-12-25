@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/rules/cards';
 import { handTotal, settle } from '../src/rules/blackjack';
 import { evaluate } from '../src/rules/poker';
-import { colorOf, payout, WHEEL_ORDER } from '../src/rules/roulette';
+import { colorOf, covers, parseKey, payout, ratio, WHEEL_ORDER } from '../src/rules/roulette';
+import { betAt, spotOf } from '../src/games/roulette/layout';
 import { BALLS_PER_GAME, drawOrder, makeCard, PRIZE_PAYS, prizes } from '../src/rules/bingo';
 import { makeRng } from '../src/rules/rng';
 
@@ -46,6 +47,24 @@ describe('roulette', () => {
     expect(payout({ n17: 10, red: 10 }, 17)).toBe(360);
     expect(payout({ red: 10, d0: 10 }, 0)).toBe(0);
     expect(payout({ c0: 10 }, 34)).toBe(30);
+  });
+  it('pays bets on several numbers by how many they cover', () => {
+    expect(payout({ 'i17.20': 10 }, 20)).toBe(180);
+    expect(payout({ 'i16.17.18': 10 }, 16)).toBe(120);
+    expect(payout({ 'i0.1.2.3': 10 }, 0)).toBe(90);
+    expect(payout({ 'i13.14.15.16.17.18': 10 }, 18)).toBe(60);
+    expect(payout({ 'i17.20': 10 }, 21)).toBe(0);
+  });
+  it('finds every bet where its chips lie, and the house keeps the same edge on all of them', () => {
+    const keys = new Set<string>();
+    for (let x = -1.65; x < 1.6; x += 0.02) for (let z = -2.7; z < 3; z += 0.02) { const k = betAt(x, z); if (k) keys.add(k); }
+    // 37 numbers, 3 + 57 splits, 2 + 12 streets, 1 + 22 corners, 11 six-lines, 3 dozens, 3 columns, 6 even bets.
+    expect(keys.size).toBe(37 + 60 + 14 + 23 + 11 + 12);
+    for (const k of keys) {
+      const s = spotOf(k), b = parseKey(k);
+      expect(betAt(s.x, s.z)).toBe(k);
+      expect(covers(b).length * (ratio(b) + 1)).toBe(36);
+    }
   });
 });
 

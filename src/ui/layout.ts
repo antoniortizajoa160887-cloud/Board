@@ -14,9 +14,10 @@ function read(): Insets {
     const b = el.getBoundingClientRect();
     if (!b.width || !b.height) return;
     // Bars slide in, so take where they will come to rest, not where they are now.
-    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    const css = getComputedStyle(el), m = new DOMMatrixReadOnly(css.transform);
     const top = b.top - m.m42, left = b.left - m.m41;
-    switch (el.dataset.edge) {
+    // A style can move a bar to another side on wide screens (--edge), or let it float (--edge: none).
+    switch (css.getPropertyValue('--edge').trim() || el.dataset.edge) {
       case 'top': r.top = Math.max(r.top, top + b.height); break;
       case 'bottom': r.bottom = Math.max(r.bottom, h - top); break;
       case 'left': r.left = Math.max(r.left, left + b.width); break;
@@ -26,16 +27,23 @@ function read(): Insets {
   return r;
 }
 
+/** Styles can place things above the bottom bar (--dock) and under the top bar (--bar). */
+function tell(i: Insets) {
+  document.documentElement.style.setProperty('--dock', `${i.bottom}px`);
+  document.documentElement.style.setProperty('--bar', `${i.top}px`);
+  return i;
+}
+
 /** Measures again on the next picture. `jump` moves there without gliding. */
 export function measure(jump = false) {
-  if (jump) { stop?.(); stop = null; now = goal = read(); stage.setInsets(now); return; }
+  if (jump) { stop?.(); stop = null; now = goal = tell(read()); stage.setInsets(now); return; }
   if (queued) return;
   queued = true;
   queueMicrotask(() => {
     queued = false;
     const to = read();
     if ((['top', 'right', 'bottom', 'left'] as const).every(k => Math.abs(to[k] - goal[k]) < 1)) return;
-    goal = to;
+    goal = tell(to);
     const from = now;
     let t = 0;
     stop?.();

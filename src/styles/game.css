@@ -27,5 +27,32 @@
 .shout b { font: 400 clamp(2.4rem, 12vw, 4rem)/1 'Limelight', serif; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(94, 45, 5, .9)) drop-shadow(0 8px 22px rgba(0, 0, 0, .65)); padding: 0 12px; }
 .shout small { margin-top: 5px; padding: 3px 16px 5px; border-radius: 16px; font-size: 1.1875rem; font-weight: 650; background: rgba(7, 10, 36, .82); }
 
+.shout.lose { background: linear-gradient(90deg, transparent, rgba(10, 8, 26, .74) 22% 78%, transparent); }
+.shout.lose b { background: linear-gradient(180deg, #f4eefc, #a79fc8); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgba(20, 12, 44, .9)); font-size: clamp(2rem, 9.5vw, 3.2rem); }
+.shout.big b { animation: shine 1.1s .1s ease-in-out 2; }
+@keyframes shine { 50% { filter: brightness(1.4) drop-shadow(0 0 26px rgba(255, 214, 120, .9)); scale: 1.06; } }
+
+/* Roulette: the last numbers, the bet under the finger, and the number the ball found. */
+.past { position: absolute; left: 0; right: 0; top: calc(var(--st) + 58px); height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 10px; pointer-events: none; transition: opacity .12s; }
+.past.dim { opacity: 0; }
+.no { min-width: 30px; height: 28px; padding: 0 5px; border-radius: 9px; display: grid; place-content: center; font-style: normal; font-weight: 700; font-size: 1rem; color: #fff; background: #1b1826; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.no.red { background: #c3202f; } .no.green { background: #0d8a55; }
+.no.new { animation: pop .4s; box-shadow: 0 0 0 2px var(--gold); }
+.no:nth-child(n + 7) { opacity: .62; }
+.aim { position: absolute; left: 50%; top: calc(var(--st) + 58px); translate: -50% 0; pointer-events: none; display: flex; align-items: baseline; gap: 9px; margin: 0; padding: 4px 16px 6px; border-radius: 17px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); font-size: 1rem; color: #e8e9fb; white-space: nowrap; }
+.aim b { font-size: 1.125rem; color: var(--gold-1); } .aim i { font-style: normal; font-weight: 700; color: #bfffd6; }
+.landed { position: absolute; left: 50%; bottom: calc(var(--dock, 120px) + 26px); translate: -50% 0; min-width: 236px; display: grid; justify-items: center; padding: 12px 26px 14px; border-radius: 26px; pointer-events: none; animation: rise .42s cubic-bezier(.2, .9, .3, 1.15) both;
+  background: linear-gradient(180deg, rgba(20, 24, 66, .94), rgba(8, 11, 40, .94)); box-shadow: inset 0 0 0 1.5px var(--line), 0 18px 44px rgba(0, 0, 0, .55); }
+.landed b { width: 92px; height: 92px; margin-top: -58px; display: grid; place-content: center; border-radius: 50%; font: 400 3rem/1 'Limelight', serif; color: #fff; background: radial-gradient(circle at 34% 26%, #4b4660, #14121c 62%); box-shadow: 0 0 0 4px var(--gold), 0 0 0 6px #6b3d0a, 0 12px 24px rgba(0, 0, 0, .5); }
+.landed.red b { background: radial-gradient(circle at 34% 26%, #ff6a74, #b1182a 62%); }
+.landed.green b { background: radial-gradient(circle at 34% 26%, #4fe3a0, #0a7a4a 62%); }
+.landed span { margin-top: 8px; font-size: 1.1875rem; font-weight: 600; } .landed strong { font-size: 1.625rem; color: #b8ffd2; }
+@media (min-width: 900px) {
+  .past { --edge: none; left: calc(var(--sl) + 14px); right: auto; top: 50%; height: auto; padding: 0; flex-direction: column; translate: 0 -50%; }
+  .past.dim { opacity: 1; }
+  .aim { top: auto; bottom: calc(var(--dock) + 10px); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(40px) scale(.86); } }
+
 /* Long content next to or under the table scrolls by itself. */
 .scroll { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }

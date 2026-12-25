@@ -142,9 +142,9 @@ export class Bets {
   }
 
   /** The house takes a bet. */
-  async lose(id: string, delay = 0) {
+  async lose(id: string, delay = 0, quiet = false) {
     this.write(id, 0);
-    sfx('chip', { delay: delay + 60, vol: 0.7 });
+    if (!quiet) sfx('chip', { delay: delay + 60, vol: 0.7 });
     await this.leave(id, this.o.house, delay);
   }
 
