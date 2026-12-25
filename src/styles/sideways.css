@@ -1,0 +1,37 @@
+/* A phone held sideways: the dock stands at the right side, so the table keeps the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dock { --edge: right; inset: 0 0 0 auto; width: calc(clamp(300px, 44vw, 380px) + var(--sr)); animation-name: slide-side; }
+  .dock .dock-in {
+    width: 100%; min-width: 0; max-width: none; height: 100%; max-height: none; overflow: hidden auto; overscroll-behavior: contain;
+    flex-flow: column nowrap; align-items: stretch; justify-content: safe center; gap: 9px;
+    padding: calc(var(--st) + 56px) calc(var(--sr) + 12px) calc(var(--sb) + 10px) 14px; border-radius: 22px 0 0 22px;
+  }
+  .dock .dock-in::before { inset: 22px auto 22px 0; width: 1px; height: auto; background: linear-gradient(180deg, transparent 2%, rgba(247, 212, 136, .85) 30%, rgba(255, 240, 200, 1) 50%, rgba(247, 212, 136, .85) 70%, transparent 98%); }
+  .dock .dock-in > * { flex: none; width: 100%; min-width: 0; max-width: 100%; }
+  .game .top { z-index: 3; }
+  .dock .btn:not(.spin-btn) > .ico { display: none; }
+  .dock .btn { min-width: 0; padding-inline: 10px; }
+  .dock .racers { grid-template-columns: 1fr 1fr; gap: 5px 6px; }
+  .dock .play-row { flex: none; width: 100%; grid-template-columns: 1fr 84px 1fr; gap: 8px; }
+  /* Five Dice: the whole score card and the button fit. */
+  .fd-col { grid-auto-rows: clamp(21px, calc((100dvh - 200px) / 7), 46px); }
+  /* Bingo hall: the boards on the left of the dock, everything else beside them. */
+  .dock.hall-dock { width: calc(clamp(350px, 55vw, 540px) + var(--sr)); }
+  .dock.hall-dock .dock-in { display: grid; grid-template: repeat(7, min-content) 1fr / minmax(0, 1.25fr) minmax(0, 1fr); align-content: start; gap: 7px 10px; overflow: hidden; }
+  .dock.hall-dock .dock-in > * { grid-column: 2; }
+  .dock.hall-dock .dock-in > .boards, .dock.hall-dock .dock-in > .tiles { grid-column: 1; grid-row: 1 / -1; align-self: start; max-height: calc(100dvh - var(--st) - var(--sb) - 68px); margin-bottom: 0; }
+  .dock.hall-dock .tiles { height: calc(100dvh - var(--st) - var(--sb) - 72px); }
+  .dock.hall-dock .tiles button { font-size: 13px; }
+  .dock.hall-dock .boards.n1 { grid-template-columns: minmax(0, 236px); }
+  .dock.hall-dock .boards.n2, .dock.hall-dock .boards.n3, .dock.hall-dock .boards.n4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+  .dock.hall-dock .crew { grid-template-columns: 1fr 1fr; gap: 4px; }
+  .dock.hall-dock .friend { min-height: 0; padding-block: 2px; }
+  .dock.hall-dock .segment button { min-height: 34px; }
+  .dock.hall-dock .row { flex-wrap: wrap; gap: 7px; }
+  .dock.hall-dock .btn { flex: 1 1 auto; min-width: 0; min-height: 42px; padding-inline: 8px; font-size: 1rem; }
+  .dock.hall-dock .lucky { flex-wrap: wrap; gap: 5px; }
+  .dock.hall-dock .lucky > span { flex: 1 0 100%; }
+  .dock.hall-dock .lucky .btn { flex: 1 0 36px; min-height: 40px; }
+  .pics.big .cell { aspect-ratio: .73; }
+}
+@keyframes slide-side { from { transform: translateX(60px); opacity: 0; } }

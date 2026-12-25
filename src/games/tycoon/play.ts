@@ -84,7 +84,9 @@ export class Tycoon extends Duel {
   private view(ms = 0) {
     if (!this.p) return;
     const { hw, hd, wide } = this.p, x = hw + 0.13;
-    this.ctx.stage.view({ pitch: wide ? 52 : 57, fov: 30, align: 0.15, pad: 0.01, see: [[-x, 0, hd + 0.14], [x, 0, hd + 0.14], [-x, 0, -hd - 0.1], [x, 0, -hd - 0.1], ...this.seats.map(s => [s.x, 1.04, s.z] as [number, number, number])] }, ms);
+    // The taller the phone, the steeper the look: the board then fills the height between the bars.
+    const { width, height } = this.ctx.stage, steep = Math.min(63, Math.max(57, 57 + ((height - 262) / width - 1.25) * 17));
+    this.ctx.stage.view({ pitch: wide ? 52 : steep, fov: 30, align: 0.15, pad: 0.01, see: [[-x, 0, hd + 0.14], [x, 0, hd + 0.14], [-x, 0, -hd - 0.1], [x, 0, -hd - 0.1], ...this.seats.map(s => [s.x, 1.04, s.z] as [number, number, number])] }, ms);
   }
 
   private middle() {
@@ -127,7 +129,7 @@ export class Tycoon extends Duel {
     this.seats = mates.map((_, k) => ({ x: mates.length === 1 ? 0 : mates.length === 2 ? (k * 2 - 1) * gap * 0.62 : (k - 1) * gap, z: -p.hd - 0.62 }));
     for (const [w, h] of this.hosts) {
       const k = mates.indexOf(w); h.visible = k >= 0; if (k < 0) continue;
-      const { x, z } = this.seats[k]; h.sit({ x, z, size: 1.52, sink: 0.48, lean: 14, turn: -x * 9, bubble: [x > 0.2 ? -0.42 : 0.42, 1.13] }); h.actor.settle();
+      const { x, z } = this.seats[k]; h.sit({ x, z, size: 1.52, sink: 0.48, lean: 14, turn: -x * 9, bubble: [x > 0.2 ? -0.36 : 0.36, 1.13] }); h.actor.settle();
     }
     this.host = this.hosts.get(who[1])!;
     this.twice?.remove(); this.twice = labels.add(scope, new THREE.Vector3(), 'x2'); this.twice.set('×2');
@@ -207,7 +209,7 @@ export class Tycoon extends Duel {
   }
   /** A decision ends the waiting; building and the like leaves the sheets open. */
   do(f: (g: Harbor) => void, stay = false) {
-    if (!stay) { this.ask.value = ''; this.free.value = false; this.phase.value = 'busy'; this.page.value = null; this.queue.length = 0; }
+    if (!stay) { if (this.h.phase === 'bid') this.note.value = ''; this.ask.value = ''; this.free.value = false; this.phase.value = 'busy'; this.page.value = null; this.queue.length = 0; }
     if (this.reply) this.reply(f); else if (stay && this.free.peek()) this.queue.push(f);
   }
   rollNow() { if (this.ask.peek() !== 'roll') return; this.do(g => void roll(g, this.rng)); }

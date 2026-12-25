@@ -11,7 +11,7 @@
 .rum .icon-btn { flex: none; }
 .rum .btn { flex: 1 1 0; padding-inline: 10px; }
 .rum .btn.aqua { flex-grow: 1.15; }
-@media (max-width: 399px) { .rum .btn.big { font-size: 1.0625rem; padding-inline: 6px; } .rum .btn .ico { display: none; } .rum .btn .mini-card { margin-left: 5px; } }
+@media (max-width: 399px), (orientation: landscape) and (max-height: 500px) { .rum .btn.big { font-size: 1.0625rem; padding-inline: 6px; } .rum .btn .ico { display: none; } .rum .btn .mini-card { margin-left: 5px; } }
 
 /* Solitaire: one row, time and moves in the middle. */
 .sol-facts { flex: 1 1 auto; align-content: center; min-width: 0; display: grid; justify-items: center; line-height: 1.15; }
@@ -62,7 +62,7 @@
 .pip-row { display: flex; gap: 3px; } .pip-row .pips { width: 24px; height: 24px; }
 .throws { display: inline-flex; gap: 5px; margin-left: 9px; vertical-align: middle; } .throws i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; opacity: .6; } .throws i.on { background: currentColor; opacity: 1; }
 .fd-act { flex-wrap: nowrap; } .fd-act .btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; }
-@media (max-width: 399px) { .fd-row { font-size: .9375rem; padding-left: 6px; gap: 5px; } .fd-row .v { width: 31px; } .pips { width: 19px; height: 19px; } .fd-act .btn.big { font-size: 1.0625rem; } }
+@media (max-width: 399px), (orientation: landscape) and (max-height: 500px) { .fd-row { font-size: .9375rem; padding-left: 6px; gap: 5px; } .fd-row .v { width: 31px; } .pips { width: 19px; height: 19px; } .fd-act .btn.big { font-size: 1.0625rem; } }
 @media (min-width: 900px) {
   .fd-dock { --edge: right; left: auto; right: calc(var(--sr) + 18px); top: auto; bottom: calc(var(--sb) + 18px); width: min(42vw, 540px); }
   .fd-dock .dock-in { width: 100%; max-width: none; flex-flow: column nowrap; align-items: stretch; gap: 12px; padding: 14px; }
@@ -91,7 +91,7 @@
 .pearl { width: 20px; height: 20px; }
 .pd-act .btn { flex: 1; padding-inline: 10px; white-space: nowrap; }
 @media (min-width: 900px) { .pd-dock .pd-top { min-width: 430px; flex: 1; } .pd-dock .pd-act { flex: none; } .pd-act .btn { min-width: 176px; } }
-@media (max-width: 380px) { .pd-top { gap: 6px; } .pd-side { gap: 5px; padding-inline: 3px 6px; } .pd-side.his { padding-inline: 6px 3px; } .pd-side .face { width: 34px !important; height: 34px !important; } .pd-side > div { column-gap: 5px; } }
+@media (max-width: 380px), (orientation: landscape) and (max-height: 500px) { .pd-top { gap: 6px; } .pd-side { gap: 5px; padding-inline: 3px 6px; } .pd-side.his { padding-inline: 6px 3px; } .pd-side .face { width: 34px !important; height: 34px !important; } .pd-side > div { column-gap: 5px; } }
 
 /* Games for two */
 .duel-line { display: flex; align-items: center; gap: 8px; }
@@ -113,8 +113,8 @@
 .pd-top.trio .pd-side > div { grid-template-columns: 1fr; }
 .pd-top.trio .pd-side span { line-height: 1.15; }
 .pd-top.trio .pd-side b { font-size: 1.0625rem; }
-@media (max-width: 520px) { .pd-top.trio .face { width: 32px !important; height: 32px !important; } .duel-line:has(.trio) { gap: 4px; } }
-@media (max-width: 380px) { .pd-top.trio .pd-side { gap: 3px; padding-right: 2px; } .pd-top.trio .pd-side b { font-size: .8125rem; } .pd-top.trio .face { width: 28px !important; height: 28px !important; } .pd-top.trio .dot { left: 20px; } }
+@media (max-width: 520px), (orientation: landscape) and (max-height: 500px) { .pd-top.trio .face { width: 32px !important; height: 32px !important; } .duel-line:has(.trio) { gap: 4px; } }
+@media (max-width: 380px), (orientation: landscape) and (max-height: 500px) { .pd-top.trio .pd-side { gap: 3px; padding-right: 2px; } .pd-top.trio .pd-side b { font-size: .8125rem; } .pd-top.trio .face { width: 28px !important; height: 28px !important; } .pd-top.trio .dot { left: 20px; } }
 .my-points { flex: none; display: grid; place-items: center; min-width: 54px; font-size: .8125rem; line-height: 1.05; color: var(--soft); }
 .my-points b { font-size: 1.5rem; line-height: 1; color: var(--gold-1); font-variant-numeric: tabular-nums; }
 
@@ -126,7 +126,7 @@
 .fl-left .balls { display: flex; gap: 4px; margin-left: 5px; padding-left: 11px; border-left: 1px solid var(--line); }
 .fl-left .balls i { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff3c4, #e8a53a 55%, #8a5312); }
 .fl-left .balls i.off { background: none; box-shadow: inset 0 0 0 1.5px rgba(255, 236, 190, .3); }
-@media (max-width: 400px) { .fl-left { gap: 7px; } .fl-left svg { height: 16px; } .fl-left .balls { gap: 3px; margin-left: 2px; padding-left: 8px; } .fl-left .balls i { width: 9px; height: 9px; } }
+@media (max-width: 400px), (orientation: landscape) and (max-height: 500px) { .fl-left { gap: 7px; } .fl-left svg { height: 16px; } .fl-left .balls { gap: 3px; margin-left: 2px; padding-left: 8px; } .fl-left .balls i { width: 9px; height: 9px; } }
 .fl-special .btn { flex: 1 1 0; min-height: 44px; padding-inline: 6px; gap: 7px; font-size: .9375rem; }
 .fl-special .btn svg { width: 21px; height: 21px; flex: none; }
 .lbl.total.sonar { background: rgba(4, 30, 40, .82); color: #9ffff2; border-color: #6ff2e0; min-width: 26px; padding: 1px 7px; }
@@ -151,8 +151,8 @@
 .die-btn:disabled { opacity: .85; }
 .die-btn.used { opacity: .26; transform: scale(.82); }
 @media (min-width: 900px) { .race-act { flex: none; min-width: 230px; } .duel .duel-line:has(.racers) { min-width: 560px; } }
-@media (max-width: 460px) { .racers { gap: 3px; } .racer { gap: 5px; padding: 3px 3px 3px 3px; } .racer .face { width: 32px !important; height: 32px !important; } }
-@media (max-width: 380px) { .racer { gap: 4px; padding: 3px 1px 3px 3px; } .racer u { width: 6.5px; height: 6.5px; border-width: 1.2px; } .racer i { gap: 1.5px; } .racer .face { width: 28px !important; height: 28px !important; } }
+@media (max-width: 460px), (orientation: landscape) and (max-height: 500px) { .racers { gap: 3px; } .racer { gap: 5px; padding: 3px 3px 3px 3px; } .racer .face { width: 32px !important; height: 32px !important; } }
+@media (max-width: 380px), (orientation: landscape) and (max-height: 500px) { .racer { gap: 4px; padding: 3px 1px 3px 3px; } .racer u { width: 6.5px; height: 6.5px; border-width: 1.2px; } .racer i { gap: 1.5px; } .racer .face { width: 28px !important; height: 28px !important; } }
 
 /* Harbor Tycoon: coins of everybody, one row of buttons, and paper cards over the water. */
 .sailor > div { gap: 1px; } .sailor b { font-size: 1.0625rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gold-1); } .sailor.out { opacity: .4; }
@@ -183,5 +183,5 @@
 .ty-pick.on { border-color: var(--gold); background: linear-gradient(90deg, var(--c) 6px, color-mix(in srgb, var(--c) 42%, #0b1030) 6px); } .ty-pick:disabled { opacity: .4; }
 .ty-cash { flex-wrap: wrap; margin-top: 10px; } .ty-cash > span { flex: 1 0 100%; } .ty-cash input { width: 100%; }
 @media (min-width: 900px) { .ty-act { flex: none; min-width: 400px; } .ty-float { width: clamp(250px, 46%, 300px); } }
-@media (max-width: 460px) { .sailor b { font-size: 1rem; } .ty-act { gap: 6px; } .ty-act .btn { padding-inline: 11px; } }
-@media (max-width: 380px) { .racer.sailor { gap: 3px; padding: 2px; } .sailor span { display: none; } .sailor b { font-size: .875rem; letter-spacing: -.01em; } .racer.sailor .face { width: 25px !important; height: 25px !important; } .ty-act .btn { padding-inline: 8px; font-size: .9375rem; } .ty-works .btn { padding-inline: 7px; font-size: .875rem; } .ty-two { gap: 8px; } }
+@media (max-width: 460px), (orientation: landscape) and (max-height: 500px) { .sailor b { font-size: 1rem; } .ty-act { gap: 6px; } .ty-act .btn { padding-inline: 11px; } }
+@media (max-width: 380px), (orientation: landscape) and (max-height: 500px) { .racer.sailor { gap: 3px; padding: 2px; } .sailor span { display: none; } .sailor b { font-size: .875rem; letter-spacing: -.01em; } .racer.sailor .face { width: 25px !important; height: 25px !important; } .ty-act .btn { padding-inline: 8px; font-size: .9375rem; } .ty-works .btn { padding-inline: 7px; font-size: .875rem; } .ty-two { gap: 8px; } }
