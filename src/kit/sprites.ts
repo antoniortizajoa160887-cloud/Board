@@ -1,5 +1,6 @@
 /** Many flat pictures from one sheet, drawn in one go: slot symbols, bubbles, bricks, sparkles. */
 import * as THREE from 'three';
+import { ADD } from './lights';
 import { picture } from '../engine/assets';
 import { canvas, type G } from './paint';
 
@@ -97,7 +98,7 @@ export class Sprites extends THREE.Mesh<THREE.InstancedBufferGeometry, THREE.Sha
     const at = attr('iPos'), size = attr('iSize'), cells = attr('iCell');
     super(g, new THREE.ShaderMaterial({
       uniforms: { map: { value: sheet.texture } }, vertexShader: VERTEX, fragmentShader: FRAGMENT,
-      transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
+      transparent: true, depthWrite: false, ...(glow ? ADD : {}),
     }));
     this.at = at; this.size = size; this.cells = cells;
     this.frustumCulled = false;

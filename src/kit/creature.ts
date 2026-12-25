@@ -9,7 +9,7 @@ const MOVES = {
   crab: 'float leg = smoothstep(.02, -.2, position.y) * step(.12, abs(position.x)); transformed.y += max(0., sin(uTime * 15. + position.x * 11. + position.z * 9.)) * .07 * leg * uLife;',
   octo: 'float low = max(0., .02 - position.y); transformed.x += sin(uTime * 2.6 + position.z * 9. + position.x * 4.) * low * .34 * uLife; transformed.y += sin(uTime * 3.2 + position.x * 9.) * low * .2 * uLife;',
   bot: 'transformed.y += abs(sin(uTime * 8.)) * .015 * uLife;',
-  turtle: '',
+  turtle: 'float fin = smoothstep(.2, .46, abs(position.x)), beat = sin(uTime * 7.); transformed.y += fin * beat * .15 * uLife; transformed.z -= fin * abs(beat) * .08 * uLife;',
 } as const;
 type Kind = keyof typeof MOVES;
 

@@ -1,5 +1,6 @@
 /** Soft points of fire, smoke, spray and light that fly, grow and fade: one draw for all of them. */
 import * as THREE from 'three';
+import { ADD } from './lights';
 
 export interface Puff { at: THREE.Vector3; go?: THREE.Vector3; color: string; size: number; /** Size at the end, compared with the start. */ grow?: number; ms: number; alpha?: number; /** Falls (or rises when negative). */ fall?: number; drag?: number }
 interface Live { x: number; y: number; z: number; vx: number; vy: number; vz: number; c: THREE.Color; size: number; grow: number; ms: number; t: number; alpha: number; fall: number; drag: number }
@@ -13,7 +14,7 @@ export class Burst extends THREE.Points<THREE.BufferGeometry, THREE.ShaderMateri
     const g = new THREE.BufferGeometry();
     for (const [k, n] of [['position', 3], ['aColor', 4], ['aSize', 1]] as const) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(most * n), n).setUsage(THREE.DynamicDrawUsage));
     super(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { uPx: { value: 500 } },
+      transparent: true, depthWrite: false, ...(glow ? ADD : {}), uniforms: { uPx: { value: 500 } },
       vertexShader: 'attribute vec4 aColor; attribute float aSize; varying vec4 vC; uniform float uPx; void main() { vC = aColor; vec4 p = modelViewMatrix * vec4(position, 1.); gl_PointSize = aSize * uPx / -p.z; gl_Position = projectionMatrix * p; }',
       fragmentShader: `varying vec4 vC; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = ${glow ? 'pow(max(0., 1. - d), 1.6)' : 'smoothstep(1., .35, d)'}; gl_FragColor = vec4(vC.rgb, vC.a * a); }`,
     }));

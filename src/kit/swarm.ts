@@ -10,7 +10,9 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler()
 
 /** Lets a material read the picture cell and glow of each thing. */
 function patch(m: THREE.Material, cols: number, rows: number) {
-  m.onBeforeCompile = shader => {
+  const before = m.onBeforeCompile, was = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    before.call(m, shader, renderer);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aCell; attribute float aGlow; varying float vGlow;')
       .replace('#include <uv_vertex>', `#include <uv_vertex>
@@ -26,7 +28,7 @@ function patch(m: THREE.Material, cols: number, rows: number) {
       ? shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;')
       : shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1. + vGlow;');
   };
-  m.customProgramCacheKey = () => `swarm-${cols}x${rows}`;
+  m.customProgramCacheKey = () => `swarm-${cols}x${rows}-${was}`;
   return m;
 }
 

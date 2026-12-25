@@ -113,6 +113,7 @@ export const GAMES: GameDef[] = [
   { id: 'blocks', room: 'arcade', scene: 'reef', name: ['Reef Blocks', 'Bloques del Arrecife'], tag: ['Fill the rows before the tank is full', 'Llena filas antes de que se llene el tanque'], load: () => import('./blocks') },
   { id: 'maze', room: 'arcade', name: ['Pearl Garden', 'Jardín de Perlas'], tag: ['Swim the hedges, puff up against jellyfish', 'Nada entre setos e ínflate ante las medusas'], load: () => import('./maze') },
   { id: 'breaker', room: 'arcade', name: ['Glass Breaker', 'Rompecristales'], tag: ['Smash the glass wall with a ball of fire', 'Rompe el muro de cristal con una bola de fuego'], load: () => import('./breaker') },
+  { id: 'bubbles', room: 'arcade', name: ['Bubble Arch', 'Arco de Burbujas'], tag: ['Burst the glass and free the baby turtles', 'Revienta el cristal y libera a las tortuguitas'], load: () => import('./bubbles') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

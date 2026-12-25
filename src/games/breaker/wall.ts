@@ -1,10 +1,10 @@
 /** The picture of Glass Breaker: a wall of bevelled glass in a golden frame, burning balls, shards, medallions. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { picture } from '../../engine/assets';
 import { Creature } from '../../kit/creature';
-import { Lights } from '../../kit/lights';
+import { Lights, Sparks } from '../../kit/lights';
 import { canvas, mix, paint, type G } from '../../kit/paint';
+import { viewOf, windowPane } from '../../kit/pane';
 import { bunch, lacquer, satin } from '../../kit/shapes';
 import { Stand } from '../../kit/stand';
 import { Swarm } from '../../kit/swarm';
@@ -109,28 +109,6 @@ function medal(g: G, p: Power, s: number) {
 const medals = () => paint(480, 480, g => POWERS.forEach((p, i) => { g.save(); g.translate((i % 3) * 160, Math.floor(i / 3) * 160); g.fillStyle = '#d9a045'; g.fillRect(0, 0, 160, 160); medal(g, p, 160); g.restore(); }), { mip: true });
 export const medalUrl = (p: Power) => url(`m${p}`, g => medal(g, p, 96));
 
-// ---- the window behind the wall --------------------------------------------------------------------
-
-/** The painted worlds outside the window: picture, middle of the piece that shows, light of the night over it. */
-const VIEWS: [string, number, string, string][] = [
-  ['worlds/lagoon.webp', 1330, '#8f7fdc', '#0d0a44'], ['worlds/cave.webp', 1120, '#d6d0ff', '#0a0830'], ['worlds/palace.webp', 560, '#b079cc', '#1e0a40'],
-  ['worlds/storm.webp', 1010, '#d8e2ff', '#050f2c'], ['rooms/reef.webp', 800, '#b4bcf4', '#06123c'], ['rooms/sea.webp', 800, '#ab96e4', '#0a0a38'],
-];
-const viewOf = (level: number) => VIEWS[Math.floor((level - 1) / 3) % VIEWS.length];
-async function windowPane(level: number) {
-  const [path, x, light, dark] = viewOf(level), img = await picture(path);
-  return paint(500, 850, (g, w, h) => {
-    const ih = img.naturalHeight, iw = (ih * w) / h; g.drawImage(img, Math.max(0, Math.min(img.naturalWidth - iw, x - iw / 2)), 0, iw, ih, 0, 0, w, h);
-    g.globalCompositeOperation = 'multiply'; g.fillStyle = light; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
-    const low = g.createLinearGradient(0, 0, 0, h); low.addColorStop(0, `${dark}a0`); low.addColorStop(0.35, `${dark}48`); low.addColorStop(0.7, `${dark}60`); low.addColorStop(1, `${dark}c8`); g.fillStyle = low; g.fillRect(0, 0, w, h);
-    // The golden rays of the window frame.
-    g.strokeStyle = 'rgba(255,206,120,.2)'; g.lineWidth = 3;
-    for (let k = 0; k <= 12; k++) { const a = Math.PI + (k * Math.PI) / 12; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 130, h * 0.36 + Math.sin(a) * 130); g.lineTo(w / 2 + Math.cos(a) * 560, h * 0.36 + Math.sin(a) * 560); g.stroke(); }
-    for (const r of [130, 230]) { g.beginPath(); g.moveTo(w / 2 - r, h); g.lineTo(w / 2 - r, h * 0.36); g.arc(w / 2, h * 0.36, r, Math.PI, 0); g.lineTo(w / 2 + r, h); g.stroke(); }
-    const shade = g.createLinearGradient(0, 0, w, 0); for (const [k, a] of [[0, 0.6], [0.12, 0.08], [0.88, 0.08], [1, 0.6]]) shade.addColorStop(k, `rgba(2,2,20,${a})`); g.fillStyle = shade; g.fillRect(0, 0, w, h);
-  });
-}
-
 const lava = () => paint(256, 128, (g, w, h) => {
   g.fillStyle = '#b52a05'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 70; i++) { const x = (i * 71) % w, y = (i * 43) % h, r = 10 + ((i * 29) % 22); for (const o of [0, w, -w]) { const q = g.createRadialGradient(x + o, y, 0, x + o, y, r); q.addColorStop(0, i % 3 ? 'rgba(255,140,30,.6)' : 'rgba(255,240,150,.75)'); q.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = q; g.fillRect(x + o - r, y - r, r * 2, r * 2); } }
@@ -167,7 +145,6 @@ class Paddle extends THREE.Group {
 // ---- everything together --------------------------------------------------------------------------
 
 interface Shard { x: number; y: number; z: number; vx: number; vy: number; vz: number; rx: number; rz: number; vr: number; s: number; t: number; cell: number }
-interface Spark { x: number; y: number; vx: number; vy: number; t: number; life: number; s: number; color: string; kind: 'dot' | 'ring' | 'star' }
 
 export class WallView extends THREE.Group {
   readonly stand: Stand;
@@ -180,7 +157,7 @@ export class WallView extends THREE.Group {
   private readonly net: THREE.Mesh;
   private readonly lamp = new THREE.PointLight('#ff9a3c', 2.6, 3.4, 1.6);
   private readonly shards: Shard[] = [];
-  private readonly sparks: Spark[] = [];
+  private readonly sparks = new Sparks();
   private readonly glow = new Map<number, number>();
   private readonly tails = new Map<number, { x: number; y: number }[]>();
   private outside = '';
@@ -190,7 +167,7 @@ export class WallView extends THREE.Group {
 
   constructor(private readonly jellies: Creature[], back: THREE.Texture) {
     super();
-    this.stand = new Stand({ w: FW, h: FH, d: 0.56, tint: '#3b1470', lamp: '#ffb45a', top: 'beam', back });
+    this.stand = new Stand({ w: FW, h: FH, d: 0.56, tint: '#3b1470', lamp: '#ffb45a', top: 'beam', back }); (this.stand.pane!.material as THREE.MeshBasicMaterial).color.setScalar(1.4);
     const map = tiles();
     this.tiles = new Swarm(new RoundedBoxGeometry(U * 0.97, U * 0.97, U * 0.62, 2, U * 0.05), new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.4, roughness: 0.14, metalness: 0.05 }), 96, 6, 5);
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.42, 0, 0.55, -0.3, 0, 0.05, 0.6, 0], 3)); tri.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); tri.setAttribute('uv', new THREE.Float32BufferAttribute([0.2, 0.25, 0.8, 0.3, 0.5, 0.92], 2));
@@ -222,8 +199,8 @@ export class WallView extends THREE.Group {
     for (let i = 0; i < n && this.shards.length < 250; i++) { const a = Math.random() * 6.3, v = 0.8 + Math.random() * 2.2; this.shards.push({ x: px(x) + Math.cos(a) * U * 0.25, y: py(y) + Math.sin(a) * U * 0.25, z: 0.12, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1, vz: 0.6 + Math.random() * 2.4, rx: Math.random() * 6, rz: Math.random() * 6, vr: (Math.random() - 0.5) * 16, s: U * (0.24 + Math.random() * 0.34), t: 0, cell: hue }); }
     this.spray(x, y, HUES[hue] ?? '#ffd27a', 3);
   }
-  spray(x: number, y: number, color: string, n: number, speed = 2.6) { for (let i = 0; i < n && this.sparks.length < 160; i++) { const a = Math.random() * 6.3, v = speed * (0.3 + Math.random() * 0.8); this.sparks.push({ x: px(x), y: py(y), vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.35 + Math.random() * 0.3, s: 0.1 + Math.random() * 0.1, color, kind: i % 3 ? 'dot' : 'star' }); } }
-  ring(x: number, y: number, color: string, size = 1) { this.sparks.push({ x: px(x), y: py(y), vx: 0, vy: 0, t: 0, life: 0.38, s: size, color, kind: 'ring' }); }
+  spray(x: number, y: number, color: string, n: number, speed = 2.6) { this.sparks.spray(px(x), py(y), color, n, speed); }
+  ring(x: number, y: number, color: string, size = 1) { this.sparks.ring(px(x), py(y), color, size); }
   boom(x: number, y: number) { this.ring(x, y, '#ffb347', 2.2); this.ring(x, y, '#ff5a2a', 1.4); this.spray(x, y, '#ffcf6a', 14, 4.4); this.heat = 1; }
 
   draw(h: Hall, dt: number, waiting: boolean) {
@@ -248,11 +225,7 @@ export class WallView extends THREE.Group {
       this.bits.put(b.cell, b.x, b.y, b.z, { s: b.s * Math.min(1, (1.25 - b.t) * 3), rx: b.rx, rz: b.rz });
     }
     this.bits.done();
-    for (let i = this.sparks.length - 1; i >= 0; i--) {
-      const p = this.sparks[i]; p.t += dt; const k = p.t / p.life; if (k >= 1) { this.sparks.splice(i, 1); continue; }
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 2.4 * dt; p.vy *= 1 - 2.4 * dt;
-      if (p.kind === 'ring') lights.ring(p.x, p.y, 0.3, p.s * (0.25 + 0.75 * (1 - (1 - k) ** 2)), p.color, (1 - k) * 0.9); else if (p.kind === 'star') lights.star(p.x, p.y, 0.32, p.s * 3.2 * (1 - k * 0.5), p.color, 1 - k, p.t * 5); else lights.dot(p.x, p.y, 0.32, p.s * 2, p.color, 1 - k);
-    }
+    this.sparks.draw(lights, dt);
     // The balls with their tails of fire.
     const fire = h.has('fire'), slow = h.has('slow'), body = fire ? ['#fff3c0', '#ffb020', '#ff4a08', '#8a1200'] : slow ? ['#e6fbff', '#58d8ff', '#2a6cff', '#0a1a80'] : ['#fff2c4', '#ffc04a', '#ff7a1c', '#7a2400'], big = fire ? 1.75 : 1;
     this.balls.begin(); const seen = new Set<number>(); let first = true;
