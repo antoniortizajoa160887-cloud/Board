@@ -36,7 +36,7 @@
 .past { position: absolute; left: 0; right: 0; top: calc(var(--st) + 58px); height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 10px; pointer-events: none; transition: opacity .12s; }
 .past.dim { opacity: 0; }
 .no { min-width: 30px; height: 28px; padding: 0 5px; border-radius: 9px; display: grid; place-content: center; font-style: normal; font-weight: 700; font-size: 1rem; color: #fff; background: #1b1826; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
-.no.red { background: #c3202f; } .no.green { background: #0d8a55; }
+.no.red { background: #c3202f; } .no.green { background: #0d8a55; } .no.navy { background: #2a3a96; } .no.gold { background: var(--gold-fill); color: var(--ink); }
 .no.new { animation: pop .4s; box-shadow: 0 0 0 2px var(--gold); }
 .no:nth-child(n + 7) { opacity: .62; }
 .aim { position: absolute; left: 50%; top: calc(var(--st) + 58px); translate: -50% 0; pointer-events: none; display: flex; align-items: baseline; gap: 9px; margin: 0; padding: 4px 16px 6px; border-radius: 17px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); font-size: 1rem; color: #e8e9fb; white-space: nowrap; }

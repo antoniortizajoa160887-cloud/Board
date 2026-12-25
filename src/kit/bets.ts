@@ -59,7 +59,7 @@ export class Bets {
 
   /** From now on the chips are in play: leaving the game leaves them on the table. */
   lock() { this.open = false; this.log = []; setPref('table', 0); }
-  unlock() { this.open = true; }
+  unlock() { this.open = true; setPref('table', this.total.peek()); }
 
   private draw(id: string) {
     const n = this.placed.peek().get(id) ?? 0, at = this.o.spot(id);
@@ -82,6 +82,9 @@ export class Bets {
       t.set(num(n));
     }
   }
+
+  /** Draws every bet at its place again, after the table changed its shape. */
+  refresh() { for (const id of this.ids()) this.draw(id); }
 
   /** Puts chips from the player's pile on a bet. */
   add(id: string, amount: number, quiet = false): boolean {
@@ -121,13 +124,13 @@ export class Bets {
     sfx('chip');
   }
 
-  /** Takes every bet back before the round starts. */
-  clear() {
-    const sum = this.total.peek();
+  /** Takes the bets back before the round starts, all but those that have to stay. */
+  clear(stays?: (id: string) => boolean) {
+    const ids = this.ids().filter(id => !stays?.(id)), sum = ids.reduce((a, id) => a + this.get(id), 0);
     if (!sum) return;
     addChips(sum);
     this.log = [];
-    for (const id of this.ids()) { this.write(id, 0); this.leave(id, this.o.hand); }
+    for (const id of ids) { this.write(id, 0); this.leave(id, this.o.hand); }
     sfx('chips');
   }
 
@@ -151,24 +154,37 @@ export class Bets {
   /** Changes a stake that stays on the table (double down). The chips were already paid for. */
   raise(id: string, by: number) { this.write(id, (this.placed.peek().get(id) ?? 0) + by); this.draw(id); }
 
+  /** The bet wins and stays down: only the profit goes home. */
+  async pay(id: string, profit: number, delay = 0) {
+    if (profit > 0) await this.bring(id, profit, delay);
+    addChips(profit);
+    await this.gains.get(id)?.();
+  }
+  private readonly gains = new Map<string, () => Promise<void>>();
+  /** The house puts a profit beside a bet. `gains` takes it home. */
+  private async bring(id: string, profit: number, delay: number) {
+    const at = this.o.spot(id), sc = this.o.scale ?? 1, gain = new ChipStack(profit, this.o.high ?? 10), { scope } = this.ctx;
+    gain.scale.setScalar(sc);
+    gain.position.set(this.o.house.x, 0.05, this.o.house.z);
+    this.ctx.root.add(gain);
+    this.gains.set(id, async () => {
+      this.gains.delete(id);
+      await slideChips(scope, gain, { x: this.o.hand.x + 0.2, z: this.o.hand.z }, 460, { sound: null });
+      gain.removeFromParent();
+      sfx('chip');
+    });
+    await slideChips(scope, gain, { x: at.x + 0.42 * sc, z: at.z - 0.05, y: at.y ?? 0 }, 440, { delay, sound: 'chips' });
+    await scope.wait(430);
+  }
+
   /** The bet comes back (`profit` 0) or wins: the house puts the profit beside it, then all of it goes home. */
   async win(id: string, profit: number, delay = 0) {
-    const stake = this.placed.peek().get(id) ?? 0, at = this.o.spot(id), sc = this.o.scale ?? 1;
-    let gain: ChipStack | null = null;
-    if (profit > 0) {
-      gain = new ChipStack(profit, this.o.high ?? 10);
-      gain.scale.setScalar(sc);
-      gain.position.set(this.o.house.x, 0.05, this.o.house.z);
-      this.ctx.root.add(gain);
-      await slideChips(this.ctx.scope, gain, { x: at.x + 0.42 * sc, z: at.z - 0.05, y: at.y ?? 0 }, 440, { delay, sound: 'chips' });
-      await this.ctx.scope.wait(430);
-    } else if (delay) await this.ctx.scope.wait(delay);
+    const stake = this.placed.peek().get(id) ?? 0;
+    if (profit > 0) await this.bring(id, profit, delay); else if (delay) await this.ctx.scope.wait(delay);
     this.write(id, 0);
     addChips(stake + profit);
     const home = this.leave(id, this.o.hand);
-    if (gain) await slideChips(this.ctx.scope, gain, { x: this.o.hand.x + 0.2, z: this.o.hand.z }, 460, { sound: null });
+    if (profit > 0) await this.gains.get(id)?.(); else home.then(() => sfx('chip'));
     await home;
-    gain?.removeFromParent();
-    sfx('chip');
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bacPayout, bankerDraws, playCoup, total } from '../src/rules/baccarat';
+import { bacPayout, bacProfit, bankerDraws, playCoup, total } from '../src/rules/baccarat';
 import { shuffledDeck, type Card } from '../src/rules/cards';
-import { roll, type CrapsState } from '../src/rules/craps';
+import { diceFate, roll, type CrapsState, type DiceBet } from '../src/rules/craps';
 import { makeRng, randInt } from '../src/rules/rng';
 
 const c = (rank: number): Card => ({ rank, suit: 'S' });
@@ -90,5 +90,54 @@ describe('craps', () => {
     const rtp = back / (games * 10);
     expect(rtp).toBeGreaterThan(0.98);
     expect(rtp).toBeLessThan(0.992);
+  });
+});
+
+describe('new bets', () => {
+  it('pays a pair only for the first two cards', () => {
+    const coup = { player: [c(5), { rank: 5, suit: 'H' } as Card], banker: [c(2), c(3), c(3)], winner: 'banker' as const, natural: false };
+    expect(bacProfit('playerPair', 100, coup)).toBe(1100);
+    expect(bacProfit('bankerPair', 100, coup)).toBe(null);
+    expect(bacProfit('banker', 100, coup)).toBe(95);
+    expect(bacProfit('player', 100, coup)).toBe(null);
+    expect(bacProfit('player', 100, { ...coup, winner: 'tie' })).toBe(0);
+    expect(bacProfit('tie', 100, { ...coup, winner: 'tie' })).toBe(800);
+  });
+  it('keeps a place bet down when it wins and takes it on a seven', () => {
+    const s: CrapsState = { point: 8, bets: { place6: 60, place4: 50 } };
+    expect(roll(s, 3, 3).returned).toEqual({ place6: 70 });
+    expect(s.bets).toEqual({ place6: 60, place4: 50 });
+    expect(roll(s, 1, 3).returned).toEqual({ place4: 90 });
+    expect(roll(s, 3, 4).lost.sort()).toEqual(['place4', 'place6']);
+    expect(s.bets).toEqual({});
+  });
+  it('lets place bets rest while there is no point', () => {
+    const s: CrapsState = { point: null, bets: { place6: 60 } };
+    roll(s, 3, 4);
+    expect(s.bets).toEqual({ place6: 60 });
+  });
+  it('decides hardways', () => {
+    expect(diceFate('hard8', 10, null, 4, 4)).toBe(90);
+    expect(diceFate('hard8', 10, 6, 5, 3)).toBe(null);
+    expect(diceFate('hard10', 10, 6, 5, 5)).toBe(70);
+    expect(diceFate('hard10', 10, 6, 3, 4)).toBe(null);
+    expect(diceFate('hard10', 10, 6, 3, 3)).toBe(undefined);
+  });
+  it('has a house edge on every bet but the odds', () => {
+    // Expected result of a bet that is played until it is decided, with the point fixed where one is needed.
+    const edge = (bet: DiceBet, point: number | null) => {
+      let sum = 0, decided = 0;
+      for (let a = 1; a < 7; a++) for (let b = 1; b < 7; b++) {
+        const f = diceFate(bet, 6000, point, a, b);
+        if (f === undefined) continue;
+        decided++; sum += f === null ? -6000 : typeof f === 'object' ? f.pays : f;
+      }
+      return sum / decided / 6000;
+    };
+    for (const b of ['field', 'any7', 'anyCraps', 'hard4', 'hard6', 'hard8', 'hard10', 'place4', 'place5', 'place6', 'place8', 'place9', 'place10'] as const) {
+      expect(edge(b, 5)).toBeLessThan(0);
+      expect(edge(b, 5)).toBeGreaterThan(-0.17);
+    }
+    for (const n of [4, 5, 6, 8, 9, 10]) expect(edge('odds', n)).toBeCloseTo(0, 9);
   });
 });

@@ -1,5 +1,6 @@
 /** Felt tables with padded rails, gold trims and printed cloth. */
 import * as THREE from 'three';
+import { shared } from '../engine/stage';
 import { profile } from '../state/save';
 import { bounds, clothTile, goldMetal, grow, leather, sheet, sweep, wood, type P2 } from './shapes';
 import { gold, paint, type G } from './paint';
@@ -33,6 +34,8 @@ export interface TableOptions {
   rail?: string;
   /** Rail width; 0 leaves it out. */
   railWidth?: number;
+  /** Height of a padded wall between the cloth and the rail, for tables that dice are thrown on. */
+  wall?: number;
   /** Picture points per world unit. */
   detail?: number;
 }
@@ -47,9 +50,10 @@ export class Table extends THREE.Group {
     this.cloth = new THREE.Mesh(sheet(o.shape), new THREE.MeshStandardMaterial({ map: this.draw(), roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }));
     this.cloth.receiveShadow = true;
     this.add(this.cloth);
-    const rw = o.railWidth ?? 0.3;
+    const rw = o.railWidth ?? 0.3, up = o.wall ?? 0;
     if (rw > 0) {
-      const add = (g: THREE.BufferGeometry, m: THREE.Material, cast = true) => { const x = new THREE.Mesh(g, m); x.castShadow = cast; x.receiveShadow = true; this.add(x); };
+      const add = (g: THREE.BufferGeometry, m: THREE.Material, cast = true, y = up) => { const x = new THREE.Mesh(g, m); x.position.y = y; x.castShadow = cast; x.receiveShadow = true; this.add(x); };
+      if (up) add(sweep(o.shape, [[0, 0], [0, up]], 5.5), quilt(o.rail ?? '#24337d'), true, 0);
       // A gold line where cloth and rail meet, the padded rail, a second gold line, and the wooden side.
       add(sweep(o.shape, [[-0.012, 0], [-0.008, 0.022], [0.012, 0.03], [0.034, 0.024], [0.04, 0]]), goldMetal(), false);
       const pad: [number, number][] = [];
@@ -57,7 +61,7 @@ export class Table extends THREE.Group {
       add(sweep(o.shape, pad, 2.4), leather(o.rail ?? '#24337d'));
       const e = 0.04 + rw;
       add(sweep(o.shape, [[e - 0.01, 0.03], [e + 0.012, 0.035], [e + 0.03, 0.01], [e + 0.024, -0.03], [e, -0.045]]), goldMetal());
-      add(sweep(o.shape, [[e + 0.004, -0.04], [e - 0.02, -0.16], [e - 0.1, -0.34], [e - 0.3, -0.5]], 0.9), wood());
+      add(sweep(o.shape, [[e + 0.004, -0.04], [e - 0.02, -0.16], [e - 0.1, -0.34 - up], [e - 0.3, -0.5 - up]], 0.9), wood());
     }
   }
 
@@ -81,6 +85,27 @@ export class Table extends THREE.Group {
     this.cloth.material.map = this.draw();
     this.cloth.material.needsUpdate = true;
   }
+}
+
+/** Padded diamonds with a gold stud where they meet. */
+const quilts = new Map<string, THREE.Material>();
+function quilt(color: string) {
+  let m = quilts.get(color);
+  if (!m) {
+    const tile = (bump: boolean) => paint(128, 128, (g, w) => {
+      g.fillStyle = bump ? '#fff' : color; g.fillRect(0, 0, w, w);
+      for (const [x, y] of [[0, 0], [w, 0], [0, w], [w, w], [w / 2, w / 2]]) {
+        const q = g.createRadialGradient(x, y - w / 2, 0, x, y - w / 2, w * 0.5);
+        q.addColorStop(0, bump ? '#fff' : 'rgba(255,255,255,.16)'); q.addColorStop(1, bump ? 'rgba(90,90,90,0)' : 'rgba(255,255,255,0)');
+        g.fillStyle = q; g.fillRect(0, 0, w, w);
+      }
+      g.strokeStyle = bump ? '#222' : 'rgba(0,0,0,.42)'; g.lineWidth = w * 0.045;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(w, w); g.moveTo(w, 0); g.lineTo(0, w); g.stroke();
+      for (const [x, y] of [[0, 0], [w, 0], [0, w], [w, w], [w / 2, w / 2]]) { g.fillStyle = bump ? '#fff' : '#f2c76b'; g.beginPath(); g.arc(x, y, w * 0.06, 0, 7); g.fill(); }
+    }, { color: !bump, repeat: true });
+    quilts.set(color, (m = shared(new THREE.MeshStandardMaterial({ map: shared(tile(false)), bumpMap: shared(tile(true)), bumpScale: 2.2, roughness: 0.5, metalness: 0.02 }))));
+  }
+  return m;
 }
 
 /** The border line that follows the edge of the cloth. */

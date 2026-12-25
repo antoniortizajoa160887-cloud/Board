@@ -13,8 +13,8 @@ import type { Host } from './host';
 export type Tone = 'big' | 'win' | 'push' | 'lose';
 export interface Shout { text: string; sub?: string; tone?: Tone }
 
-/** What a round did to one bet: a profit, 0 when the bet comes back, null when it is lost, undefined when it stays. */
-export type Fate = number | null | undefined;
+/** What a round did to one bet: a profit, 0 when the bet comes back, null when it is lost, undefined when it stays, `pays` when it wins and stays. */
+export type Fate = number | null | undefined | { pays: number };
 
 export const TRAY = [5, 25, 100, 500, 1000, 5000];
 const sum = (m: ReadonlyMap<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
@@ -88,7 +88,7 @@ export abstract class Casino {
   /** Closes the betting and plays one round. */
   start() {
     if (this.phase.peek() !== 'bet' || !this.bets.total.peek()) return;
-    this.last.value = this.bets.copy();
+    this.remember();
     this.bets.lock();
     this.phase.value = 'busy';
     this.shout.value = null;
@@ -100,23 +100,29 @@ export abstract class Casino {
     });
   }
 
+  /** Keeps the bets for "Same bets". */
+  protected remember() { this.last.value = this.bets.copy(); }
+
   protected abstract round(): Promise<void>;
 
   /** Works out what every bet did. The numbers are known at once; `run` moves the chips. */
   protected tally(fate: (id: string, amount: number) => Fate) {
-    const back: [id: string, profit: number][] = [], lost: string[] = [];
+    const back: [id: string, profit: number][] = [], lost: string[] = [], stay = new Set<string>();
     let paid = 0, gone = 0;
     for (const id of this.bets.ids()) {
       const amount = this.bets.get(id), f = fate(id, amount);
       if (f === undefined) continue;
-      if (f === null) { lost.push(id); gone += amount; } else { back.push([id, f]); paid += f; }
+      if (f === null) { lost.push(id); gone += amount; continue; }
+      const profit = typeof f === 'object' ? f.pays : f;
+      if (typeof f === 'object') stay.add(id);
+      back.push([id, profit]); paid += profit;
     }
     back.sort((a, b) => a[1] - b[1]);
     return {
       paid, gone, net: paid - gone, wins: back.filter(b => b[1] > 0), back, lost,
       run: async () => {
         await Promise.all(lost.map((id, i) => this.bets.lose(id, i * 40, i > 3)));
-        await Promise.all(back.map(([id, p], i) => this.bets.win(id, p, i * 240)));
+        await Promise.all(back.map(([id, p], i) => (stay.has(id) ? this.bets.pay(id, p, i * 240) : this.bets.win(id, p, i * 240))));
       },
     };
   }
