@@ -82,13 +82,19 @@ export class ElectricEel extends Arcade {
     return l === 2 ? tr('Jellyfish drift through this reef', 'Hay medusas en este arrecife') : l === 3 ? tr('Pufferfish bite off your tail', 'Los peces globo muerden tu cola') : l === 4 ? tr('Chained lamps: light both in one ring', 'Lámparas con cadena: ambas en un anillo') : l === 5 ? tr('Morays are hunting. Ring them!', 'Hay morenas al acecho. ¡Rodéalas!') : undefined;
   }
 
+  /** The place for a note: where it happened, or over the eel's head when that is outside the picture. */
+  private seen(e: { x: number; y: number }) {
+    const { stage } = this.ctx, at = this.view.spot(e.x, e.y), p = stage.project(at), { hero } = this.reef;
+    return p.x > 70 && p.x < stage.width - 70 && p.y > 120 && p.y < stage.height - 60 ? at : this.view.spot(hero.x, hero.y);
+  }
+
   private hear(e: Happening) {
     const { view, ctx } = this, { fx, stage } = ctx, at = (x: number, y: number) => view.spot(x, y);
     if (e.what === 'pearl') { this.score.value += e.points; view.hero.gulp(e.big ? 1.5 : 1); view.burst(e.x, e.y, e.big ? '#ffd35c' : '#ffe9cf', e.big ? 12 : 4, e.big ? 1.3 : 0.8); sfx('gem', { vol: e.big ? 0.6 : 0.32, rate: 0.88 + Math.min(e.chain, 18) * 0.032 }); if (e.big) this.rise(at(e.x, e.y), `+${num(e.points)}`); }
     else if (e.what === 'ring') this.ring(e);
     else if (e.what === 'shock') { sfx('hit', { vol: 0.7 }); this.thump(); view.burst(e.x, e.y, '#ffe27a', 16, 1.4); this.add(e.points, at(e.x, e.y)); }
-    else if (e.what === 'cut') { sfx('munch', { vol: 0.8, rate: 0.85 }); this.thump(); view.burst(e.x, e.y, '#ff9a6a', 14, 1.2); this.rise(at(e.x, e.y), tr('Tail bitten!', '¡Cola mordida!'), 'bad'); }
-    else if (e.what === 'saved') { sfx('brick', { vol: 0.8, rate: 1.2 }); this.thump(); fx.ring(stage.project(at(e.x, e.y)), '#bff4ff', 90); view.burst(e.x, e.y, '#bff4ff', 22, 1.2); this.rise(at(e.x, e.y), tr('Shield gone', 'Adiós escudo'), 'bad'); }
+    else if (e.what === 'cut') { sfx('munch', { vol: 0.8, rate: 0.85 }); this.thump(); view.burst(e.x, e.y, '#ff9a6a', 14, 1.2); this.rise(this.seen(e), tr('Tail bitten!', '¡Cola mordida!'), 'bad'); }
+    else if (e.what === 'saved') { sfx('brick', { vol: 0.8, rate: 1.2 }); this.thump(); fx.ring(stage.project(at(e.x, e.y)), '#bff4ff', 90); view.burst(e.x, e.y, '#bff4ff', 22, 1.2); this.rise(this.seen(e), tr('Shield gone', 'Adiós escudo'), 'bad'); }
     else if (e.what === 'hurt') {
       this.lives.value--; sfx('hurt'); this.thump(true); stage.shake(0.16, 420); view.burst(e.x, e.y, '#ff6f8f', 24, 1.5); this.rise(at(e.x, e.y), tr(...WHO[e.by]), 'bad big');
       if (this.lives.peek() <= 0) this.lost();
