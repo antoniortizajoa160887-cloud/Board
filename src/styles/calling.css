@@ -51,7 +51,7 @@
 .now-row > .icon-btn { height: 46px; }
 .now-row .icon-btn.on { color: var(--ink); background: var(--gold-fill); }
 .hint-line.good b { font-size: 1.25rem; }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 501px) {
   .hall-dock { --edge: right; --scene: 24px; left: auto; right: calc(var(--sr) + 18px); top: calc(var(--bar, 64px) + 6px); bottom: calc(var(--sb) + 18px); width: min(43vw, 580px); align-items: center; }
   .hall-dock .dock-in { width: 100%; min-width: 0; max-width: none; max-height: 100%; flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 12px; padding: 14px; }
   .hall-dock .dock-in > .hint-line, .hall-dock .dock-in > .row { flex: none; min-width: 0; }
