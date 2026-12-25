@@ -116,7 +116,7 @@ export class Vista extends THREE.Group {
     m.onBeforeCompile = s => {
       s.uniforms.uAir = air; s.uniforms.uLip = lip; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDown; varying float vDown;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDown = aDown;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDown; uniform vec3 uAir, uLip;').replace('#include <map_fragment>', `#include <map_fragment>
-        diffuseColor.rgb = mix(uLip, diffuseColor.rgb * ${r.dark.toFixed(2)}, smoothstep(.02, .06, vDown)); diffuseColor.rgb = mix(diffuseColor.rgb, uAir, clamp(${r.haze.toFixed(2)} + smoothstep(.08, .8, vDown) * .7, 0., 1.));`);
+        diffuseColor.rgb = mix(uLip, diffuseColor.rgb * ${r.dark.toFixed(2)}, smoothstep(.02, .06, vDown)); diffuseColor.rgb = mix(diffuseColor.rgb, uAir, clamp(${r.haze.toFixed(2)} + smoothstep(.08, .8, vDown) * .7, 0., .84));`);
     };
     m.customProgramCacheKey = () => `ridge-${r.haze}-${r.dark}`;
     const hill = new THREE.Mesh(geo, m); hill.renderOrder = -10 + r.z * 0.1; group.add(hill);

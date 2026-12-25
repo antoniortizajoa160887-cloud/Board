@@ -39,7 +39,7 @@ export class Zip extends Arcade {
     this.stars.value = LEVELS.map((_, i) => profile.zip.stars[i] ?? 0); this.times.value = LEVELS.map((_, i) => pref<number[]>('zip.times', [])[i] ?? 0);
     const next = this.stars.peek().findIndex(n => !n), last = pref<number>('zip.level', 0); this.pick.value = this.isOpen(last) && last < LEVELS.length ? (this.stars.peek()[last] && next === last + 1 ? next : last) : Math.max(0, next);
     const back = { key: stage.key.intensity, rim: stage.rim.intensity, fill: stage.fill.intensity }; scope.onEnd(() => { stage.key.intensity = back.key; stage.rim.intensity = back.rim; stage.fill.intensity = back.fill; });
-    loading(0.1); this.view = await ZipView.make(scope); root.add(this.view); loading(0.5); await this.lay(this.pick.peek()); loading(1); this.wipe(0, 600);
+    loading(0.1); this.view = await ZipView.make(scope); root.add(this.view); loading(0.5); await this.lay(this.pick.peek()); loading(1); scope.run(() => this.wipe(0, 600));
   }
   /** Levels open one after the other. */
   isOpen(i: number) { return i === 0 || (this.stars.peek()[i - 1] ?? 0) > 0; }

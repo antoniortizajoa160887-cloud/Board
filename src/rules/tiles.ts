@@ -11,7 +11,7 @@ const LEFT = new Float32Array(32), RIGHT = new Float32Array(32);
 RAMPS.forEach(([, a, b], i) => { LEFT[RAMP + i] = a; RIGHT[RAMP + i] = b; });
 
 /** Which letter of a drawn level is which tile; every other letter is an object that stands in the air. */
-export const TILES: Record<string, number> = { '#': ROCK, X: CRATE, '=': PLANK, '-': LOOSE };
+export const TILES: Record<string, number> = { '#': ROCK, X: CRATE, '?': BONUS, '=': PLANK, '-': LOOSE };
 RAMPS.forEach(([c], i) => { TILES[c] = RAMP + i; });
 
 export const isRamp = (c: number) => c >= RAMP;
