@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { loop, sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import type { Press } from '../../kit/arcade';
 import { Quest } from '../../kit/side/quest';
 import { num, tr, two, type Two } from '../../lang';
@@ -114,7 +115,7 @@ export class Storm extends Quest {
       case 'ring': sfx('cannon', { vol: 0.36 }); break;
       case 'bubbling': sfx('plop', { vol: 0.28, rate: 0.7 }); break;
       case 'splash': sfx('splash', { vol: 0.34, rate: 1.2 }); break;
-      case 'boss': sfx('horn', { vol: 0.5 }); this.say(two(CAPTAINS[run.level.boss!.kind]), 'lose', 1800, tr('Here comes the captain!', '¡Ahí viene el capitán!')); break;
+      case 'boss': sfx('horn', { vol: 0.5 }); announce('a/boss'); this.say(two(CAPTAINS[run.level.boss!.kind]), 'lose', 1800, tr('Here comes the captain!', '¡Ahí viene el capitán!')); break;
       case 'phase': sfx('horn', { vol: 0.25, rate: 1.3 }); break;
       case 'boom': this.soft('boom', 0.1, 0.24, 1.1); break;
       case 'beaten': sfx('boom', { vol: 0.5 }); sfx('win', { vol: 0.7, delay: 0.5 }); this.thump(true); break;
@@ -126,7 +127,7 @@ export class Storm extends Quest {
     const { game: run, ctx } = this, { scope, fx } = ctx, i = this.pick.peek(), n = run.stars, old = this.tops.peek()[i], best = run.points > old, fresh = this.reward(i, n), gain = 25 + Math.min(400, Math.round(run.points / 100)) + 100 * fresh, round = this.round;
     this.tell(); this.phase.value = 'busy'; this.letGo(); this.guide.clear(); addChips(gain); if (fresh) setPref('storm.stars', [...this.stars.peek()]); if (best) { this.tops.value = this.tops.peek().map((v, j) => (j === i ? run.points : v)); setPref('storm.tops', [...this.tops.peek()]); }
     save(); ctx.played({ won: true, gain, score: run.points }); if (i === MISSIONS.length - 1) ctx.feat('storm');
-    fx.confetti(120); this.say(tr('Mission complete!', '¡Misión cumplida!'), 'big', 1900);
+    fx.confetti(120); announce('a/mission'); this.say(tr('Mission complete!', '¡Misión cumplida!'), 'big', 1900);
     scope.run(async () => { await scope.wait(700); sfx('cheer', { vol: 0.6 }); await scope.wait(1500); if (round !== this.round) return; this.shout.value = null; this.done.value = { stars: n, points: run.points, best: best && old > 0, time: run.time, freed: run.freed.filter(Boolean).length, clean: !run.faints, gain }; this.phase.value = 'over'; });
   }
 

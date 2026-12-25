@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import { all, type CharacterId } from '../../engine/assets';
 import { say, sfx } from '../../engine/audio';
+import { announceEnd } from '../../kit/voice';
 import type { Label } from '../../engine/labels';
 import { Beach } from '../../kit/beach';
 import { CARD_T, CardMesh, flipCard, loadCards, moveCard } from '../../kit/cards';
@@ -267,6 +268,7 @@ export class Memory {
     if (!vs && (!this.best || this.turns.peek() < this.best)) setPref(`memory.best${this.size}`, this.turns.peek());
     if (this.misses.peek() <= 5 && this.size >= 16 && (!vs || won)) feat('memory');
     await scope.wait(350);
+    announceEnd(a === b && vs ? null : won);
     if (won) { sfx('bigwin'); fx.confetti(90); this.host!.play(vs ? 'shrug' : 'victory', { times: 1 }); } else { sfx(a === b ? 'level' : 'lose'); this.host!.play('victory', { times: 1 }); }
     ctx.played({ won: vs ? won : s >= 2, gain, score: vs ? undefined : Math.round((half / this.turns.peek()) * 1000) });
     await scope.wait(1500);

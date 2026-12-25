@@ -6,7 +6,8 @@ import { sfx } from '../../engine/audio';
 import { Bets } from '../../kit/bets';
 import { Cabinet } from '../../kit/cabinet';
 import { Casino } from '../../kit/casino';
-import { Host, type Phrase } from '../../kit/host';
+import { Host } from '../../kit/host';
+import { comfort, praise, type Phrase } from '../../kit/voice';
 import { DISPLAY, FONT, gold } from '../../kit/paint';
 import { halfRound } from '../../kit/shapes';
 import { feltOf, printEdge, Table, type Print } from '../../kit/table';
@@ -178,9 +179,9 @@ export class Wheel extends Casino {
     this.result.value = { value: end.value, gain: t.paid, text: end.times > 1 ? tr(`pays ${n} to 1, times ${end.times}`, `paga ${n} a 1, por ${end.times}`) : tr(`pays ${n} to 1`, `paga ${n} a 1`) };
     this.host.tell(`w/${n}` as Phrase, 1300);
     if (big) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.andThen('o/stop'); }
-    else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.andThen('o/well'); }
+    else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.andThen(praise()); }
     else if (t.paid > 0) sfx('push');
-    else { sfx('lose'); this.host.play('shrug'); this.host.andThen('g/later'); }
+    else { sfx('lose'); this.host.play('shrug'); this.host.andThen(comfort()); }
     if (n === 20) fx.sparks(stage.project(new THREE.Vector3(...this.on(0, 4))), '#ffe6a3', 26);
     await scope.tween(big ? 2300 : 1500, k => this.wheel.light(true, 0.7 + 0.3 * Math.cos(k * 22)));
     this.look(760);

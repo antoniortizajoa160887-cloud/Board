@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { type CharacterId } from '../engine/assets';
 import { sfx } from '../engine/audio';
+import { announceEnd } from './voice';
 import type { Ctx, GameModule, How } from '../games/registry';
 import { num, tr, two, type Two } from '../lang';
 import { makeRng } from '../rules/rng';
@@ -93,6 +94,7 @@ export abstract class Duel {
     this.phase.value = 'busy'; this.save(''); this.canUndo.value = false; this.note.value = '';
     this.gain.value = gain; if (gain) addChips(gain);
     this.cry(title, won ? 'big' : won === null ? 'push' : 'lose', 1900);
+    announceEnd(won);
     if (won) { sfx('bigwin'); fx.confetti(110); this.host.play('shrug'); } else if (won === null) { sfx('push'); this.host.play('shrug'); } else { sfx('lose'); (this.victor ?? this.host).play('victory', { times: 1 }); }
     ctx.played({ won, gain, score });
     await scope.wait(1900);

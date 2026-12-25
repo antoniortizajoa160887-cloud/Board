@@ -4,6 +4,7 @@ import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
 import type { CharacterId } from '../engine/assets';
 import { sfx } from '../engine/audio';
+import { announce } from './voice';
 import type { Spot } from '../engine/fx';
 import type { Ctx } from '../games/registry';
 import { lang, num, tr } from '../lang';
@@ -135,6 +136,7 @@ export abstract class Machine {
     }
     this.auto.value = 0;
     sfx(level > 3 ? 'jackpot' : 'bigwin');
+    if (level > 1) announce('g/big');
     buzz(true);
     this.friend?.play('victory');
     fx.confetti(60 + level * 40);

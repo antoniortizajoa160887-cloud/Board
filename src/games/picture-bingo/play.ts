@@ -1,5 +1,5 @@
 /** Picture Bingo, in Spanish "Lotería de la Laguna": 36 painted cards, boards of sixteen pictures. */
-import { two, type Two } from '../../lang';
+import { two } from '../../lang';
 import { Calling, type PotName, type Show } from '../../kit/calling';
 import { CardMesh, loadCards } from '../../kit/cards';
 import { loadPics, picFace } from '../../kit/pics';
@@ -12,12 +12,11 @@ export class PictureBingo extends Calling {
   readonly pots = PIC_POTS;
   readonly names: PotName[] = [
     { id: 'five', name: ['Line', 'Línea'], cry: ['Four in a row!', '¡Cuatro en línea!'] },
-    { id: 'full', name: ['Full board', 'Tabla llena'], short: ['Full', 'Llena'], cry: ['Bingo!', '¡Bingo!'], voice: 'bingo' },
+    { id: 'full', name: ['Full board', 'Tabla llena'], short: ['Full', 'Llena'], cry: ['Bingo!', '¡Bingo!'], voice: 'g/bingo' },
   ];
   readonly prices = [10, 50, 100, 200, 500, 1000, 2000];
   readonly felt = deeper(FELTS.find(f => f.id === 'coral')!, 0.45);
   protected readonly rail = '#0f5a68';
-  protected readonly hello: Two = ['Welcome! Pick your boards.', '¡Bienvenido! Elige tus tablas.'];
 
   protected async makeShow(): Promise<Show> {
     await Promise.all([loadCards(), loadPics()]);

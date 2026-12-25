@@ -8,7 +8,8 @@ import { makeRng } from '../rules/rng';
 import { chips, pref, setPref } from '../state/save';
 import { Btn, ChipTray, Dock, IconBtn, Row } from '../ui/parts';
 import type { Bets } from './bets';
-import type { Host, Phrase } from './host';
+import type { Host } from './host';
+import type { Phrase } from './voice';
 
 export type Tone = 'big' | 'win' | 'push' | 'lose';
 /** `at` writes it as one slim line at this height of the screen, where big words would hide the cards. */
@@ -129,11 +130,11 @@ export abstract class Casino {
   }
 
   /** Big words over the table, with the sound, the party and the dealer's reaction that go with them. */
-  protected cheer(tone: Tone, text: string, sub = '', ...lines: Phrase[]) {
+  protected cheer(tone: Tone, text: string, sub = '', ...lines: (Phrase | null)[]) {
     this.shout.value = { text, sub, tone };
     sfx(tone === 'big' ? 'bigwin' : tone);
     if (tone === 'big') { this.ctx.fx.confetti(90); this.host.play('victory'); } else if (tone === 'win') this.host.play('cheer');
-    lines.forEach((id, i) => { if (i) this.host.andThen(id); else this.host.tell(id); });
+    for (const id of lines) this.host.andThen(id);
   }
 }
 

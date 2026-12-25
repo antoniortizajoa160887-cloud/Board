@@ -3,6 +3,7 @@ import { signal, type Signal } from '@preact/signals';
 import * as THREE from 'three';
 import { easeInOut } from '../../engine/clock';
 import { sfx } from '../../engine/audio';
+import { announce, type Phrase } from '../../kit/voice';
 import { CARD_H, CARD_W, CardMesh, loadCards } from '../../kit/cards';
 import type { CabinetId } from '../../kit/cabinet';
 import { Machine } from '../../kit/machine';
@@ -23,6 +24,11 @@ export const rankName = (r: Rank, v: VariantId) => ({
   five: tr('Five of a kind', 'Cinco iguales'), straightFlush: tr('Straight flush', 'Escalera de color'), aces: tr('Four aces', 'Cuatro ases'), lows: tr('Four 2s, 3s or 4s', 'Cuatro 2, 3 o 4'), four: v === 'bonus' ? tr('Four 5s to kings', 'Cuatro del 5 al rey') : tr('Four of a kind', 'Póquer (cuatro iguales)'),
   fullHouse: tr('Full house', 'Full'), flush: tr('Flush', 'Color'), straight: tr('Straight', 'Escalera'), three: tr('Three of a kind', 'Trío'), twoPair: tr('Two pair', 'Doble pareja'), jacks: tr('Jacks or better', 'Jotas o mejor'),
 })[r];
+/** What the machine calls out for a hand. */
+const CALLS: Record<Rank, Phrase> = {
+  royal: 'h/royal', deuces4: 'h/four', wildRoyal: 'h/royal', five: 'g/big', straightFlush: 'h/straightFlush', aces: 'h/four', lows: 'h/four', four: 'h/four',
+  fullHouse: 'h/fullHouse', flush: 'h/flush', straight: 'h/straight', three: 'h/three', twoPair: 'h/twoPair', jacks: 'h/jacks',
+};
 /** "the queen", for the card that must be beaten. */
 const theCard = (rank: number) => (rank < 11 ? tr(`the ${rank}`, `el ${rank}`) : [tr('the jack', 'la jota'), tr('the queen', 'la reina'), tr('the king', 'el rey'), tr('the ace', 'el as')][rank - 11]);
 
@@ -265,6 +271,7 @@ export class VideoPoker extends Machine {
         this.glow(end.made);
         this.screen.mark(end.rank, true);
         this.prize(rankName(end.rank, v), amount, 0);
+        announce(CALLS[end.rank]);
       } else this.note.value = tr('No win this time', 'Esta vez no hay premio');
       await this.pay(amount, bet);
       if (end.rank === 'royal') ctx.feat('royal');

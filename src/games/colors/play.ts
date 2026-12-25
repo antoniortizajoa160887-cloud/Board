@@ -4,6 +4,7 @@ import { signal } from '@preact/signals';
 import { all } from '../../engine/assets';
 import { easeInOut } from '../../engine/clock';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import type { Label } from '../../engine/labels';
 import { CardMesh, CARD_T, loadCards, Pile } from '../../kit/cards';
 import { Lounge } from '../../kit/lounge';
@@ -358,6 +359,7 @@ export class Colors extends Lounge {
     }
     await this.sync();
     if (s.winner === null && s.players[p].hand.length === 1) {
+      announce('a/last');
       if (p) { this.crew[p - 1].host.speak(two(LAST[Math.floor(this.rng() * 3)]), undefined, 1500); this.flag(p, tr('Last card!', '¡Última carta!'), 'allin', 2000); } else this.cry(tr('Last card!', '¡Última carta!'), 'win');
       sfx('bell');
       await scope.wait(500);

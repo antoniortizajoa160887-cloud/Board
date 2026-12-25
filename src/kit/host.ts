@@ -5,15 +5,13 @@ import { say } from '../engine/audio';
 import { clock } from '../engine/clock';
 import type { CharacterId } from '../engine/assets';
 import type { Label } from '../engine/labels';
-import { two, type Two } from '../lang';
 import { profile } from '../state/save';
 import { Actor, type Move } from './actor';
-import phrases from './phrases.json';
 import { CARD_T, moveCard, type CardMesh, type Place } from './cards';
+import { words, type Phrase } from './voice';
 
-/** The name of a recorded line: a file in public/art/voice and its words in phrases.json. */
-export type Phrase = keyof typeof phrases;
-export const words = (id: Phrase) => two(phrases[id] as unknown as Two);
+/** About how long a line takes to say. */
+const lasts = (text: string) => 350 + text.length * 62;
 
 export interface Seat {
   x?: number;
@@ -35,7 +33,10 @@ const v = new THREE.Vector3();
 
 export class Host extends THREE.Group {
   private readonly bubble: Label;
+  /** Counts the bubbles, so that only the last one is taken away. */
   private quiet = 0;
+  /** Counts what is said right away; it drops the lines that still wait. */
+  private word = 0;
   /** About when the line he is saying ends. */
   private until = 0;
 
@@ -70,25 +71,31 @@ export class Host extends THREE.Group {
   /** Says one of the recorded lines; the bubble shows the same words. */
   tell(id: Phrase, ms?: number) { const text = words(id); this.speak(text, id, ms ?? 900 + text.length * 42); }
 
-  /** The next line follows when he is through with the last one. */
-  andThen(id: Phrase, ms?: number) {
-    const { scope } = this.ctx, mine = this.quiet;
+  /** The next line follows when he is through with the last one; without one he keeps quiet. */
+  andThen(id: Phrase | null, ms?: number) {
+    if (!id) return;
+    const { scope } = this.ctx, mine = this.word, text = words(id), at = Math.max(clock.now(), this.until);
+    this.until = at + lasts(text);
     scope.run(async () => {
-      await scope.wait(Math.max(0, this.until - clock.now()));
-      if (mine === this.quiet) { const text = words(id); this.speak(text, id, ms ?? 900 + text.length * 42, false); }
+      await scope.wait(at - clock.now());
+      if (mine === this.word) this.show(text, id, ms ?? 900 + text.length * 42, false);
     });
   }
 
   /** Shows words in a bubble, and says a recorded line with them. */
-  speak(text: string, line?: string, ms = 1700, cut = true) {
+  speak(text: string, line?: string, ms = 1700) {
+    this.word++;
+    this.until = clock.now() + (line ? lasts(text) : 0);
+    this.show(text, line, ms, true);
+  }
+  private show(text: string, line: string | undefined, ms: number, cut: boolean) {
     const mine = ++this.quiet;
     this.bubble.set(text);
     this.bubble.show(true);
-    this.until = clock.now() + (line ? 350 + text.length * 62 : 0);
     if (line) void say(line, { cut });
     this.ctx.scope.run(async () => { await this.ctx.scope.wait(ms * (profile.settings.fast ? 1.6 : 1)); if (mine === this.quiet) this.bubble.show(false); });
   }
-  silent() { this.quiet++; this.bubble.show(false); }
+  silent() { this.quiet++; this.word++; this.bubble.show(false); }
 
   /** Points at a place of the table for a moment. */
   point(x: number, z: number, ms = 260) {

@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { all, model } from '../../engine/assets';
 import { sfx } from '../../engine/audio';
+import { announceEnd } from '../../kit/voice';
 import { easeBack, easeIn, easeOut } from '../../engine/clock';
 import type { Fate, Shout } from '../../kit/casino';
 import { Die, IVORY } from '../../kit/dice';
@@ -311,6 +312,7 @@ export class PearlDiver {
     if (record) { this.best = n; setPref(`pearl.best${this.dice}`, n); }
     this.show(); this.gain.value = gain; if (gain) addChips(gain);
     const [a, b] = this.divers;
+    announceEnd(won);
     if (won) { sfx('bigwin'); fx.confetti(100); a!.actor.play('victory', { times: 1 }); b?.actor.play('cheer'); } else { sfx('lose'); b?.actor.play('victory'); a!.actor.play('shrug'); }
     ctx.played({ won, gain, score: vs ? undefined : 200 - n });
     await scope.wait(1500);

@@ -1,6 +1,7 @@
 /** Chess on a marble board. */
 import { signal } from '@preact/signals';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { easeBounce, easeInOut, easeSpring } from '../../engine/clock';
 import { fly, type BoardLook } from '../../kit/board8';
 import { BoardDuel, ponderIn, type Piece } from '../../kit/boardgame';
@@ -70,7 +71,7 @@ export class Chess extends BoardDuel {
   private async next(quiet = false) {
     const { c, board } = this, me = this.me.peek(), mine = c.side === me; this.tell();
     if (await this.over()) return;
-    if (c.check) { board.mark('check', [c.kingOf(c.side)]); sfx('bell', { vol: 0.7, rate: mine ? 0.8 : 1.1 }); this.cry(tr('Check!', '¡Jaque!'), mine ? 'lose' : 'win', 1000); }
+    if (c.check) { announce('a/check'); board.mark('check', [c.kingOf(c.side)]); sfx('bell', { vol: 0.7, rate: mine ? 0.8 : 1.1 }); this.cry(tr('Check!', '¡Jaque!'), mine ? 'lose' : 'win', 1000); }
     this.mine.value = mine;
     if (!mine) return this.his();
     this.moves = c.moves(); this.from = -1; this.save(JSON.stringify({ m: c.list, me })); this.canUndo.value = c.n >= (me > 0 ? 2 : 3);
@@ -149,7 +150,7 @@ export class Chess extends BoardDuel {
     this.phase.value = 'busy'; this.save('');
     if (end === 'mate') {
       // The beaten king falls over.
-      const cell = c.kingOf(c.side), k = board.men.get(cell)!; board.mark('check', [cell]); sfx('bell', { rate: 0.7 }); await scope.wait(420);
+      const cell = c.kingOf(c.side), k = board.men.get(cell)!; board.mark('check', [cell]); sfx('bell', { rate: 0.7 }); announce('a/mate'); await scope.wait(420);
       const side = k.position.x > 0 ? -1 : 1, y = k.position.y; sfx('sink', { vol: 0.5 });
       await scope.tween(760, t => { k.rotation.z = side * -1.45 * t; k.position.y = y + 0.13 * t; }, easeBounce); fx.ring(stage.project(k.position), won ? '#ffe39a' : '#ff8f7a', 70);
       if (won) { this.ctx.feat('chess'); if (this.against === 'pip') this.ctx.feat('chesshard'); }

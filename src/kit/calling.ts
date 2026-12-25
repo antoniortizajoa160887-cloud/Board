@@ -74,7 +74,6 @@ export abstract class Calling {
   abstract readonly prices: number[];
   abstract readonly felt: Felt;
   protected abstract readonly rail: string;
-  protected readonly hello: Two = ['Welcome! Pick your cards.', '¡Bienvenido! Elige tus cartones.'];
   protected abstract makeShow(): Show | Promise<Show>;
   /** A fresh set of boards for the player, and boards for one friend. */
   abstract deal(many: number): Board[];
@@ -125,7 +124,7 @@ export abstract class Calling {
     this.clearTable();
     this.phase.value = 'setup';
     this.host.play('wave');
-    this.host.speak(two(this.hello), 'welcome', 2100);
+    this.host.tell('o/seat', 2100);
   }
 
   protected potX(i: number) { return (i - (this.names.length - 1) / 2) * (this.names.length > 3 ? 0.88 : 1.12); }

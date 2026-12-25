@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { easeInOut } from '../../engine/clock';
 import { Arcade, type Press } from '../../kit/arcade';
 import { num, tr } from '../../lang';
@@ -96,7 +97,7 @@ export class ElectricEel extends Arcade {
       this.rise(at(e.x, e.y), e.kind === 'heart' ? tr('+1 heart', '+1 corazón') : e.kind === 'shield' ? tr('Shield', 'Escudo') : e.kind === 'magnet' ? tr('Pearl magnet', 'Imán de perlas') : tr('Full power', 'A toda potencia'), 'big');
     } else if (e.what === 'bright') {
       const l = this.level.peek(), bonus = 400 + 100 * l; this.lit++; view.bright(this.reef); sfx('level'); fx.confetti(70); this.score.value += bonus;
-      this.say(tr('The reef shines!', '¡El arrecife brilla!'), 'win', 2300, `+${num(bonus)}`);
+      announce('a/clear'); this.say(tr('The reef shines!', '¡El arrecife brilla!'), 'win', 2300, `+${num(bonus)}`);
     }
   }
   private ring(e: Extract<Happening, { what: 'ring' }>) {

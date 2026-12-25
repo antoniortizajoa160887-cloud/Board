@@ -38,7 +38,6 @@ export class PokerBingo extends Calling {
   readonly prices = [20, 40, 100, 200, 400, 1000, 2000];
   readonly felt = deeper(FELTS.find(f => f.id === 'boards')!, 0.55);
   protected readonly rail = '#4a1330';
-  protected readonly hello: Two = ['Welcome! Pick your boards.', '¡Bienvenido! Elige tus tablas.'];
   /** The names of the player's boards, in the order they lie in front of them. */
   readonly picked = signal<string[]>([]);
   readonly hands = signal<Dealt[]>([]);

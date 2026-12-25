@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { picture as load } from '../../engine/assets';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { linear } from '../../engine/clock';
 import type { Label } from '../../engine/labels';
 import { backdropOf, glassOver } from '../../kit/cabinet';
@@ -130,6 +131,7 @@ export class ReefGame extends Machine {
     this.plaque();
     this.note.value = tr(`${left} free spins! The pearls add up.`, `¡${left} giros gratis! Las perlas se suman.`);
     sfx('level');
+    announce('o/free');
     fx.confetti(70);
     this.friend?.play('cheer');
     await scope.tween(1900, k => this.wall.material.color.lerpColors(day, deep, k));

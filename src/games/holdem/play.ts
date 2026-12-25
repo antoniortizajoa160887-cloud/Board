@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import { all, type CharacterId } from '../../engine/assets';
-import { say, sfx } from '../../engine/audio';
+import { sfx } from '../../engine/audio';
 import type { Label } from '../../engine/labels';
 import { tooFew } from '../../kit/bets';
 import { CARD_H, CARD_T, CARD_W, CardMesh, loadCards, moveCard, Pile, type Place } from '../../kit/cards';
@@ -11,7 +11,7 @@ import { ChipStack, slideChips } from '../../kit/chips';
 import { Host } from '../../kit/host';
 import { arcText, DISPLAY, FONT, gold, paint, rounded, type G } from '../../kit/paint';
 import { deeper, feltOf, printBand, printEdge, Table, type Print } from '../../kit/table';
-import { handWords } from '../../kit/words';
+import { handLine, handWords } from '../../kit/words';
 import { lang, num, tr, two } from '../../lang';
 import { act, best, categoryOf, coach, decide, newHand, odds, pot, raiseRange, toCall, type Action, type Hand, type Seat, type Tip } from '../../rules/holdem';
 import { makeRng } from '../../rules/rng';
@@ -139,7 +139,7 @@ export class Holdem {
       return true;
     });
     this.ollie.play('wave');
-    this.ollie.speak(tr('Take a seat!', '¡Toma asiento!'), 'welcome', 1900);
+    this.ollie.tell('o/seat', 1900);
     this.set({ phase: 'bet' });
   }
 
@@ -439,7 +439,7 @@ export class Holdem {
     this.ctx.scope.hurry(0);
     this.set({ phase: 'turn', call: Math.min(toCall(h, 0), s.stack), range, raise: null, tip: null });
     this.advise();
-    if (this.played.peek() === 0 && h.street === 'preflop') void say('turn');
+    if (this.played.peek() === 0 && h.street === 'preflop') this.ollie.tell('g/turn', 1500);
     else sfx('pop', { vol: 0.35 });
     const a = await new Promise<Action>(done => { this.answer = done; });
     this.set({ phase: 'watch', raise: null, tip: null, who: '', folded: a.type === 'fold' });
@@ -486,6 +486,7 @@ export class Holdem {
     const { scope } = this.ctx;
     while (this.board.length < count) {
       const n = this.board.length ? 1 : 3, jobs: Promise<unknown>[] = [];
+      this.ollie.tell(n > 1 ? 'po/flop' : this.board.length === 3 ? 'po/turn' : 'po/river', 1100);
       for (let k = 0; k < n; k++) {
         const c = new CardMesh(h.board[this.board.length]);
         this.board.push(c);
@@ -504,6 +505,7 @@ export class Holdem {
     const live = seats.map((s, i) => ({ s, i })).filter(x => !x.s.folded && !x.s.out), shown = live.length > 1;
     this.set({ who: '' });
     if (shown) {
+      this.ollie.tell('po/show', 1300);
       await Promise.all(live.filter(x => x.i).map(({ s, i }, n) => Promise.all(this.hands[i].map((c, k) => { c.set(s.hole[k]); return moveCard(scope, c, { ...this.cardPlace(i, k, true), up: true }, 430, { delay: n * 190 + k * 60, sound: k ? null : 'flip' }); }))));
       if (this.board.length < 5) {
         // Everything is in: the last cards come slowly, with everybody's chances.
@@ -527,6 +529,7 @@ export class Holdem {
         for (const c of [...this.board, ...this.hands[w]]) if (five.includes(c.card!)) { c.light(1); this.lift(c); }
       }
       sfx('clear');
+      this.ollie.andThen(handLine(top), 2000);
       await scope.wait(500);
     }
 
@@ -536,6 +539,7 @@ export class Holdem {
     const at = stage.project(new THREE.Vector3(0, 0, this.plan.banner)).y, gain = `${net >= 0 ? '+' : ''}${num(net)}`;
     if (iWon) this.shout.value = { text: winners.length > 1 ? tr('Split pot', 'Bote repartido') : tr('You win!', '¡Ganaste!'), sub: gain, tone: net >= this.bb * 40 ? 'big' : 'win', at };
     else if (!seats[0].folded) this.shout.value = { text: tr(`${who} ${winners.length > 1 ? 'win' : 'wins'}`, `${winners.length > 1 ? 'Ganan' : 'Gana'} ${who}`), sub: handWords(top, true), tone: 'lose', at };
+    if (iWon) this.ollie.andThen(net >= this.bb * 40 ? 'g/big' : 'g/win');
     if (iWon) sfx(net >= this.bb * 40 ? 'bigwin' : 'win'); else if (!seats[0].folded) sfx('lose', { vol: 0.7 });
     await this.pay(h);
     if (mine) {

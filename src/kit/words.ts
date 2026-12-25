@@ -1,6 +1,7 @@
 /** Names of ranks and poker hands in both languages. */
 import { lang, tr } from '../lang';
 import { categoryOf } from '../rules/holdem';
+import type { Phrase } from './voice';
 
 const ONE_EN = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king', 'ace'];
 const ONE_ES = ['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'jota', 'reina', 'rey', 'as'];
@@ -32,4 +33,7 @@ export function handWords(score: number, brief = false): string {
     default: return tr(`${cap(ONE_EN[a - 2])} high`, `Carta alta: ${ONE_ES[a - 2]}`);
   }
 }
+/** The recorded name of a hand. */
+export const handLine = (score: number): Phrase => (categoryOf(score) === 8 && Math.floor(score / 15 ** 4) % 15 === 14 ? 'h/royal' : LINES[categoryOf(score)]);
+const LINES: Phrase[] = ['h/high', 'h/pair', 'h/twoPair', 'h/three', 'h/straight', 'h/flush', 'h/fullHouse', 'h/four', 'h/straightFlush'];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

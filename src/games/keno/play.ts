@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { batch, signal } from '@preact/signals';
 import { loop, sfx } from '../../engine/audio';
+import { comfort, praise } from '../../kit/voice';
 import { all } from '../../engine/assets';
 import { num, tr } from '../../lang';
 import { tooFew } from '../../kit/bets';
@@ -165,9 +166,9 @@ export class Keno {
       sfx(big ? 'bigwin' : 'win');
       fx.confetti(big ? 120 : 50);
       this.host.play(big ? 'victory' : 'cheer');
-      this.host.andThen(big ? 'g/big' : 'o/well');
+      this.host.andThen(big ? 'g/big' : praise());
       this.ctx.scope.run(async () => { await this.ctx.scope.wait(big ? 3200 : 2200); this.shout.value = null; });
-    } else if (got > 0) { sfx('coins', { vol: 0.5 }); this.host.play('talk'); } else { sfx('lose', { vol: 0.5 }); this.host.play('shrug'); this.host.andThen('g/later'); }
+    } else if (got > 0) { sfx('coins', { vol: 0.5 }); this.host.play('talk'); } else { sfx('lose', { vol: 0.5 }); this.host.play('shrug'); this.host.andThen(comfort()); }
     this.host.relax();
     if (hits >= 8) this.ctx.feat('keno8');
     this.ctx.played({ won: got > bet, gain: Math.max(0, got - bet) });

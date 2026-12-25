@@ -15,7 +15,7 @@ export class Bingo extends Calling {
   readonly names: PotName[] = [
     { id: 'five', name: ['Line', 'Línea'], cry: ['Five in a row!', '¡Cinco en línea!'], voice: 'pot/five' },
     { id: 'corners', name: ['Corners', 'Esquinas'], cry: ['Four corners!', '¡Cuatro esquinas!'], voice: 'pot/corners' },
-    { id: 'full', name: ['Full card', 'Cartón lleno'], short: ['Full', 'Lleno'], cry: ['Bingo!', '¡Bingo!'], voice: 'bingo' },
+    { id: 'full', name: ['Full card', 'Cartón lleno'], short: ['Full', 'Lleno'], cry: ['Bingo!', '¡Bingo!'], voice: 'g/bingo' },
   ];
   readonly prices = [30, 75, 150, 300, 600, 1500, 3000];
   readonly felt = deeper(FELTS.find(f => f.id === 'lagoon')!, 0.35);

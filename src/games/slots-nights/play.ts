@@ -1,5 +1,6 @@
 /** Lagoon Nights: five reels, ten lines, and moons that open free spins. */
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { signal } from '@preact/signals';
 import { LineMachine, type Show } from '../../kit/lines';
 import { num, tr } from '../../lang';
@@ -63,7 +64,7 @@ export class Nights extends LineMachine<Sym> {
     const shows: Show[] = [...lines].sort((a, b) => b.pay - a.pay).map(w => ({ cells: LINES[w.line].slice(0, w.count).map((row, r) => [r, row]), path: LINES[w.line], color: COLORS[w.line], pay: w.pay }));
     if (result.free) shows.unshift({ cells: moons, pay: result.pay - lines.reduce((a, w) => a + w.pay, 0) });
     this.present(shows);
-    if (result.jackpot) this.cabinet.lamps = 'jackpot';
+    if (result.jackpot) { this.cabinet.lamps = 'jackpot'; announce('g/jackpot'); }
   }
 
   /** The free spins: the reels turn violet and every win counts double. */
@@ -77,6 +78,7 @@ export class Nights extends LineMachine<Sym> {
     this.note.value = tr(`${left} free spins! Every win counts double.`, `¡${left} giros gratis! Cada premio vale el doble.`);
     this.cabinet.lamps = 'jackpot';
     sfx('level');
+    announce('o/free');
     fx.confetti(70);
     this.friend?.play('cheer');
     await Promise.all([this.reels.paper(MOONLIGHT.paper, MOONLIGHT.shade), scope.wait(1900)]);

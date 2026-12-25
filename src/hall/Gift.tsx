@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { fx, sheet } from '../app';
 import { Scope } from '../engine/clock';
 import { sfx } from '../engine/audio';
+import { announce } from '../kit/voice';
 import { num, tr } from '../lang';
 import { drawWheel, WHEEL_COLORS } from '../kit/wheel';
 import { giftReady, GIFTS, refillMinutes, refillReady, takeGift, takeRefill } from '../state/progress';
@@ -20,7 +21,7 @@ export function Gift() {
     g.clearRect(0, 0, c.width, c.height);
     drawWheel(g, c.width / 2, c.height / 2, c.width / 2 - 4, GIFTS.map((n, i) => ({ text: n >= 1000 ? `${n / 1000}K` : String(n), color: n >= 10000 ? '#f6c750' : n >= 5000 ? '#ff3d8b' : WHEEL_COLORS[i % WHEEL_COLORS.length], ink: n >= 10000 ? '#4a1024' : '#fff' })), turn.current);
   };
-  useEffect(() => { draw(); void document.fonts.load('700 40px Jost').then(draw); return () => scope.current.end(); }, []);
+  useEffect(() => { if (giftReady()) announce('hi/spin'); draw(); void document.fonts.load('700 40px Jost').then(draw); return () => scope.current.end(); }, []);
   const ready = giftReady() && !busy && !won;
   const spin = async () => {
     setBusy(true);
@@ -37,6 +38,7 @@ export function Gift() {
     }, k => 1 - (1 - k) ** 3.4).then(() => true, () => false);
     if (!done) return;
     sfx(r.chips >= 5000 ? 'bigwin' : 'win');
+    announce(r.chips >= 5000 ? 'g/big' : 'hi/tomorrow');
     setWon(r);
     setBusy(false);
     const a = cv.current?.getBoundingClientRect(), b = document.getElementById('chips')?.getBoundingClientRect();

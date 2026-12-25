@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { Arcade, type Press } from '../../kit/arcade';
 import { onDrum } from '../../kit/drum';
 import type { Host } from '../../kit/host';
@@ -143,7 +144,7 @@ export class Bubbles extends Arcade {
     arch.cells.clear(); view.fall(rest, 0.35); view.cheer(); this.moe?.play('victory', { times: 1 }); sfx('level', { vol: 0.5, delay: 200 });
     this.after(0.7, () => {
       this.score.value += bonus; let text = tr('Everybody is free!', '¡Todas están libres!'); if (l % 5 === 0 && this.lives.value < MOST) { this.lives.value++; text = tr('One more heart!', '¡Un corazón más!'); sfx('power', { vol: 0.4 }); }
-      this.say(text, 'win', 1700, `+${num(bonus)}`); this.after(1.9, () => { this.level.value = l + 1; this.lay(); });
+      announce('a/clear'); this.say(text, 'win', 1700, `+${num(bonus)}`); this.after(1.9, () => { this.level.value = l + 1; this.lay(); });
     });
   }
   private lose() {

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import { all } from '../../engine/assets';
 import { sfx } from '../../engine/audio';
+import { comfort, praise } from '../../kit/voice';
 import type { Label } from '../../engine/labels';
 import { Bets } from '../../kit/bets';
 import { CARD_H, CardMesh, CARD_T, CARD_W, flipCard, loadCards, moveCard, type Place } from '../../kit/cards';
@@ -198,7 +199,7 @@ export class Baccarat extends Casino {
     const sub = `${a} – ${z}${pairs}${t.net > 0 ? ` · +${num(t.net)}` : ''}`;
     const big = t.wins.some(([id]) => id === 'tie' || id.endsWith('Pair'));
     this.cheer(t.net > 0 ? (big ? 'big' : 'win') : t.paid === 0 && !t.lost.length ? 'push' : 'lose', text, sub,
-      `ba/${winner}`, ...(t.net > 0 ? [big ? 'o/hit' as const : 'o/well' as const] : t.paid || !t.lost.length ? [] : ['g/later' as const]));
+      `ba/${winner}`, t.net > 0 ? (big ? 'o/hit' : praise()) : t.paid || !t.lost.length ? null : comfort());
     await scope.wait(700);
     await t.run();
     this.ctx.played({ won: t.net > 0 ? true : t.net < 0 ? false : null, gain: Math.max(0, t.net) });

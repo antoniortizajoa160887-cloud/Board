@@ -1,6 +1,7 @@
 /** Pearl Garden: swim for every pearl, puff up against the jellyfish, leave through the golden gate. */
 import { signal } from '@preact/signals';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { Arcade, type Press } from '../../kit/arcade';
 import { num, tr } from '../../lang';
 import { makeGarden, planOf, Swim, type Happening } from '../../rules/garden';
@@ -105,7 +106,7 @@ export class Maze extends Arcade {
   private won() {
     const level = this.level.peek(), bonus = 500 * level + (this.clean ? 300 : 0);
     this.cleared++; this.state = 'out'; this.time = 1.7; this.view.shine(); this.score.value += bonus; sfx('level'); this.ctx.fx.confetti(60);
-    this.say(tr(`Garden ${level} cleared`, `Jardín ${level} completo`), 'win', 1500, this.clean ? tr(`+${num(bonus)}, without a sting`, `+${num(bonus)}, sin una picadura`) : `+${num(bonus)}`);
+    announce('a/clear'); this.say(tr(`Garden ${level} cleared`, `Jardín ${level} completo`), 'win', 1500, this.clean ? tr(`+${num(bonus)}, without a sting`, `+${num(bonus)}, sin una picadura`) : `+${num(bonus)}`);
     if (this.cleared === 5) this.ctx.feat('maze');
   }
   protected show(dt: number) { if (this.view && this.swim) this.view.show(this.swim, dt); }

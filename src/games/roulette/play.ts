@@ -6,7 +6,8 @@ import { sfx } from '../../engine/audio';
 import { easeBounce } from '../../engine/clock';
 import { Bets } from '../../kit/bets';
 import { Casino } from '../../kit/casino';
-import { Host, type Phrase } from '../../kit/host';
+import { Host } from '../../kit/host';
+import { comfort, praise, type Phrase } from '../../kit/voice';
 import { FONT, paint, rounded } from '../../kit/paint';
 import { goldMetal, type P2 } from '../../kit/shapes';
 import { deeper, feltOf, printEdge, Table, type Print } from '../../kit/table';
@@ -188,7 +189,7 @@ export class Roulette extends Casino {
     setPref('roulette.last', this.history.peek());
     const best = Math.max(0, ...t.wins.map(([id]) => ratio(parseKey(id))));
     this.host.tell(`r/${n}` as Phrase, 1500);
-    if (best >= 11) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.andThen('o/hit'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.andThen('o/well'); } else if (t.paid > 0) sfx('push'); else { sfx('lose'); this.host.andThen('g/later'); }
+    if (best >= 11) { sfx('bigwin'); fx.confetti(90); this.host.play('victory'); this.host.andThen('o/hit'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); this.host.andThen(praise()); } else if (t.paid > 0) sfx('push'); else { sfx('lose'); this.host.andThen(comfort()); }
     if (best === 35) this.ctx.feat('straightup');
     await scope.wait(1500);
     this.look(760, 'cloth');

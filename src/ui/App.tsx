@@ -4,6 +4,7 @@ import { Hall } from '../hall/Hall';
 import { roomLook, type RoomId } from '../engine/rooms';
 import { art } from '../engine/assets';
 import { sfx } from '../engine/audio';
+import { announce } from '../kit/voice';
 import { tr, two } from '../lang';
 import { news } from '../state/progress';
 import { pref, profile, setPref } from '../state/save';
@@ -48,11 +49,15 @@ function GameFrame() {
   );
 }
 
+/** When the last news was read out: several at once need only one call. */
+let told = 0;
+
 /** Good news slides in at the top, one at a time. */
 function News() {
   const first = news.value[0];
   useEffect(() => {
     if (!first) return;
+    if ((first.icon === 'up' || first.icon === 'trophy') && Date.now() - told > 20_000) { told = Date.now(); announce(first.icon === 'up' ? 'g/level' : 'g/trophy'); }
     const t = setTimeout(() => { news.value = news.value.filter(n => n.id !== first.id); }, 3400);
     return () => clearTimeout(t);
   }, [first?.id]);

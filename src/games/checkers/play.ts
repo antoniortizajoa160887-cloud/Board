@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { easeBounce, easeInOut } from '../../engine/clock';
 import { shared } from '../../engine/stage';
 import { fly, type BoardLook } from '../../kit/board8';
@@ -179,7 +180,7 @@ export class Checkers extends BoardDuel {
     this.b = apply(this.b, m); this.quiet = m.caps.length || Math.abs(was) === 1 ? 0 : this.quiet + 1;
     const key = this.b.join(); this.seen.set(key, (this.seen.get(key) ?? 0) + 1);
     if (Math.abs(this.b[end]) === 2 && Math.abs(was) === 1) {
-      const cap = p.king(true)!; sfx('star'); const at = stage.project(p.position); fx.stars(at, 9);
+      const cap = p.king(true)!; sfx('star'); announce('a/crown'); const at = stage.project(p.position); fx.stars(at, 9);
       await scope.tween(420, k => { cap.position.y = H + 0.002 + (1 - k) * 0.8; }, easeBounce);
       if (was > 0) this.host.play('shrug'); else this.host.play('cheer', { times: 1 });
     }

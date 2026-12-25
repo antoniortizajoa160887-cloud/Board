@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import { all, type CharacterId } from '../../engine/assets';
-import { say, sfx } from '../../engine/audio';
+import { sfx } from '../../engine/audio';
+import { announce, announceEnd } from '../../kit/voice';
 import { Cup, Tray } from '../../kit/cup';
 import { Die, IVORY, moveDie, NAVY, Toss } from '../../kit/dice';
 import type { Shout } from '../../kit/casino';
@@ -200,7 +201,7 @@ export class FiveDice {
     if (at && v) fx.sparks(at, side ? '#9fd8ff' : '#ffd873', v >= 25 ? 22 : 9);
     if ((s.extra ?? 0) > before) this.cry(tr('+100 for another five of a kind!', '¡+100 por otros cinco iguales!'), 'big', 1800);
     if (v >= 25 || (b === 'five' && v)) { sfx(v >= 40 ? 'win' : 'level', { vol: 0.8 }); if (at && v >= 40) fx.stars(at, 8); if (!side) this.host!.play('cheer', { times: 1 }); }
-    if (side === 0 && b === 'five' && v) { feat('fivedice'); fx.confetti(80); void say('win'); }
+    if (side === 0 && b === 'five' && v) { feat('fivedice'); fx.confetti(80); announce('g/big'); }
     await scope.wait(side ? 750 : 620);
     const vs = this.against !== 'alone';
     if (done(s) && (side === 1 || !vs)) { await this.end(); return; }
@@ -242,6 +243,7 @@ export class FiveDice {
     const record = a > this.best, gain = vs ? (a > b ? RIVALS[this.against].pay : a === b ? 50 : 0) : Math.floor(a / 2);
     if (record) setPref('fivedice.best', a);
     this.gain.value = gain; if (gain) addChips(gain);
+    announceEnd(a === b && vs ? null : won);
     if (won) { sfx('bigwin'); fx.confetti(100); this.host!.play(vs ? 'shrug' : 'victory', { times: 1 }); } else { sfx(vs && a !== b ? 'lose' : 'level'); this.host!.play(vs ? 'victory' : 'cheer', { times: 1 }); }
     ctx.played({ won: vs ? (a === b ? null : won) : won, gain, score: a });
     await scope.wait(1300);

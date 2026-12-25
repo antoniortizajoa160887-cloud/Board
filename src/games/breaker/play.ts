@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { Arcade, type Press } from '../../kit/arcade';
 import { onDrum } from '../../kit/drum';
 import type { Host } from '../../kit/host';
@@ -151,7 +152,7 @@ export class Breaker extends Arcade {
       case 'clear': {
         const bonus = 400 + 100 * this.level.value; this.walls++; this.broken.value = 1; this.quiet = 1.9;
         for (const d of hall.drops) view.ring(d.x, d.y, '#ffe08a', 0.8); hall.drops = []; hall.guests = [];
-        this.score.value += bonus; this.say(tr('Wall down!', '¡Muro abajo!'), 'win', 1500, `+${num(bonus)}`); sfx('level', { vol: 0.5 }); fx.confetti(60); this.ollie?.play('victory', { times: 1 });
+        this.score.value += bonus; announce('a/clear'); this.say(tr('Wall down!', '¡Muro abajo!'), 'win', 1500, `+${num(bonus)}`); sfx('level', { vol: 0.5 }); fx.confetti(60); this.ollie?.play('victory', { times: 1 });
         if (this.walls === 5) this.ctx.feat('breaker');
         break;
       }

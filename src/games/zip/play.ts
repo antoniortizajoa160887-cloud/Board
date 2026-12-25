@@ -1,6 +1,7 @@
 /** Zip: sixteen levels in four worlds, run in jet shoes. */
 import { signal } from '@preact/signals';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import type { Press } from '../../kit/arcade';
 import { Quest } from '../../kit/side/quest';
 import { num, tr, two } from '../../lang';
@@ -107,7 +108,7 @@ export class Zip extends Quest {
     this.tell(); this.phase.value = 'busy'; this.letGo(); this.guide.clear(); this.score.value = run.points; addChips(gain);
     if (fresh) profile.zip.stars = [...this.stars.peek()]; if (best) { this.times.value = this.times.peek().map((v, j) => (j === i ? Math.round(run.time * 10) / 10 : v)); setPref('zip.times', [...this.times.peek()]); }
     save(); ctx.played({ won: true, gain, score: run.points }); if (this.stars.peek().slice(0, 4).every(Boolean)) ctx.feat('zip1'); if (n === 3) ctx.feat('zip3');
-    fx.confetti(120); this.say(tr('You made it!', '¡Lo lograste!'), 'big', 1900);
+    fx.confetti(120); announce('a/made'); this.say(tr('You made it!', '¡Lo lograste!'), 'big', 1900);
     scope.run(async () => { await scope.wait(700); sfx('cheer', { vol: 0.6 }); await scope.wait(1500); if (round !== this.round) return; this.shout.value = null; this.done.value = { stars: n, before, time: run.time, best: best && old > 0, pearls: run.pearls, all: run.level.items.filter(o => o.kind === 'pearl').length, gain, clean: run.clean, shells: run.shells.every(Boolean) }; this.phase.value = 'over'; });
   }
 

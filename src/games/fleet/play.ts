@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import * as THREE from 'three';
 import { all, warm } from '../../engine/assets';
 import { sfx } from '../../engine/audio';
+import { announce } from '../../kit/voice';
 import { Duel, foes } from '../../kit/duel';
 import { halfRound } from '../../kit/shapes';
 import { feltOf, printEdge, Table } from '../../kit/table';
@@ -211,6 +212,7 @@ export class Fleet extends Duel {
   private cheer(r: Shot, i: number) {
     if (r !== 'sunk') { if (r === 'hit' && this.playing === 'classic') this.host.play('shrug'); return; }
     const k = this.theirs.boats.findIndex((b, j) => squares(j, b).includes(i));
+    announce('a/sunk');
     this.cry(tr('Sunk!', '¡Hundido!'), 'win', 1300, tr(`The ${shipName(k)} goes down`, `Se hunde el ${shipName(k)}`)); this.host.play('shrug');
   }
   private async mySpecial(kind: Special, at: number) {

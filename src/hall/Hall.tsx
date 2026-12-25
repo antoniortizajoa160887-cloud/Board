@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { openGame, sheet, stage } from '../app';
 import { music, sfx } from '../engine/audio';
+import { announce, type Phrase } from '../kit/voice';
 import { gameById, GAMES, ROOMS, type GameDef, type RoomKey } from '../games/registry';
 import { num, tr, two } from '../lang';
 import { claimQuest, giftReady, level, QUEST_CHIPS, quests, questsReady, questText, refillMinutes, refillReady, takeRefill } from '../state/progress';
@@ -11,6 +12,10 @@ import { measure } from '../ui/layout';
 import { toast } from '../app';
 import { HallScene } from './scene';
 import { Gift } from './Gift';
+
+/** What Ollie says when he is greeted: one line after the other. */
+const HELLOS: Phrase[] = ['hi/1', 'hi/2', 'hi/4', 'hi/3'];
+let said = 0;
 
 const TAB_ICON: Record<RoomKey, string> = { casino: 'chip', cards: 'cards', boards: 'crown', arcade: 'bolt' };
 
@@ -36,6 +41,7 @@ export function Hall() {
   }, []);
 
   const pick = (r: RoomKey, scroll = false) => {
+    if (r === 'casino' && (r === room || !said)) announce(HELLOS[said++ % HELLOS.length]);
     if (r === room) { scene.current?.greet(); return; }
     sfx('whoosh', { vol: 0.5 });
     setRoom(r);

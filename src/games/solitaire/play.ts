@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import { all } from '../../engine/assets';
 import { sfx } from '../../engine/audio';
+import { announceEnd } from '../../kit/voice';
 import { CardMesh, CARD_H, CARD_T, CARD_W, clearMaterial, faceMaterial, loadCards } from '../../kit/cards';
 import type { Shout } from '../../kit/casino';
 import { SUIT_SHAPE, stamp, fan } from '../../kit/paint';
@@ -394,6 +395,7 @@ export class Solitaire {
     if (!best || time < best) setPref('solitaire.time', time);
     await scope.wait(420);
     sfx('bigwin');
+    announceEnd(true);
     this.shout.value = { text: tr('All at home!', '¡Todas en casa!'), tone: 'big' };
     const ms = this.s.homes.flat().map(c => this.mesh.get(c)!), order = Array.from({ length: 13 }, (_, r) => [0, 1, 2, 3].map(h => ms[h * 13 + 12 - r])).flat(), from = order.map(m => m.position.clone());
     const cz = this.p.wide ? 1.75 : 3.1, big = this.p.wide ? 1.42 : 1.55;

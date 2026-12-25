@@ -5,6 +5,7 @@ import { useRef } from 'preact/hooks';
 import * as THREE from 'three';
 import { sheet } from '../app';
 import { sfx, type Track, music } from '../engine/audio';
+import { announce } from './voice';
 import type { Label } from '../engine/labels';
 import { num, tr } from '../lang';
 import { buzz } from '../platform';
@@ -106,6 +107,7 @@ export abstract class Arcade {
   /** From the start card into the game. */
   go() {
     if (this.phase.peek() !== 'ready') return;
+    announce('a/go');
     this.begin();
   }
   /** Starts to play at once; games that count in first do it on their own. */
@@ -145,6 +147,7 @@ export abstract class Arcade {
     ctx.played({ won, gain, score });
     const best = score > before && score > 0;
     if (best) this.best.value = score;
+    announce(best && before > 0 ? 'a/record' : won ? 'g/win' : 'a/over');
     if (won || (best && before > 0)) { sfx('bigwin'); fx.confetti(110); } else sfx('over');
     scope.run(async () => {
       await scope.wait(1500);

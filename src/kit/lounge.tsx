@@ -7,6 +7,7 @@ import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import type { CharacterId } from '../engine/assets';
 import { sfx } from '../engine/audio';
+import { announceEnd } from './voice';
 import type { Label } from '../engine/labels';
 import type { View } from '../engine/stage';
 import type { Ctx } from '../games/registry';
@@ -171,6 +172,7 @@ export abstract class Lounge {
     if (gain) addChips(gain);
     const tone: Tone = won ? 'big' : won === null ? 'push' : 'lose';
     this.shout.value = { text: title, tone };
+    announceEnd(won);
     if (won) {
       const { x, y, w, h } = ctx.stage.safe;
       sfx('bigwin'); ctx.fx.confetti(90); ctx.fx.coins({ x: x + w / 2, y: y + h * 0.5 }, { x: x + w - 70, y: 26 }, 14);
