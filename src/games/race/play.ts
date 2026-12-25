@@ -8,7 +8,8 @@ import { dispose } from '../../engine/stage';
 import { Die, Toss, type DieLook } from '../../kit/dice';
 import { Duel, foes, type Foe } from '../../kit/duel';
 import { Host } from '../../kit/host';
-import { box, sweep, wood } from '../../kit/shapes';
+import { raft } from '../../kit/raft';
+import { box } from '../../kit/shapes';
 import { tr } from '../../lang';
 import { buzz } from '../../platform';
 import { apply, atHome, BONUS, endTurn, GOAL, isWhirl, moves, NEST, newRace, on, RING, roll, stoneOf, think, type Race, type Step } from '../../rules/race';
@@ -26,8 +27,6 @@ const LEVEL: Record<CharacterId, 1 | 2 | 3> = { zip: 2, coral: 1, ollie: 2, moe:
 const shade = (c: string, k: number) => `#${new THREE.Color(c).multiplyScalar(k).getHexString()}`;
 const look = (who: CharacterId): DieLook => ({ body: TEAM[who], edge: shade(TEAM[who], 0.55), pip: '#fff8e4' });
 const DIE = 0.26, RAFT_Y = 0.13;
-/** The grain of a log runs along it. */
-const along = (g: THREE.BufferGeometry) => { const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * 0.7, uv.getX(i) * 0.8); return g; };
 
 export interface Slot { n: number; used: boolean; can: boolean }
 export interface Racer { who: CharacterId; name: string; home: number }
@@ -132,12 +131,7 @@ export class TurtleRace extends Duel {
   }
   private size() { return Math.min(0.5, this.c.gap * 0.95); }
   private makeRaft() {
-    const { raft: r } = this.c, g = this.raft; dispose(g); g.clear(); g.position.set(r.x, RAFT_Y, r.z);
-    const n = Math.round(r.w / 0.3), w = r.w / n;
-    for (let i = 0; i < n; i++) { const b = new THREE.Mesh(along(new THREE.CylinderGeometry(0.105, 0.105, r.d + (i % 2 ? 0.05 : -0.02), 14, 1)), wood(i % 3 ? '#9a6a3c' : '#87572f', '#4a2a14', 0.6)); b.rotation.x = Math.PI / 2; b.scale.x = (w / 0.21) * 1.02; b.position.set((i - (n - 1) / 2) * w, -0.105, 0); b.castShadow = b.receiveShadow = true; g.add(b); }
-    for (const z of [-0.3, 0.3]) { const band = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, r.w, 8), new THREE.MeshStandardMaterial({ color: '#d8b67c', roughness: 0.9 })); band.rotation.z = Math.PI / 2; band.position.set(0, 0.004, z * r.d * 1.3); band.receiveShadow = true; g.add(band); }
-    const rim = new THREE.Mesh(sweep(box(r.w + 0.02, r.d + 0.02, 0.12, 5), [[-0.02, 0], [0, 0.05], [0.035, 0.06], [0.05, 0.02], [0.04, -0.06]]), new THREE.MeshStandardMaterial({ color: '#d8b67c', roughness: 0.85 })); rim.castShadow = rim.receiveShadow = true; g.add(rim);
-    this.dice = [];
+    const { raft: r } = this.c; dispose(this.raft); this.raft.clear(); this.raft.position.set(r.x, RAFT_Y, r.z); this.raft.add(raft(r.w, r.d)); this.dice = [];
   }
 
   /** Where a turtle stands, among the others on the same stone. */
