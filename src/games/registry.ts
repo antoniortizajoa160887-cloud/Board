@@ -101,6 +101,7 @@ export const GAMES: GameDef[] = [
   { id: 'five-dice', room: 'cards', name: ['Five Dice', 'Cinco Dados'], tag: ['Three throws, thirteen boxes', 'Tres tiradas, trece casillas'], load: () => import('./five-dice') },
   { id: 'memory', room: 'cards', name: ['Memory', 'Memoria'], tag: ['Pairs on the beach, and a tricky tide', 'Parejas en la playa y una marea traviesa'], load: () => import('./memory') },
   { id: 'pearl-diver', room: 'cards', scene: 'sea', name: ['Pearl Diver', 'Buscador de Perlas'], tag: ['One dive deeper, or up with the pearls?', '¿Más hondo, o arriba con las perlas?'], load: () => import('./pearl-diver') },
+  { id: 'checkers', room: 'boards', name: ['Checkers', 'Damas'], tag: ['Jump over their pieces and get a crown', 'Salta sobre sus piezas y gana la corona'], load: () => import('./checkers') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

@@ -36,6 +36,10 @@ export interface TableOptions {
   railWidth?: number;
   /** Height of a padded wall between the cloth and the rail, for tables that dice are thrown on. */
   wall?: number;
+  /** Ship's planks instead of cloth: light and dark wood. */
+  planks?: [light: string, dark: string];
+  /** A thick rope runs around the table instead of padded leather. */
+  rope?: string;
   /** Picture points per world unit. */
   detail?: number;
 }
@@ -47,7 +51,7 @@ export class Table extends THREE.Group {
   readonly cloth: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   constructor(private readonly o: TableOptions) {
     super();
-    this.cloth = new THREE.Mesh(sheet(o.shape), new THREE.MeshStandardMaterial({ map: this.draw(), roughness: 0.95, metalness: 0, envMapIntensity: 0.35 }));
+    this.cloth = new THREE.Mesh(sheet(o.shape), new THREE.MeshStandardMaterial({ map: this.draw(), roughness: o.planks ? 0.46 : 0.95, metalness: 0, envMapIntensity: o.planks ? 0.6 : 0.35 }));
     this.cloth.receiveShadow = true;
     this.add(this.cloth);
     const rw = o.railWidth ?? 0.3, up = o.wall ?? 0;
@@ -58,7 +62,7 @@ export class Table extends THREE.Group {
       add(sweep(o.shape, [[-0.012, 0], [-0.008, 0.022], [0.012, 0.03], [0.034, 0.024], [0.04, 0]]), goldMetal(), false);
       const pad: [number, number][] = [];
       for (let i = 0; i <= 12; i++) { const a = Math.PI - (i / 12) * Math.PI; pad.push([0.04 + rw / 2 + (Math.cos(a) * rw) / 2, 0.02 + Math.sin(a) ** 0.72 * rw * 0.44]); }
-      add(sweep(o.shape, pad, 2.4), leather(o.rail ?? '#24337d'));
+      add(sweep(o.shape, pad, o.rope ? 2.1 : 2.4), o.rope ? rope(o.rope) : leather(o.rail ?? '#24337d'));
       const e = 0.04 + rw;
       add(sweep(o.shape, [[e - 0.01, 0.03], [e + 0.012, 0.035], [e + 0.03, 0.01], [e + 0.024, -0.03], [e, -0.045]]), goldMetal());
       add(sweep(o.shape, [[e + 0.004, -0.04], [e - 0.02, -0.16], [e - 0.1, -0.34 - up], [e - 0.3, -0.5 - up]], 0.9), wood());
@@ -68,13 +72,15 @@ export class Table extends THREE.Group {
   private draw() {
     const b = bounds(this.o.shape), s = this.o.detail ?? 190, w = Math.round(b.w * s), h = Math.round(b.d * s), f = this.o.felt;
     return paint(w, h, g => {
+      const at: Print = { w, h, s, felt: f, x: v => (v - b.x) * s, y: z => (z - b.z) * s };
+      if (this.o.planks) { deck(g, at, ...this.o.planks); this.o.print?.(g, at); return; }
       const q = g.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.62);
       q.addColorStop(0, f.main); q.addColorStop(0.6, f.main); q.addColorStop(1, f.deep);
       g.fillStyle = q; g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.34;
       g.fillStyle = g.createPattern(clothTile(), 'repeat')!; g.fillRect(0, 0, w, h);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-      this.o.print?.(g, { w, h, s, felt: f, x: v => (v - b.x) * s, y: z => (z - b.z) * s });
+      this.o.print?.(g, at);
     });
   }
 
@@ -85,6 +91,43 @@ export class Table extends THREE.Group {
     this.cloth.material.map = this.draw();
     this.cloth.material.needsUpdate = true;
   }
+}
+
+/** Long planks with their grain, dark joints and brass nails. */
+function deck(g: G, { w, h, s }: Print, light: string, dark: string) {
+  const t = 0.36 * s, tint = new THREE.Color(), a = new THREE.Color(light), b = new THREE.Color(dark);
+  for (let r = 0; r * t < h; r++) for (let x = -((r * 0.77) % 1) * 2.6 * s, i = 0; x < w; x += 2.6 * s, i++) {
+    const y = r * t, l = 2.6 * s, k = Math.abs(Math.sin(r * 12.9 + i * 78.2) * 43758.5) % 1;
+    g.fillStyle = `#${tint.copy(a).lerp(b, 0.1 + k * 0.34).getHexString()}`; g.fillRect(x, y, l, t);
+    g.save(); g.beginPath(); g.rect(x, y, l, t); g.clip(); g.strokeStyle = dark;
+    for (let n = 0; n < 15; n++) {
+      const q = y + ((n + Math.sin(n * 4.1 + r) * 0.4) / 15) * t; g.globalAlpha = 0.08 + ((n * 7 + r) % 5) * 0.045; g.lineWidth = 1 + ((n * 3 + r) % 4) * 0.9;
+      g.beginPath(); g.moveTo(x, q); g.bezierCurveTo(x + l * 0.3, q + Math.sin(n + r) * 6, x + l * 0.65, q - Math.cos(n * 2 + r) * 7, x + l, q + Math.sin(n * 3) * 3); g.stroke();
+    }
+    g.globalAlpha = 0.85; g.lineWidth = 3; g.strokeStyle = '#1e0c05'; g.strokeRect(x, y, l, t);
+    g.globalAlpha = 0.2; g.lineWidth = 2; g.strokeStyle = '#ffd9a0'; g.beginPath(); g.moveTo(x, y + 3); g.lineTo(x + l, y + 3); g.stroke();
+    g.globalAlpha = 0.9; g.fillStyle = '#c99440'; for (const q of [0.25, 0.75]) for (const e of [9, l - 9]) { g.beginPath(); g.arc(x + e, y + t * q, 2.6, 0, 7); g.fill(); }
+    g.restore();
+  }
+  const q = g.createRadialGradient(w / 2, h * 0.55, h * 0.3, w / 2, h * 0.55, Math.max(w, h) * 0.62);
+  q.addColorStop(0, 'rgba(20,6,2,0)'); q.addColorStop(1, 'rgba(20,6,2,.62)'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+}
+/** Twisted strands of rope. */
+const ropes = new Map<string, THREE.Material>();
+function rope(color: string) {
+  let m = ropes.get(color);
+  if (!m) {
+    const tile = (bump: boolean) => paint(128, 128, (g, w) => {
+      g.fillStyle = bump ? '#222' : '#6b431d'; g.fillRect(0, 0, w, w);
+      for (let i = -2; i < 5; i++) {
+        const x = (i * w) / 2, q = g.createLinearGradient(x, 0, x + w * 0.5, w * 0.24);
+        for (const [k, c] of (bump ? [[0, '#222'], [0.5, '#fff'], [1, '#222']] : [[0, '#6b431d'], [0.45, color], [1, '#7a4d20']]) as [number, string][]) q.addColorStop(k, c);
+        g.fillStyle = q; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + w * 0.2, w * 0.4, x + w * 0.3, w * 0.6, x + w * 0.5, w); g.lineTo(x + w * 0.96, w); g.bezierCurveTo(x + w * 0.76, w * 0.6, x + w * 0.66, w * 0.4, x + w * 0.46, 0); g.fill();
+      }
+    }, { color: !bump, repeat: true });
+    ropes.set(color, (m = shared(new THREE.MeshStandardMaterial({ map: shared(tile(false)), bumpMap: shared(tile(true)), bumpScale: 3, roughness: 0.85 }))));
+  }
+  return m;
 }
 
 /** Padded diamonds with a gold stud where they meet. */

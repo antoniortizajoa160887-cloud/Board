@@ -11,6 +11,8 @@ export interface Touch {
   dx: number; dy: number;
   /** How long it has been down. */
   ms: number;
+  /** The very thing under the finger when it went down. */
+  hit?: THREE.Object3D | null;
 }
 
 export interface DragHandlers {
@@ -27,7 +29,7 @@ export interface TapOptions {
   reach?: number;
 }
 
-interface Target { object: THREE.Object3D; tap?: () => void; drag?: DragHandlers; when?: () => boolean; reach: number }
+interface Target { object: THREE.Object3D; tap?: (t: Touch) => void; drag?: DragHandlers; when?: () => boolean; reach: number }
 interface Raw {
   down?(t: Touch): void;
   move?(t: Touch): void;
@@ -64,11 +66,11 @@ export class Input {
     window.addEventListener('keyup', e => key(e, false));
   }
 
-  tap(scope: Scope, object: THREE.Object3D, fn: () => void, o: TapOptions = {}) {
+  tap(scope: Scope, object: THREE.Object3D, fn: (t: Touch) => void, o: TapOptions = {}) {
     return this.add(scope, { object, tap: fn, when: o.when, reach: o.reach ?? 26 });
   }
 
-  drag(scope: Scope, object: THREE.Object3D, drag: DragHandlers, o: TapOptions & { tap?: () => void } = {}) {
+  drag(scope: Scope, object: THREE.Object3D, drag: DragHandlers, o: TapOptions & { tap?: (t: Touch) => void } = {}) {
     return this.add(scope, { object, drag, tap: o.tap, when: o.when, reach: o.reach ?? 26 });
   }
 
@@ -94,7 +96,9 @@ export class Input {
     return off;
   }
 
+  private hit: THREE.Object3D | null = null;
   private find(x: number, y: number): Target | null {
+    this.hit = null;
     const live = [...this.targets].filter(t => shown(t.object) && (!t.when || t.when()));
     if (!live.length) return null;
     const ray = this.stage.ray(x, y);
@@ -102,7 +106,7 @@ export class Input {
     for (const h of hits) {
       for (let o: THREE.Object3D | null = h.object; o; o = o.parent) {
         const t = live.find(v => v.object === o);
-        if (t) return t;
+        if (t) { this.hit = h.object; return t; }
       }
     }
     // Fingers are wide: take the closest thing around the touch.
@@ -124,8 +128,8 @@ export class Input {
     if (e.button > 0) return;
     const { x, y } = this.place(e);
     try { this.el.setPointerCapture(e.pointerId); } catch { /* already gone */ }
-    const t: Touch = { id: e.pointerId, x, y, dx: 0, dy: 0, ms: 0 };
-    this.downs.set(e.pointerId, { t, at: performance.now(), target: this.find(x, y), dragging: false, x0: x, y0: y });
+    const target = this.find(x, y), t: Touch = { id: e.pointerId, x, y, dx: 0, dy: 0, ms: 0, hit: this.hit };
+    this.downs.set(e.pointerId, { t, at: performance.now(), target, dragging: false, x0: x, y0: y });
     this.onAny?.();
     for (const r of [...this.raws]) r.down?.(t);
   }
@@ -157,7 +161,7 @@ export class Input {
     const t = d.t;
     t.ms = performance.now() - d.at;
     if (d.dragging) d.target!.drag!.end(t);
-    else if (!cancelled && d.target?.tap && Math.hypot(t.dx, t.dy) < 16 && (!d.target.when || d.target.when())) d.target.tap();
+    else if (!cancelled && d.target?.tap && Math.hypot(t.dx, t.dy) < 16 && (!d.target.when || d.target.when())) d.target.tap(t);
     for (const r of [...this.raws]) r.up?.(t);
   }
 }

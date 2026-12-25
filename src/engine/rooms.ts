@@ -80,10 +80,10 @@ const LOOKS: Record<RoomId, RoomLook> = {
   },
   boards: {
     id: 'boards', floor: '#241318', tall: 0.62,
-    key: { color: '#ffd2a0', power: 2.7, from: [-3.2, 8, 3] },
+    key: { color: '#ffe6cb', power: 2.45, from: [-3.2, 8, 3] },
     rim: { color: '#ff8fae', power: 1.2, from: [5, 4, -7] },
-    fill: { sky: '#ffc9b0', ground: '#4a2440', power: 0.5 }, envPower: 0.65,
-    environment: env('boards', '#7a4663', 0.6, [[18, 5, 0, 2, -9.6, '#ffb06a', 5], [9, 9, 0, 6.8, 2, '#c99bff', 1.9], [3, 3, 7, 5, 3, '#ffe7b8', 6], [3, 3, -7, 5, 3, '#ffe7b8', 6]]),
+    fill: { sky: '#ffe0d2', ground: '#4a2440', power: 0.45 }, envPower: 0.65,
+    environment: env('boards', '#7a4663', 0.6, [[18, 5, 0, 2, -9.6, '#ffb06a', 5], [9, 9, 0, 6.8, 2, '#e6d3ff', 1.9], [3, 3, 7, 5, 3, '#ffe7b8', 6], [3, 3, -7, 5, 3, '#ffe7b8', 6]]),
   },
   arcade: {
     id: 'arcade', floor: '#070614', tall: 0.6,

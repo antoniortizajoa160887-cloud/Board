@@ -2,6 +2,8 @@
  * Checkers (8×8, captures are a must, jumps chain, men crown on the far row).
  * Board cells: 0 empty, 1 / 2 = your man / king (moving up), -1 / -2 = the computer's.
  */
+import { finish, think, type Game2 } from './think';
+
 export type Board = number[];
 export interface Move { path: number[]; caps: number[] }
 
@@ -68,56 +70,45 @@ export function apply(b: Board, m: Move): Board {
   return nb;
 }
 
-/** Score from the computer's side. */
+/** The position and whose move it is. */
+export interface Spot { b: Board; side: 1 | -1 }
 function evaluate(b: Board): number {
-  let s = 0;
+  let s = 0, n = 0;
   for (let i = 0; i < 64; i++) {
     const p = b[i];
     if (!p) continue;
-    const r = Math.floor(i / 8), c = i % 8;
-    let v = Math.abs(p) === 2 ? 175 : 100;
-    if (Math.abs(p) === 1) v += (p < 0 ? r : 7 - r) * 4; // advance
-    if (c > 1 && c < 6 && r > 1 && r < 6) v += 6; // centre
-    if ((p === -1 && r === 0) || (p === 1 && r === 7)) v += 8; // back row guard
-    s += p < 0 ? v : -v;
+    n++;
+    const r = i >> 3, c = i & 7;
+    let v = Math.abs(p) === 2 ? 190 : 100;
+    if (Math.abs(p) === 1) v += (p < 0 ? r : 7 - r) * 4; // on the way to a crown
+    if (c > 1 && c < 6 && r > 1 && r < 6) v += 6; // the middle
+    if ((p === -1 && r === 0) || (p === 1 && r === 7)) v += 9; // guards the back row
+    s += p > 0 ? v : -v;
   }
-  return s;
+  // Whoever is ahead likes to trade.
+  return Math.round(s * (1 + (24 - n) / 60));
 }
+/** The rules in the form the search wants. */
+export const CHECKERS: Game2<Spot, Move> = {
+  moves: s => legalMoves(s.b, s.side),
+  play: (s, m) => ({ b: apply(s.b, m), side: -s.side as 1 | -1 }),
+  value: s => evaluate(s.b) * s.side,
+  hot: (_, moves) => moves[0].caps.length > 0,
+};
+const LOOK = { 1: { depth: 2 }, 2: { depth: 4 }, 3: { depth: 11, ms: 900 } };
 
-function search(b: Board, depth: number, side: 1 | -1, alpha: number, beta: number): number {
+/** A friend's move, from 1 (easy, with slips) to 3 (strong). */
+export function* ponder(b: Board, side: 1 | -1, level: 1 | 2 | 3, rng: () => number): Generator<void, Move | null> {
   const moves = legalMoves(b, side);
-  if (!moves.length) return side === -1 ? -100000 - depth : 100000 + depth;
-  if (depth === 0) return evaluate(b);
-  if (side === -1) {
-    let best = -Infinity;
-    for (const m of moves) {
-      best = Math.max(best, search(apply(b, m), depth - 1, 1, alpha, beta));
-      alpha = Math.max(alpha, best);
-      if (alpha >= beta) break;
-    }
-    return best;
-  }
-  let best = Infinity;
-  for (const m of moves) {
-    best = Math.min(best, search(apply(b, m), depth - 1, -1, alpha, beta));
-    beta = Math.min(beta, best);
-    if (alpha >= beta) break;
-  }
-  return best;
-}
-
-/** The computer's move. Level 1 (easy) to 3 (hard); easy sometimes plays a random move. */
-export function aiMove(b: Board, level: 1 | 2 | 3, rng: () => number): Move | null {
-  const moves = legalMoves(b, -1);
   if (!moves.length) return null;
-  if (level === 1 && rng() < 0.35) return moves[Math.floor(rng() * moves.length)];
-  const depth = level === 1 ? 2 : level === 2 ? 4 : 6;
-  let best = -Infinity, pick: Move[] = [];
-  for (const m of moves) {
-    const v = search(apply(b, m), depth - 1, 1, -Infinity, Infinity);
-    if (v > best) { best = v; pick = [m]; } else if (v === best) pick.push(m);
-  }
-  return pick[Math.floor(rng() * pick.length)];
+  if (level === 1 && rng() < 0.3) return moves[Math.floor(rng() * moves.length)];
+  const t = (yield* think(CHECKERS, { b, side }, LOOK[level]))!;
+  const good = t.all.filter(m => m.value >= t.value - (level === 1 ? 14 : level === 2 ? 3 : 0));
+  return good[Math.floor(rng() * good.length)].move;
 }
+export const aiMove = (b: Board, level: 1 | 2 | 3, rng: () => number) => finish(ponder(b, -1, level, rng));
+
+/** Moves without a capture or a step of a man after which the game is a draw. */
+export const QUIET = 60;
 
 export function count(b: Board, side: 1 | -1) { return b.filter(p => p * side > 0).length; }

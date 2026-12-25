@@ -92,3 +92,10 @@
 .pd-act .btn { flex: 1; padding-inline: 10px; white-space: nowrap; }
 @media (min-width: 900px) { .pd-dock .pd-top { min-width: 430px; flex: 1; } .pd-dock .pd-act { flex: none; } .pd-act .btn { min-width: 176px; } }
 @media (max-width: 380px) { .pd-top { gap: 6px; } .pd-side { gap: 5px; padding-inline: 3px 6px; } .pd-side.his { padding-inline: 6px 3px; } .pd-side .face { width: 34px !important; height: 34px !important; } .pd-side > div { column-gap: 5px; } }
+
+/* Games for two */
+.duel-line { display: flex; align-items: center; gap: 8px; }
+.duel-line .pd-top { flex: 1; min-width: 0; }
+.pd-top.duo { grid-template-columns: 1fr 1fr; }
+.pd-top.duo .pd-side > div { align-items: center; }
+@media (min-width: 900px) { .duel .duel-line { flex: 1; min-width: 480px; } }
