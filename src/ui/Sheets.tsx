@@ -33,7 +33,7 @@ export function HowSheet({ how, name }: { how: How; name: string }) {
       <p class="goal"><Icon name="flag" size={20} /><span>{how.goal}</span></p>
       <ol class="steps">{how.steps.map(([t, x]) => <li key={t}><b>{t}</b><span>{x}</span></li>)}</ol>
       {how.table && (
-        <section class="pays"><h3>{how.table.title}</h3><dl>{how.table.rows.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></section>
+        <section class="pays"><h3>{how.table.title}</h3><dl>{how.table.rows.map(([a, b, pic]) => <div key={a}><dt>{pic && <img src={`art/${pic}`} alt="" width={40} height={40} />}{a}</dt><dd>{b}</dd></div>)}</dl></section>
       )}
       {how.tips && how.tips.length > 0 && (
         <section class="tips"><h3>{tr('Good to know', 'Bueno saberlo')}</h3><ul>{how.tips.map(t => <li key={t}>{t}</li>)}</ul></section>

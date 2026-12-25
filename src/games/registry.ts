@@ -30,7 +30,7 @@ export interface How {
   steps: [title: string, text: string][];
   tips?: string[];
   /** A small table, such as what pays how much. */
-  table?: { title: string; rows: [string, string][] };
+  table?: { title: string; rows: [name: string, pay: string, picture?: string][] };
 }
 
 export interface Ctx {
@@ -83,5 +83,8 @@ export const GAMES: GameDef[] = [
   { id: 'roulette', room: 'casino', name: ['Roulette', 'Ruleta'], tag: ['Bet on where the ball will land', 'Apuesta dónde caerá la bola'], load: () => import('./roulette') },
   { id: 'baccarat', room: 'casino', name: ['Baccarat', 'Baccarat'], tag: ['Player or Banker: who gets closer to 9?', 'Jugador o banca: ¿quién se acerca más a 9?'], load: () => import('./baccarat') },
   { id: 'craps', room: 'casino', name: ['Craps', 'Craps'], tag: ['Throw the dice yourself', 'Tira tú los dados'], load: () => import('./craps') },
+  { id: 'slots-nights', room: 'casino', name: ['Lagoon Nights', 'Noches de la Laguna'], tag: ['Moons, free spins and the jackpot', 'Lunas, giros gratis y el jackpot'], load: () => import('./slots-nights') },
+  { id: 'slots-classic', room: 'casino', name: ['Anchor Sevens', 'Sietes y Anclas'], tag: ['Three reels, and you may hold them', 'Tres rodillos que puedes retener'], load: () => import('./slots-classic') },
+  { id: 'slots-reef', room: 'casino', name: ['Coral Cascade', 'Cascada de Coral'], tag: ['Eight alike burst and more fall in', 'Ocho iguales estallan y caen más'], load: () => import('./slots-reef') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

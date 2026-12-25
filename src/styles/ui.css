@@ -135,7 +135,9 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .steps span { color: #d5d9f5; }
 .pays dl { display: grid; gap: 0; }
 .pays dl div, .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid rgba(247, 212, 136, .13); }
-.pays dt { color: #d5d9f5; }
+.pays dt { display: flex; align-items: center; gap: 10px; color: #d5d9f5; }
+.pays dt img { width: 40px; height: 40px; margin: -4px 0; }
+.pays dd { white-space: nowrap; align-self: center; }
 .pays dd { font-weight: 650; color: var(--gold); text-align: right; font-variant-numeric: tabular-nums; }
 .tips li { position: relative; padding: 5px 0 5px 22px; color: #d5d9f5; }
 .tips li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--gold-2); }

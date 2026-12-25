@@ -16,6 +16,8 @@
 .lbl.bet { padding: 1px 9px 3px; border-radius: 11px; font-size: .9375rem; color: var(--gold-1); background: rgba(6, 9, 32, .8); }
 .lbl.name { font-size: .9375rem; color: #fff6df; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
 .lbl.gain { font-size: 1.375rem; font-weight: 750; color: #bfffd6; text-shadow: 0 2px 4px rgba(0, 0, 0, .85), 0 0 14px rgba(60, 220, 130, .55); }
+.lbl.prize { padding: 2px 15px 6px; border-radius: 20px; font: 400 1.75rem/1.1 'Limelight', serif; color: #ffe08e; background: rgba(9, 10, 46, .88); box-shadow: 0 0 0 1.5px rgba(255, 220, 140, .8), 0 6px 16px rgba(0, 0, 0, .5); z-index: 2; }
+.lbl.plaque { padding: 5px 20px 8px; border-radius: 12px; font: 400 1.25rem/1.1 'Limelight', serif; color: #4a2204; background: var(--gold-fill); box-shadow: inset 0 0 0 2px #fff0c4, 0 0 0 2px #7a430c, 0 8px 18px rgba(0, 0, 0, .5); white-space: pre; }
 .lbl.say { max-width: 138px; white-space: normal; text-align: center; padding: 6px 14px 8px; border-radius: 16px; font-size: 1rem; font-weight: 600; color: #20164a; background: #fff8e8; box-shadow: 0 5px 16px rgba(0, 0, 0, .4); }
 .lbl.say::before { content: ''; position: absolute; left: -7px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit; border-radius: 3px; rotate: 45deg; z-index: -1; }
 
@@ -59,6 +61,42 @@
 .road { position: absolute; left: calc(var(--sl) + 10px); top: calc(var(--st) + 64px); display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, 14px); gap: 1px; padding: 5px; border-radius: 10px; background: rgba(8, 11, 38, .72); box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
 .road i { width: 14px; height: 14px; border-radius: 50%; display: grid; place-content: center; font: 700 .625rem/1 'Jost', sans-serif; color: #fff; background: rgba(255, 255, 255, .05); }
 .road .P { background: #2f6bff; } .road .B { background: #dc2944; } .road .T { background: #12a566; }
+
+/* The machines: what was won, the bet, the round button and the automatic spins. */
+.win-line { height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: -2px 0 -4px; font-size: 1.0625rem; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.win-line b { font: 400 1.75rem/1 'Limelight', serif; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.play-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.play-row > .bet-step { justify-self: end; justify-content: space-between; width: 100%; max-width: 190px; }
+.play-row > .btn { min-height: 52px; padding-inline: 8px; width: 100%; max-width: 190px; }
+.play-row .bet-step button { width: 40px; min-height: 52px; } .play-row .bet-step div { min-width: 0; }
+.spin-btn { position: relative; width: 96px; height: 96px; margin: -6px 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; color: #5b2a02; font-weight: 700; font-size: 1.0625rem; line-height: 1;
+  background: radial-gradient(circle at 38% 24%, #fff7d6, #ffd877 34%, #f0a637 66%, #b96a14); box-shadow: 0 0 0 4px #7a430c, 0 0 0 7px #f3c767, 0 0 0 8px #6b3d0a, 0 12px 26px rgba(0, 0, 0, .5), inset 0 -8px 14px rgba(120, 58, 4, .45), inset 0 3px 5px rgba(255, 255, 255, .8); transition: transform .1s, filter .2s; }
+.spin-btn:active { transform: translateY(3px) scale(.97); }
+.spin-btn.busy { color: #eafffb; background: radial-gradient(circle at 38% 24%, #9ffcf0, #2cc9bb 38%, #0e7f79 76%, #075652); }
+.spin-btn.busy svg { animation: beat .8s infinite alternate; }
+@keyframes beat { to { transform: scale(1.12); } }
+/* Reels that are held for one more spin: a button below each. */
+.holds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 9%; }
+.holds button { min-height: 46px; border-radius: 23px; font-weight: 700; color: #ffe9bd; background: linear-gradient(180deg, #8a1c2c, #54101c); box-shadow: inset 0 0 0 1.5px rgba(255, 190, 120, .5), 0 4px 10px rgba(0, 0, 0, .35); animation: slide-up .3s both; }
+.holds button.on { color: #4a1c02; background: var(--gold-fill); box-shadow: inset 0 0 0 1.5px #fff3cf, 0 0 18px rgba(255, 206, 106, .7); }
+@media (max-width: 359px) { .play-row { gap: 8px; } .spin-btn { width: 84px; height: 84px; } }
+
+.party { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; overflow: hidden; z-index: 9; background: radial-gradient(circle at 50% 46%, rgba(40, 14, 84, .62), rgba(5, 5, 30, .84) 72%); animation: fade .25s both; padding-bottom: 12vh; }
+.party > * { position: relative; }
+.party .rays { position: absolute; left: 50%; top: 44%; width: 170vmax; height: 170vmax; margin: -85vmax; background: repeating-conic-gradient(rgba(255, 214, 110, .2) 0 7deg, transparent 7deg 15deg); -webkit-mask: radial-gradient(circle, #000 6%, transparent 46%); mask: radial-gradient(circle, #000 6%, transparent 46%); animation: turn 26s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+.party .face { width: 190px; height: 190px; margin-bottom: -20px; animation: hop .7s cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+@keyframes hop { from { transform: translateY(70px) scale(.5); opacity: 0; } }
+.party b { font: 400 clamp(2.6rem, 13vw, 5rem)/1 'Limelight', serif; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(94, 45, 5, .95)) drop-shadow(0 10px 26px rgba(0, 0, 0, .7)); animation: grow .5s cubic-bezier(.2, 1.4, .4, 1) both; padding: 0 10px; }
+.party strong { margin-top: 10px; min-width: 5ch; padding: 4px 26px 8px; border-radius: 30px; font: 400 clamp(2rem, 10vw, 3.6rem)/1.1 'Limelight', serif; color: #fff; background: rgba(8, 10, 44, .74); box-shadow: inset 0 0 0 1.5px var(--line); font-variant-numeric: tabular-nums; }
+.party.l3 b, .party.l4 b { animation: grow .5s cubic-bezier(.2, 1.4, .4, 1) both, shine 1.1s .5s ease-in-out infinite; }
+@media (min-width: 900px) {
+  .spin-dock .dock-in { min-width: 0; padding-inline: 20px; }
+  .spin-dock .win-line { position: absolute; left: 50%; bottom: calc(100% + 34px); translate: -50% 0; margin: 0; height: 42px; padding: 0 24px; border-radius: 21px; background: rgba(9, 11, 46, .86); box-shadow: inset 0 0 0 1px var(--line), 0 8px 22px rgba(0, 0, 0, .4); }
+  .spin-dock .play-row { flex: none; grid-template-columns: 180px 100px 180px; gap: 16px; }
+  .spin-btn { width: 96px; height: 96px; margin: -34px 0 -10px; }
+  .spin-dock .holds { flex: none; width: 420px; padding: 0; }
+}
 
 /* Long content next to or under the table scrolls by itself. */
 .scroll { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
