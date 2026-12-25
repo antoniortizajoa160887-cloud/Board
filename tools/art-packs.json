@@ -16,5 +16,11 @@
   "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/3de71618-069e-4f03-afb4-005cd493f861.zip",
   "sha256": "a45134b0b8e82b748292624d6b9ce179c09c279d343be52cf41ab4ef122f5065",
   "folders": {"scripts": "tools/models"}
+ },
+ {
+  "name": "rebuild-2.0-d",
+  "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3I5uV6WXXT7rxQzwBDddv6dFe8T/85364669-d359-4857-89f8-5a4d054165ba.zip",
+  "sha256": "3756a4118831b7777de76aeef0d4ea219d7e3f72ac369a108833e57516b12f4a",
+  "folders": {"scripts": "tools/models"}
  }
 ]
