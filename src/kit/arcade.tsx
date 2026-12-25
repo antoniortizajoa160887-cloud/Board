@@ -95,6 +95,12 @@ export abstract class Arcade {
     if (this.phase.peek() !== 'play') return;
     if (down) this.pressed(p); else this.released(p);
   }
+  /** The thumb stick: where it points (length 0 to 1). By itself it presses the nearest of four ways. */
+  stick(x: number, y: number) {
+    const far = Math.hypot(x, y), side = Math.abs(x) > Math.abs(y) * (this.held.left || this.held.right ? 0.8 : 1.25), to: Press | null = far < 0.3 ? null : side ? (x < 0 ? 'left' : 'right') : y < 0 ? 'up' : 'down';
+    for (const p of ['left', 'right', 'up', 'down'] as const) if (p !== to && this.held[p]) this.press(p, false);
+    if (to) this.press(to, true);
+  }
   protected letGo() { for (const p of Object.keys(this.held) as Press[]) this.held[p] = false; }
 
   /** From the start card into the game. */
@@ -171,7 +177,7 @@ export function ScoreBar({ g, left, right, class: cls = '' }: { g: Arcade; left?
 /** A small number with its name, for the ends of the score bar; `part` (0 to 1) shows how far the next one is. */
 export const Count = ({ k, v, part }: { k: string; v: ComponentChildren; part?: number }) => <span class="arc-count"><small>{k}</small><b>{v}</b>{part !== undefined && <i><i style={{ width: `${Math.round(Math.min(1, part) * 100)}%` }} /></i>}</span>;
 
-export interface Pad { press: Press; icon: string; label: string; look?: 'gold' | 'coral' | 'aqua'; off?: boolean; badge?: ComponentChildren }
+export interface Pad { press: Press; icon: string; label: string; look?: 'gold' | 'coral' | 'aqua'; off?: boolean; badge?: ComponentChildren; ring?: number }
 
 /** Neighbours in one group share a finger: it can slide from one to the next. */
 function PadGroup({ g, pads }: { g: Arcade; pads: Pad[] }) {
@@ -195,7 +201,7 @@ function PadGroup({ g, pads }: { g: Arcade; pads: Pad[] }) {
       onPointerMove={e => { if (fingers.current.has(e.pointerId)) set(e.pointerId, find(e.clientX)); }}
       onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onContextMenu={e => e.preventDefault()}>
       {pads.map(p => (
-        <button key={p.press} type="button" tabIndex={-1} class={`pad ${p.look ?? ''} ${p.off ? 'off' : ''}`} data-press={p.press} aria-label={p.label}>
+        <button key={p.press} type="button" tabIndex={-1} class={`pad ${p.look ?? ''} ${p.off ? 'off' : ''} ${p.ring !== undefined ? 'ringed' : ''}`} style={p.ring !== undefined ? { '--ring': `${Math.round(p.ring * 100)}%` } : undefined} data-press={p.press} aria-label={p.label}>
           <Icon name={p.icon} size={30} />{p.badge !== undefined && <span class="pad-badge">{p.badge}</span>}
         </button>
       ))}
@@ -203,9 +209,10 @@ function PadGroup({ g, pads }: { g: Arcade; pads: Pad[] }) {
   );
 }
 /** Round buttons for the thumbs, at the bottom corners. `keys` says the same for a keyboard. */
-export function Pads({ g, groups, keys, class: cls = '' }: { g: Arcade; groups: Pad[][]; keys?: [string, string][]; class?: string }) {
+export function Pads({ g, groups, keys, stick, class: cls = '' }: { g: Arcade; groups: Pad[][]; keys?: [string, string][]; stick?: boolean; class?: string }) {
   return (
     <div class={`pads ${cls}`} data-edge="bottom">
+      {stick && <Stick g={g} />}
       {groups.map((p, i) => <PadGroup key={i} g={g} pads={p} />)}
       {keys && <p class="keys">{keys.map(([k, v]) => <span key={k}><kbd>{k}</kbd> {v}</span>)}</p>}
     </div>
@@ -220,6 +227,22 @@ export function StartCard({ g, title, text, children }: { g: Arcade; title?: str
       {text && <p>{text}</p>}
       {children}
       <Btn kind="gold" size="big" wide icon="play" onClick={() => g.go()}>{tr('Play', 'Jugar')}</Btn>
+    </div>
+  );
+}
+
+/** A thumb stick: a golden ball in a dish, for games that go every way. */
+export function Stick({ g }: { g: Arcade }) {
+  const ball = useRef<HTMLElement>(null), id = useRef(-1);
+  const at = (e: PointerEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, m = r.width * 0.3, l = Math.hypot(x, y), k = l > m ? m / l : 1;
+    if (ball.current) ball.current.style.transform = `translate(${x * k}px, ${y * k}px)`;
+    g.stick((x * k) / m, (y * k) / m);
+  };
+  const off = (e: PointerEvent) => { if (e.pointerId !== id.current) return; id.current = -1; if (ball.current) ball.current.style.transform = ''; g.stick(0, 0); };
+  return (
+    <div class="stick" aria-hidden="true" onPointerDown={e => { if (id.current >= 0) return; e.preventDefault(); id.current = e.pointerId; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); at(e); }} onPointerMove={e => { if (e.pointerId === id.current) at(e); }} onPointerUp={off} onPointerCancel={off}>
+      <Icon name="up" size={18} /><Icon name="next" size={18} /><Icon name="down" size={18} /><Icon name="back" size={18} /><b ref={ball} />
     </div>
   );
 }
