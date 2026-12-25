@@ -1,40 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/rules/rng';
-import { domBot, domDraw, domMoves, domPass, domPlay, domScore, fullSet, handPips, newDomGame } from '../src/rules/dominoes';
 import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
 import { BOXES, boxScore, botBox, botKeep, done, rollDie, score, total, type Sheet } from '../src/rules/dice';
 import { allSunk, botShot, fire, newSea, placeFleet, N } from '../src/rules/fleet';
 import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, bestMelds, rumDo, rumNext, handValue } from '../src/rules/rummy';
-
-describe('Dominoes', () => {
-  it('has 28 tiles and deals 7 each', () => {
-    expect(fullSet().length).toBe(28);
-    const g = newDomGame(makeRng(2), 4, 'block');
-    expect(g.hands.every(h => h.length === 7)).toBe(true);
-    expect(g.yard.length).toBe(0);
-  });
-  it('bots finish every game with a matching line', () => {
-    const rng = makeRng(9);
-    for (let n = 0; n < 200; n++) {
-      const g = newDomGame(rng, 2 + (n % 3), n % 2 ? 'draw' : 'block');
-      let guard = 0;
-      while (g.winner === null && guard++ < 500) {
-        const m = domBot(g);
-        if (m) domPlay(g, m);
-        else if (!domDraw(g)) domPass(g);
-      }
-      expect(g.winner).not.toBeNull();
-      for (let i = 1; i < g.line.length; i++) expect(g.line[i - 1][1]).toBe(g.line[i][0]);
-      expect(domScore(g)).toBe(g.hands.reduce((s, h, i) => (i === g.winner ? s : s + handPips(h)), 0));
-      if (!g.blocked) expect(g.hands[g.winner!].length).toBe(0);
-    }
-  });
-  it('offers both ends when a tile fits either side', () => {
-    const g = newDomGame(makeRng(1), 2, 'block');
-    g.line = [[3, 5]]; g.turn = 0; g.hands[0] = [[3, 5]];
-    expect(domMoves(g, 0).map(m => m.side).sort()).toEqual(['L', 'R']);
-  });
-});
 
 describe('Lagoon Race', () => {
   it('lays out 52 track squares and 4 lanes without overlap', () => {

@@ -115,3 +115,5 @@
 .pd-top.trio .pd-side b { font-size: 1.0625rem; }
 @media (max-width: 520px) { .pd-top.trio .face { width: 32px !important; height: 32px !important; } .duel-line:has(.trio) { gap: 4px; } }
 @media (max-width: 380px) { .pd-top.trio .pd-side { gap: 3px; padding-right: 2px; } .pd-top.trio .pd-side b { font-size: .8125rem; } .pd-top.trio .face { width: 28px !important; height: 28px !important; } .pd-top.trio .dot { left: 20px; } }
+.my-points { flex: none; display: grid; place-items: center; min-width: 54px; font-size: .8125rem; line-height: 1.05; color: var(--soft); }
+.my-points b { font-size: 1.5rem; line-height: 1; color: var(--gold-1); font-variant-numeric: tabular-nums; }

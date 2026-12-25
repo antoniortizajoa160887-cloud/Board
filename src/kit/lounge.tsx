@@ -19,7 +19,7 @@ import type { Shout, Tone } from './casino';
 import { Host, type Seat } from './host';
 import { Fan } from './nest';
 import { ellipse, type P2 } from './shapes';
-import { printBand, printEdge, Table, type Felt, type Print } from './table';
+import { printBand, printEdge, Table, type Print, type TableOptions } from './table';
 
 export interface Pal { who: CharacterId; name: string; size: number; hello: Two; glad: Two; sad: Two }
 export const PALS: Pal[] = [
@@ -80,7 +80,7 @@ export abstract class Lounge {
   private readonly known = new Map<CharacterId, Host>();
   private paid = 0;
   /** What lies in the middle and has to move when the table changes its shape. */
-  protected abstract readonly felt: { felt: Felt; rail: string };
+  protected abstract readonly felt: Pick<TableOptions, 'felt' | 'rail' | 'planks' | 'rope'>;
   protected abstract print(g: CanvasRenderingContext2D, at: Print): void;
   /** Puts everything in its place for the current shape. */
   protected abstract settle(): void;
@@ -111,9 +111,9 @@ export abstract class Lounge {
   protected async build() {
     const { ctx } = this, { stage, root, scope } = ctx, wide = this.isWide, { w, h } = stage.safe;
     this.wide.value = wide;
-    const p = this.plan = around(this.n, wide, wide ? 0 : Math.min(1, Math.max(0, 1.45 - h / w) / 0.35)), { felt, rail } = this.felt;
+    const p = this.plan = around(this.n, wide, wide ? 0 : Math.min(1, Math.max(0, 1.45 - h / w) / 0.35));
     this.table?.removeFromParent();
-    this.table = new Table({ shape: p.shape, felt, rail, print: (g, at) => { printBand(g, at, p.shape, p.band - 0.06, p.band + 0.06); printEdge(g, at, p.shape, p.band + 0.09, 0.01); this.print(g, at); } });
+    this.table = new Table({ ...this.felt, shape: p.shape, print: (g, at) => { printBand(g, at, p.shape, p.band - 0.06, p.band + 0.06); printEdge(g, at, p.shape, p.band + 0.09, 0.01); this.print(g, at); } });
     root.add(this.table);
     stage.shadowBox(...p.shadow);
     stage.view(p.view, this.phase.peek() === 'busy' ? 0 : 420);

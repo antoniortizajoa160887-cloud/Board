@@ -123,6 +123,10 @@ export interface RackOptions<T> {
   drop?(item: T, at: { x: number; y: number }): boolean;
   /** Dragging sideways changes the order. */
   sort?: boolean;
+  /** Things never cover each other: they get smaller, or go into two or three rows. */
+  apart?: boolean;
+  /** A thing is being dragged (or null: it was let go). */
+  grab?(item: T | null): void;
 }
 
 /** The player's own hand, always in front of the camera at the lower edge of the free part of the screen. */
@@ -158,6 +162,7 @@ export class Rack<T extends THREE.Object3D = CardMesh> extends Nest<T> {
         this.held = item; this.over = null;
         sfx('pick', { vol: 0.5 });
         this.lay();
+        this.o.grab?.(item);
         return undefined;
       },
       move: t => { this.at.x = t.x; this.at.y = t.y; if (this.o.sort) this.swap(); this.lay(); },
@@ -165,6 +170,7 @@ export class Rack<T extends THREE.Object3D = CardMesh> extends Nest<T> {
         this.held = null;
         const edge = this.stage.safe.y + this.stage.safe.h - this.tall;
         const taken = t.y + this.at.gy < edge - 14 && this.o.drop?.(item, { x: t.x, y: t.y });
+        this.o.grab?.(null);
         if (!taken) this.lay();
       },
     }, { tap: () => this.o.tap?.(item), reach: 30 }));
@@ -199,9 +205,26 @@ export class Rack<T extends THREE.Object3D = CardMesh> extends Nest<T> {
     if (hit !== this.over) { this.over = hit; this.lay(); }
   }
 
+  /** Side by side in as few rows as give the biggest things. */
+  private rows(n: number, most: number, room: number, [iw, ih]: [number, number]) {
+    const { x, y, w, h } = this.stage.safe, gap = 5;
+    let H = 0, per = n, r = 1;
+    for (let k = 1; k <= 3; k++) {
+      const m = Math.max(1, Math.ceil(n / k)), size = Math.min(((room - gap * (m - 1)) / m) * (ih / iw), k > 1 ? (most * 1.45 - gap * (k - 1)) / k : most);
+      if (size > H + 1) { H = size; per = m; r = k; }
+    }
+    const W = (H * iw) / ih, base = y + h - 9 - H / 2;
+    this.tall = r * (H + gap) + 20;
+    return { H, ih, at: (i: number) => {
+      const row = Math.floor(i / per), m = Math.min(per, n - row * per);
+      return { x: x + w / 2 + ((i % per) - (m - 1) / 2) * (W + gap), y: base - (r - 1 - row) * (H + gap), tilt: 0, z: 0 };
+    } };
+  }
+
   /** Where everything lies on the screen: the middle of each thing in pixels, its tilt, and the row. */
   private plan(n = this.items.length) {
-    const { x, y, w, h } = this.stage.safe, wide = this.wide, [iw, ih] = this.o.size ?? [CARD_W, CARD_H], tall = this.o.tall ?? [122, 150];
+    const { x, y, w, h } = this.stage.safe, wide = this.wide, size = this.o.size ?? [CARD_W, CARD_H], [iw, ih] = size, tall = this.o.tall ?? [122, 150];
+    if (this.o.apart) return this.rows(n, Math.min(tall[wide ? 1 : 0], h * (wide ? 0.22 : 0.18)), Math.min(w - 20, wide ? 820 : 620), size);
     const H = Math.min(tall[wide ? 1 : 0], h * (wide ? 0.25 : 0.21), (w * 0.23 * ih) / iw), W = (H * iw) / ih, room = Math.min(w - 22, wide ? 820 : 620);
     const step1 = n > 1 ? (room - W) / (n - 1) : W, rows = n > 5 && step1 < Math.min(38, W * 0.5) ? 2 : 1, back = rows > 1 ? Math.floor(n / 2) : 0;
     const base = y + h - 9 - H / 2;
