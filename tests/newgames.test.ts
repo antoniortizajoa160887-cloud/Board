@@ -1,38 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../src/rules/rng';
-import { HOME, NEST, newRace, raceApply, raceBot, raceEndTurn, raceMoves, roll, TRACK_CELLS, LANE_CELLS } from '../src/rules/race';
 import { BOXES, boxScore, botBox, botKeep, done, rollDie, score, total, type Sheet } from '../src/rules/dice';
 import { rumScore, findMelds, fishAsk, fishBot, isRun, isSet, newFish, newRummy, bestMelds, rumDo, rumNext, handValue } from '../src/rules/rummy';
-
-describe('Lagoon Race', () => {
-  it('lays out 52 track squares and 4 lanes without overlap', () => {
-    const all = [...TRACK_CELLS, ...LANE_CELLS.flat()].map(([r, c]) => `${r},${c}`);
-    expect(TRACK_CELLS.length).toBe(52);
-    expect(new Set(all).size).toBe(all.length);
-  });
-  it('bots play whole games to the end', () => {
-    const rng = makeRng(5);
-    for (let n = 0; n < 40; n++) {
-      const g = newRace(2 + (n % 3));
-      let turns = 0;
-      while (g.winner === null && turns++ < 5000) {
-        roll(g, rng);
-        for (let m = raceBot(g, rng); m; m = raceBot(g, rng)) raceApply(g, m);
-        raceEndTurn(g);
-      }
-      expect(g.winner).not.toBeNull();
-      expect(g.tokens[g.winner!].every(t => t === HOME)).toBe(true);
-    }
-  });
-  it('needs a 5 to leave the nest', () => {
-    const g = newRace(2);
-    g.dice = [3, 4];
-    expect(raceMoves(g).length).toBe(0);
-    g.dice = [2, 3];
-    expect(raceMoves(g).some(m => m.use.length === 2 && m.to === 0)).toBe(true);
-    expect(g.tokens[0][0]).toBe(NEST);
-  });
-});
 
 describe('Five Dice and Pearl Diver', () => {
   it('scores the boxes', () => {

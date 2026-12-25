@@ -92,7 +92,7 @@ export class Beach extends THREE.Group {
 
 let grains: THREE.Texture | null = null;
 /** Fine sand with wind ripples that fade in and out; the picture repeats without seams. */
-function sand() {
+export function sand() {
   if (grains) return grains;
   const N = 512, T = Math.PI * 2 / N, [c, g] = canvas(N, N), img = g.createImageData(N, N), d = img.data;
   const high = (x: number, y: number) => {
@@ -127,7 +127,7 @@ function mat(g: CanvasRenderingContext2D, W: number, H: number, m: number, s: nu
 const dull = (color: string, rough = 0.7) => new THREE.MeshStandardMaterial({ color, roughness: rough });
 const solid = (geo: THREE.BufferGeometry, m: THREE.Material) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; return o; };
 
-function starfish(color: string) {
+export function starfish(color: string) {
   const s = new THREE.Shape();
   for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, k = 0.075 + 0.115 * ((1 + Math.cos(a * 5)) / 2) ** 1.7; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * k, Math.sin(a) * k); }
   const o = solid(new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.034, bevelSize: 0.03, bevelOffset: -0.034, bevelSegments: 4 }), dull(color, 0.8));
@@ -135,7 +135,22 @@ function starfish(color: string) {
   return new THREE.Group().add(o);
 }
 
-function shell(color: string) {
+/** One half of a big open shell: the hinge lies at 0, the fan opens towards the viewer, its hollow side is up. */
+export function scallop(r: number, ribs = 9): THREE.Group {
+  const U = ribs * 8, V = 14, pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color(), deep = new THREE.Color('#d6476f'), mid = new THREE.Color('#ff9fae'), pale = new THREE.Color('#fff1e2'), rim: THREE.Vector3[] = [];
+  for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
+    const u = (i / U) * 2 - 1, v = j / V, wave = Math.cos(ribs * Math.PI * u), t = u * 1.28, q = r * (0.1 + 0.9 * v) * (1 - 0.13 * u * u) * (1 + 0.035 * wave * v), y = r * (0.34 * v * v * v - 0.16 * Math.sin(Math.PI * v) * (1 - u * u) + 0.028 * wave * v + 0.12);
+    pos.push(Math.sin(t) * q, y, Math.cos(t) * q);
+    c.copy(deep).lerp(mid, Math.min(1, v * 1.8)).lerp(pale, Math.max(0, v * 1.7 - 0.75)).multiplyScalar(0.8 + 0.2 * (wave * 0.5 + 0.5)); col.push(c.r, c.g, c.b);
+    if (j === V) rim.push(new THREE.Vector3(Math.sin(t) * q, y, Math.cos(t) * q));
+    if (i < U && j < V) { const a = j * (U + 1) + i, b = a + U + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const g = new THREE.Group(), fan = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: THREE.DoubleSide })), edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim), U, r * 0.028, 7), new THREE.MeshStandardMaterial({ color: '#e0a94e', metalness: 0.42, roughness: 0.34, emissive: '#4a2c08', emissiveIntensity: 0.34 }));
+  fan.castShadow = fan.receiveShadow = edge.castShadow = true; g.add(fan, edge); return g;
+}
+
+export function shell(color: string) {
   const geo = new THREE.SphereGeometry(0.13, 40, 10, 0, Math.PI * 2, 0, Math.PI / 2), p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z + 0.115, x), r = Math.hypot(x, z + 0.115);

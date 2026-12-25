@@ -108,6 +108,7 @@ export const GAMES: GameDef[] = [
   { id: 'stars', room: 'boards', name: ['Star Checkers', 'Damas Estrella'], tag: ['Jump across the star', 'Cruza la estrella a saltos'], load: () => import('./stars') },
   { id: 'dominoes', room: 'boards', name: ['Dominoes', 'Dominó'], tag: ['Match the ends and empty your hand', 'Junta los números y vacía tu mano'], load: () => import('./dominoes') },
   { id: 'fleet', room: 'boards', name: ['Sea Fleet', 'Flota Marina'], tag: ['Hide your ships, find the others', 'Esconde tus barcos y busca los otros'], load: () => import('./fleet') },
+  { id: 'race', room: 'boards', name: ['Turtle Race', 'Carrera de Tortugas'], tag: ['Around the lagoon to the pearl', 'Una vuelta a la laguna hasta la perla'], load: () => import('./race') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

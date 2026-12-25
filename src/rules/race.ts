@@ -1,163 +1,135 @@
 /**
- * Lagoon Race: a race game in the Parcheesi family for 2 to 4 players, on a cross-shaped board.
- * Each player has 4 tokens in their nest. Roll two dice and use each die on one token (the same or
- * different tokens).
- *   - A 5 on a die (or two dice that add up to 5) brings a token out of the nest onto your start square.
- *   - Land on a lone rival token on a plain square and it goes back to its nest; you get 10 extra steps.
- *   - Start squares and the star squares are safe: nobody can be captured there.
- *   - After 51 squares a token turns into your home lane; it needs the exact count to reach home.
- *     Getting a token home gives 10 extra steps too.
- *   - Doubles roll again (but the third double in a row ends the turn).
- * First to bring all four tokens home wins.
+ * Turtle Race: two to four players bring their turtles once around the lagoon and into the pearl shell.
+ *
+ *   - 40 stones lie in a ring. Everyone starts from a stone of their own, runs all the way round, turns in at
+ *     their gate and climbs three more stones to the shell. Too many steps are fine there.
+ *   - Two dice a turn, and each one moves one turtle. A 5 or a 6 also brings a turtle from the beach to the start.
+ *   - Landing on a lone rival sends it back to its beach. Two turtles of one colour on a stone make a tower:
+ *     nobody else can stop there. On start stones and lily pads everybody is safe.
+ *   - A turtle that stops on a whirl rides the current four stones on.
+ *   - Sending a rival home and reaching the shell both give ten steps more.
+ *   - Doubles roll again, but only twice in a row.
  */
 import type { Rng } from './rng';
 
-export const TRACK = 52, LANE = 5, HOME = 56, NEST = -1;
-/** Seat k starts on track square 1 + 13k; seat 0 is the left arm, then clockwise. */
-export const startOf = (seat: number) => 1 + 13 * seat;
-const SAFE_REL = [0, 8, 13, 21, 26, 34, 39, 47];
-/** Track square (0-51) of a relative position (0-50), or -1 if in the nest, lane or home. */
-export const trackSquare = (seat: number, rel: number) => (rel >= 0 && rel <= 50 ? (startOf(seat) + rel) % TRACK : -1);
-export const isSafeSquare = (sq: number) => SAFE_REL.some(r => (1 + r) % TRACK === sq);
+export const RING = 40, QUARTER = 10, LANE = 3, GOAL = RING + LANE, NEST = -1, RIDE = 4, BONUS = 10;
 
-export interface RaceGame {
-  seats: number[];          // board seat (0-3) of each player
-  tokens: number[][];       // per player, 4 relative positions: -1 nest, 0-50 track, 51-55 lane, 56 home
+/** The stone of the ring (0–39) under a turtle that has made `rel` steps, or −1 on the beach, in the lane or at home. */
+export const stoneOf = (seat: number, rel: number) => (rel >= 0 && rel < RING ? (seat * QUARTER + 1 + rel) % RING : -1);
+export const isStart = (stone: number) => stone % QUARTER === 1;
+export const isPad = (stone: number) => stone % QUARTER === 6;
+export const isSafe = (stone: number) => isStart(stone) || isPad(stone);
+export const isWhirl = (stone: number) => stone % QUARTER === 3;
+
+export interface Race {
+  /** The corner (0–3) of every player. */
+  seats: number[];
+  /** Steps made by every turtle of every player. */
+  at: number[][];
   turn: number;
-  dice: number[];           // dice values still to use this turn (bonus steps appear as 10)
+  /** What is still to be used: dice, and tens for a rival sent home or a turtle at home. */
+  dice: number[];
   rolled: [number, number] | null;
   doubles: number;
   winner: number | null;
 }
+export interface Step { turtle: number; die: number; to: number; /** Where the current takes it, or the same place. */ end: number; hits: [number, number] | null }
 
-export function newRace(players: number): RaceGame {
+export const newRace = (players: number, herd = 3): Race => {
   const seats = players === 2 ? [0, 2] : players === 3 ? [0, 1, 2] : [0, 1, 2, 3];
-  return { seats, tokens: seats.map(() => [NEST, NEST, NEST, NEST]), turn: 0, dice: [], rolled: null, doubles: 0, winner: null };
-}
+  return { seats, at: seats.map(() => Array.from({ length: herd }, (_, i) => (i ? NEST : 0))), turn: 0, dice: [], rolled: null, doubles: 0, winner: null };
+};
+export const copyRace = (g: Race): Race => ({ ...g, at: g.at.map(a => a.slice()), dice: g.dice.slice() });
+export const atHome = (g: Race, p: number) => g.at[p].filter(r => r === GOAL).length;
 
-export function roll(g: RaceGame, rng: Rng): [number, number] {
+export function roll(g: Race, rng: Rng): [number, number] {
   const r: [number, number] = [1 + Math.floor(rng() * 6), 1 + Math.floor(rng() * 6)];
-  g.rolled = r;
-  g.dice = [r[0], r[1]];
-  g.doubles = r[0] === r[1] ? g.doubles + 1 : 0;
+  g.rolled = r; g.dice = [...r]; g.doubles = r[0] === r[1] ? g.doubles + 1 : 0;
   return r;
 }
 
-/** A move: which token, and which dice (indexes into g.dice) it uses. */
-export interface RaceMove { token: number; use: number[]; to: number; captures: [number, number] | null }
+/** Every turtle on a stone of the ring, as [player, turtle]. */
+export const on = (g: Race, stone: number): [number, number][] => g.at.flatMap((a, p) => a.flatMap((r, t) => (stone >= 0 && stoneOf(g.seats[p], r) === stone ? [[p, t] as [number, number]] : [])));
 
-function occupantsAt(g: RaceGame, sq: number): [number, number][] {
-  const out: [number, number][] = [];
-  g.tokens.forEach((ts, p) => ts.forEach((rel, t) => { if (trackSquare(g.seats[p], rel) === sq) out.push([p, t]); }));
-  return out;
-}
-
-export function raceMoves(g: RaceGame): RaceMove[] {
+/** What the player whose turn it is can do: one entry for every die value and every place a turtle of theirs stands on. */
+export function moves(g: Race): Step[] {
   if (g.winner !== null) return [];
-  const p = g.turn, seat = g.seats[p];
-  const out: RaceMove[] = [];
-  const add = (token: number, use: number[], to: number) => {
-    const sq = trackSquare(seat, to);
-    let captures: [number, number] | null = null;
-    if (sq >= 0 && !isSafeSquare(sq)) {
-      const occ = occupantsAt(g, sq).filter(([q]) => q !== p);
-      if (occ.length === 1) captures = occ[0];
-      else if (occ.length > 1) return; // two rival tokens make a wall
-    }
-    if (out.some(m => m.token === token && m.to === to && m.use.length === use.length)) return;
-    out.push({ token, use, to, captures });
-  };
-  g.tokens[p].forEach((rel, t) => {
-    g.dice.forEach((d, i) => {
-      if (rel === NEST) { if (d === 5) add(t, [i], 0); return; }
-      if (rel === HOME) return;
-      if (rel + d <= HOME) add(t, [i], rel + d);
-    });
-    if (rel === NEST && g.dice.length === 2 && g.dice[0] + g.dice[1] === 5 && g.dice[0] !== 10 && g.dice[1] !== 10) add(t, [0, 1], 0);
-  });
+  const p = g.turn, seat = g.seats[p], out: Step[] = [], seen = new Set<string>();
+  g.dice.forEach((d, die) => g.at[p].forEach((rel, turtle) => {
+    if (rel === GOAL || seen.has(`${d}/${rel}`)) return;
+    seen.add(`${d}/${rel}`);
+    if (rel === NEST) { if (d === 5 || d === 6) out.push({ turtle, die, to: 0, end: 0, hits: null }); return; }
+    const to = Math.min(GOAL, rel + d), end = isWhirl(stoneOf(seat, to)) ? to + RIDE : to, stone = stoneOf(seat, end);
+    const there = stone >= 0 && !isSafe(stone) ? on(g, stone).filter(([q]) => q !== p) : [];
+    if (there.length < 2) out.push({ turtle, die, to, end, hits: there[0] ?? null });
+  }));
   return out;
 }
 
-/** Applies a move. Returns what happened, for the screen. */
-export function raceApply(g: RaceGame, m: RaceMove): { captured: [number, number] | null; home: boolean } {
-  const p = g.turn;
-  g.tokens[p][m.token] = m.to;
-  g.dice = g.dice.filter((_, i) => !m.use.includes(i));
-  if (m.captures) { g.tokens[m.captures[0]][m.captures[1]] = NEST; g.dice.push(10); }
-  const home = m.to === HOME;
-  if (home) {
-    if (g.tokens[p].every(r => r === HOME)) { g.winner = p; g.dice = []; }
-    else g.dice.push(10);
-  }
-  return { captured: m.captures, home };
+export function apply(g: Race, s: Step): { home: boolean; bonus: boolean } {
+  const p = g.turn, mine = g.at[p], home = s.end === GOAL;
+  mine[s.turtle] = s.end;
+  g.dice.splice(s.die, 1);
+  if (s.hits) g.at[s.hits[0]][s.hits[1]] = NEST;
+  if (mine.every(r => r === GOAL)) { g.winner = p; g.dice = []; return { home, bonus: false }; }
+  const bonus = home || !!s.hits;
+  if (bonus) g.dice.push(BONUS);
+  return { home, bonus };
 }
 
-/** Ends the turn: the same player rolls again after doubles (up to two times). */
-export function raceEndTurn(g: RaceGame): boolean {
-  g.dice = [];
+/** Ends the turn. Says whether the same player rolls again. */
+export function endTurn(g: Race): boolean {
   const again = g.winner === null && !!g.rolled && g.rolled[0] === g.rolled[1] && g.doubles < 3;
+  g.dice = []; g.rolled = null;
   if (!again) { g.turn = (g.turn + 1) % g.seats.length; g.doubles = 0; }
-  g.rolled = null;
   return again;
 }
 
-/** The computer's choice: capture, then home, then out of the nest, then safety, then the leader moves on. */
-export function raceBot(g: RaceGame, rng: Rng): RaceMove | null {
-  const ms = raceMoves(g);
-  if (!ms.length) return null;
-  const p = g.turn, seat = g.seats[p];
-  const danger = (rel: number) => {
-    const sq = trackSquare(seat, rel);
-    if (sq < 0 || isSafeSquare(sq)) return 0;
-    let d = 0;
-    g.tokens.forEach((ts, q) => { if (q !== p) ts.forEach(r => { const s = trackSquare(g.seats[q], r); if (s >= 0) { const gap = (sq - s + TRACK) % TRACK; if (gap > 0 && gap <= 6) d++; } }); });
-    return d;
-  };
-  const score = (m: RaceMove) => {
-    const from = g.tokens[p][m.token];
-    let s = 0;
-    if (m.captures) s += 100;
-    if (m.to === HOME) s += 80;
-    if (from === NEST) s += 60;
-    if (m.to > 50 && from <= 50) s += 40;
-    s -= danger(m.to) * 25;
-    if (from >= 0 && from <= 50) s += danger(from) * 20;
-    s += m.to * 0.3 + (m.use.length === 2 ? 1 : 0) + rng() * 2;
-    return s;
-  };
-  return ms.reduce((b, m) => (score(m) > score(b) ? m : b));
+/** The chance (of 36) that a turtle this many stones behind lands here with its next roll. */
+const REACH = [0, 11, 12, 13, 14, 15, 16, 6, 5, 4, 3, 2, 1];
+
+/** How a player stands: steps made, less what may be lost, less what the others have. */
+export function worth(g: Race, p: number, care = 1): number {
+  let v = 0;
+  g.at.forEach((a, q) => {
+    const k = q === p ? 1 : -0.55 / (g.seats.length - 1);
+    for (const r of a) {
+      v += k * (r === NEST ? -7 : r === GOAL ? GOAL + 9 : r + (r >= RING ? 5 : 0));
+      const stone = stoneOf(g.seats[q], r);
+      if (q !== p || stone < 0 || isSafe(stone) || on(g, stone).length > 1) continue;
+      let safe = 1;
+      g.at.forEach((b, o) => { if (o !== p) for (const s of b) {
+        const from = stoneOf(g.seats[o], s); if (from < 0) continue;
+        const gap = (stone - from + RING) % RING; if (s + gap >= RING) continue;
+        safe *= 1 - (REACH[gap] ?? 0) / 36;
+        if (stone % QUARTER === 7) safe *= 1 - (REACH[gap - RIDE] ?? 0) / 36;
+      } });
+      v -= care * (1 - safe) * (r + 12);
+    }
+  });
+  return v;
 }
 
-/** Screen layout: (row, col) on a 15 × 15 grid for each track square, each seat's lane and nest. */
-export const TRACK_CELLS: [number, number][] = (() => {
-  const c: [number, number][] = [];
-  for (let x = 0; x <= 5; x++) c.push([6, x]);
-  for (let y = 5; y >= 0; y--) c.push([y, 6]);
-  c.push([0, 7]);
-  for (let y = 0; y <= 5; y++) c.push([y, 8]);
-  for (let x = 9; x <= 14; x++) c.push([6, x]);
-  c.push([7, 14]);
-  for (let x = 14; x >= 9; x--) c.push([8, x]);
-  for (let y = 9; y <= 14; y++) c.push([y, 8]);
-  c.push([14, 7]);
-  for (let y = 14; y >= 9; y--) c.push([y, 6]);
-  for (let x = 5; x >= 0; x--) c.push([8, x]);
-  c.push([7, 0]);
-  return c;
-})();
-export const LANE_CELLS: [number, number][][] = [
-  [1, 2, 3, 4, 5].map(x => [7, x] as [number, number]),
-  [1, 2, 3, 4, 5].map(y => [y, 7] as [number, number]),
-  [13, 12, 11, 10, 9].map(x => [7, x] as [number, number]),
-  [13, 12, 11, 10, 9].map(y => [y, 7] as [number, number]),
-];
-/** Top-left corner of each seat's 6 × 6 nest: seat 0 top-left, then clockwise. */
-export const NEST_CORNER: [number, number][] = [[0, 0], [0, 9], [9, 9], [9, 0]];
+/** The first step of the best way to use everything on the table. */
+function best(g: Race, p: number, care: number, depth = 5): { v: number; step: Step | null } {
+  let top = { v: -Infinity, step: null as Step | null };
+  const list = depth ? moves(g) : [];
+  for (const s of list) {
+    const n = copyRace(g); apply(n, s);
+    const v = n.winner === p ? 1e6 : best(n, p, care, depth - 1).v;
+    if (v > top.v) top = { v, step: s };
+  }
+  return list.length ? top : { v: worth(g, p, care), step: null };
+}
 
-/** Where a token is drawn: [row, col] (nest slots are spread in the seat's corner). */
-export function cellOf(seat: number, rel: number, token: number): [number, number] {
-  if (rel === NEST) { const [r, c] = NEST_CORNER[seat]; return [r + 1.5 + (token >> 1) * 2, c + 1.5 + (token & 1) * 2]; }
-  if (rel === HOME) { const [r, c] = [[7, 6.35], [6.35, 7], [7, 7.65], [7.65, 7]][seat]; return [r + ((token >> 1) - 0.5) * 0.3, c + ((token & 1) - 0.5) * 0.3]; }
-  if (rel > 50) return LANE_CELLS[seat][rel - 51];
-  return TRACK_CELLS[trackSquare(seat, rel)];
+/** The computer's next step: 1 follows its nose, 2 looks at one die at a time, 3 plans the whole roll. */
+export function think(g: Race, level: 1 | 2 | 3, rng: Rng): Step | null {
+  const list = moves(g);
+  if (!list.length) return null;
+  if (level === 3) return best(g, g.turn, 1).step;
+  const at = g.at[g.turn], score = (s: Step) => {
+    if (level === 1) return rng() * 10 + (s.end === GOAL ? 4 : 0) + (s.hits ? 2 : 0) + at[s.turtle] * 0.12;
+    const n = copyRace(g); apply(n, s); return worth(n, g.turn, 0.5) + rng() * 5;
+  };
+  return list.map(s => [score(s), s] as const).reduce((a, b) => (b[0] > a[0] ? b : a))[1];
 }

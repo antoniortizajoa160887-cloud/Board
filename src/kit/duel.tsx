@@ -73,6 +73,8 @@ export abstract class Duel {
   /** The bulb. */
   abstract help(): void;
   undo?(): void;
+  /** What beating a friend is worth. */
+  prize(f: Foe) { return f.pay; }
   /** Whether leaving this game now would throw something away. */
   get going() { return this.phase.peek() !== 'over'; }
 
@@ -87,7 +89,7 @@ export abstract class Duel {
   protected saved() { return pref<string>(`${this.id}.game`, ''); }
 
   protected async finish(won: boolean | null, title: string, text: string, lines: [string, string][] = [], score?: number) {
-    const { ctx } = this, { scope, fx } = ctx, gain = won ? this.foe.pay : won === null ? Math.round(this.foe.pay / 4) : 0, round = this.round;
+    const { ctx } = this, { scope, fx } = ctx, pay = this.prize(this.foe), gain = won ? pay : won === null ? Math.round(pay / 4) : 0, round = this.round;
     this.phase.value = 'busy'; this.save(''); this.canUndo.value = false; this.note.value = '';
     this.gain.value = gain; if (gain) addChips(gain);
     this.cry(title, won ? 'big' : won === null ? 'push' : 'lose', 1900);
@@ -116,8 +118,8 @@ export function Versus({ me = 'zip', him, name, mine, count, bar, mid, dots, thi
   return <div class={`pd-top ${mid ? '' : 'duo'}`}>{side(me, tr('You', 'Tú'), count[0], mine, 'me', bar?.[0], dots?.[0])}{mid}{side(him, name, count[1], !mine, 'his', bar?.[1], dots?.[1])}</div>;
 }
 
-export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string]; third?: Third }
-export function DuelHud({ g, options, children, mid, bar, dots, third, hint = true }: { g: Duel } & HudParts) {
+export interface HudParts { options?: ComponentChildren; children?: ComponentChildren; mid?: ComponentChildren; bar?: [number, number]; hint?: boolean; dots?: [string, string]; third?: Third; /** Something else in the place of the two players. */ line?: ComponentChildren }
+export function DuelHud({ g, options, children, mid, bar, dots, third, line, hint = true }: { g: Duel } & HudParts) {
   const play = g.phase.value === 'play', end = g.end.value, foe = g.foes[g.against];
   return (
     <>
@@ -126,7 +128,7 @@ export function DuelHud({ g, options, children, mid, bar, dots, third, hint = tr
         <div class="dock-in">
           <div class="duel-line">
             {g.undo && <IconBtn icon="undo" label={tr('Take back', 'Deshacer')} disabled={!play || !g.canUndo.value} onClick={() => g.undo!()} />}
-            <Versus him={foe.who} name={two(foe.name)} mine={g.mine.value} count={g.count.value} mid={mid} bar={bar} dots={dots} third={third} />
+            {line ?? <Versus him={foe.who} name={two(foe.name)} mine={g.mine.value} count={g.count.value} mid={mid} bar={bar} dots={dots} third={third} />}
             {hint && <IconBtn icon="hint" label={tr('Best move', 'Mejor jugada')} disabled={!play} onClick={() => g.help()} />}
           </div>
           {children}
@@ -143,7 +145,7 @@ export function DuelHud({ g, options, children, mid, bar, dots, third, hint = tr
         <Sheet title={tr('New game', 'Nuevo juego')} onClose={() => { g.sheet.value = false; }} foot={<Btn kind="gold" size="big" wide onClick={() => g.start()}>{tr('Play', 'Jugar')}</Btn>}>
           <RivalPick list={g.foes} value={g.rival.value} onChange={v => { g.rival.value = v; }} label={tr('Who plays with you?', '¿Quién juega contigo?')} />
           {options}
-          <p class="note">{tr(`If you win: ${num(g.foes[g.rival.value].pay)} chips.`, `Si ganas: ${num(g.foes[g.rival.value].pay)} fichas.`)}</p>
+          <p class="note">{tr(`If you win: ${num(g.prize(g.foes[g.rival.value]))} chips.`, `Si ganas: ${num(g.prize(g.foes[g.rival.value]))} fichas.`)}</p>
           {g.going && <p class="note">{tr('The game you are playing ends.', 'El juego de ahora termina.')}</p>}
         </Sheet>
       )}

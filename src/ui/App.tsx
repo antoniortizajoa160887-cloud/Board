@@ -32,7 +32,7 @@ function GameFrame() {
     <div class={`game room-${o.def.room} g-${o.def.id}`}>
       <header class="top" data-edge="top">
         <IconBtn icon="back" label={tr('Back to the hall', 'Volver a la sala')} onClick={() => { if (!o.view?.onBack?.()) goHall(); }} />
-        <h1>{two(o.def.name)}</h1>
+        <h1 class={two(o.def.name).length > 14 ? 'long' : ''}>{two(o.def.name)}</h1>
         <ChipsPill />
         <IconBtn icon="more" label={tr('Menu', 'Menú')} onClick={() => { sheet.value = 'menu'; }} />
       </header>
