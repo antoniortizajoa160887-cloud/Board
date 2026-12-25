@@ -42,20 +42,20 @@ function Tiles({ g }: { g: Keno }) {
 }
 
 /** 250,000 is "250K" here, so that every step of the row has room. */
-const brief = (n: number) => (n >= 100000 ? `${num(Math.floor(n / 1000))}K` : num(n));
+const brief = (n: number, tight: boolean) => (n >= 100000 || (tight && n >= 10000 && n % 1000 === 0) ? `${num(Math.floor(n / 1000))}K` : num(n));
 
 function Ladder({ g }: { g: Keno }) {
   const many = g.picks.value.length, hits = g.phase.value === 'pick' ? -1 : g.hits, twice = g.result.value?.double ? 2 : 1;
   if (!many) return <p class="hint-line keno-hint">{tr('Tap up to ten numbers.', 'Toca hasta diez números.')}</p>;
   const pays = Object.entries(KENO_PAYS[many]);
   return (
-    <div class="pay-row">
+    <div class={`pay-row n${pays.length}`}>
       {pays.map(([h, m]) => {
         const now = hits === +h, past = hits > +h;
         return (
           <div key={h} class={`${now ? 'now' : ''} ${past ? 'past' : ''}`}>
             <span>{+h === 1 ? tr('1 hit', '1 acierto') : tr(`${h} hits`, pays.length > 4 ? `${h} ac.` : `${h} aciertos`)}</span>
-            <b>{brief(Math.floor(m * g.bet) * (now ? twice : 1))}</b>
+            <b>{brief(Math.floor(m * g.bet) * (now ? twice : 1), pays.length > 5)}</b>
           </div>
         );
       })}

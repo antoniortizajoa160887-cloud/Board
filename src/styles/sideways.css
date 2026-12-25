@@ -3,6 +3,10 @@
   /* Good news and short notes sit in the empty middle of the top bar, off the game and the end card. */
   .news.below { top: calc(var(--st) + 5px); width: min(330px, 100% - 420px); min-width: 250px; }
   .toasts { top: calc(var(--st) + 8px); }
+  /* Keno: the steps of the pay strip stand in two rows. */
+  .pay-row { flex-wrap: wrap; }
+  .pay-row > div { flex: 1 1 30%; padding: 3px 1px 4px; }
+  .pay-row.n4 > div { flex-basis: 45%; }
   .gift-sheet { width: min(640px, 94vw); }
   .gift-sheet .sheet-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
   .gift-wheel { width: min(40vw, calc(88dvh - 104px)); margin: 6px 0 0; }
@@ -55,6 +59,7 @@
 
 /* Very small phones held sideways: three buttons still fit in one row. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) {
+  .hall-dock .bet-step { flex: 0 1 auto; min-width: 0; max-width: 100%; } .hall-dock .bet-step div { min-width: 46px; flex: 1 1 0; } .hall-dock .bet-step button { width: 38px; }
   .end-card:has(.end-face) { padding-left: 88px; padding-right: 14px; }
   .end-btns { gap: 8px; } .end-btns .btn { min-width: 0; padding-inline: 10px; font-size: .9375rem; } .end-btns .btn svg { display: none; }
   .zip-done dd em { margin-left: 5px; padding-inline: 7px; font-size: .8125rem; white-space: nowrap; }
