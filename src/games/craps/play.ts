@@ -298,7 +298,7 @@ export class Craps extends Casino {
 
   private react(t: { net: number; paid: number; gone: number }, m: RollMessage) {
     const { ctx } = this;
-    if (m === 'hit' && this.bets.get('pass')) { this.streak++; const best = Math.max(this.streak, pref<number>('craps.best', 0)); setPref('craps.best', best); if (this.streak >= 5) ctx.feat('craps5'); }
+    if (m === 'hit' && this.bets.get('pass')) { this.streak++; const best = Math.max(this.streak, pref<number>('craps.best', 0)); setPref('craps.best', best); if (this.streak >= 3) ctx.feat('craps3'); }
     if (m === 'seven-out') this.streak = 0;
     if (t.net > 0 && t.paid >= this.lastTotal * 4) { sfx('bigwin'); ctx.fx.confetti(90); this.host.play('victory'); this.host.andThen('g/big'); } else if (t.net > 0) { sfx('win'); this.host.play('cheer'); if (m !== 'hit' && m !== 'natural') this.host.andThen('o/nice'); } else if (t.gone > t.paid) { sfx('lose'); this.host.play('shrug'); } else if (t.paid) sfx('push'); else if (m === 'point') sfx('stamp', { vol: 0.5 });
   }

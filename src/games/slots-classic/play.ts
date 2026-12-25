@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import { sfx } from '../../engine/audio';
 import { LineMachine, type Show } from '../../kit/lines';
-import { num, tr } from '../../lang';
+import { tr } from '../../lang';
 import { bestHold, DRUMS, FIVE_LINES, FRUITS, HOLD_CHANCE, judgeAnchor, spinAnchor, type Fruit } from '../../rules/anchor';
 import { jackpot } from '../../state/save';
 import type { Ctx } from '../registry';
@@ -24,14 +24,14 @@ export class Sevens extends LineMachine<Fruit> {
     this.reels.show(this.stops);
     this.grid = judgeAnchor(this.stops, 5).grid;
     this.words(() => this.board());
-    this.ctx.scope.onEnd(jackpot.subscribe(() => this.board()));
+    for (const s of [jackpot, this.pot]) this.ctx.scope.onEnd(s.subscribe(() => this.board()));
     this.phase.value = 'bet';
     this.friend?.play('wave');
   }
 
   private board() {
     if (this.holds.peek()) this.cabinet.sign?.say(tr('HOLD & SPIN', 'RETÉN Y GIRA'));
-    else this.cabinet.sign?.say(num(Math.floor(jackpot.peek())), 'JACKPOT');
+    else this.cabinet.sign?.say(this.sum, 'JACKPOT');
   }
 
   hold(r: number) {
@@ -58,6 +58,7 @@ export class Sevens extends LineMachine<Fruit> {
     await this.turn(result.stops, grid, { held: held ?? undefined, tease: r => r === 2 && close });
     this.stops = result.stops;
     this.present([...result.lines].sort((a, b) => b.pay - a.pay).map((w): Show => ({ cells: FIVE_LINES[w.line].slice(0, w.count).map((row, r) => [r, row]), path: FIVE_LINES[w.line], color: COLORS[w.line], pay: w.pay })));
+    if (result.jackpot) this.cheerJackpot();
     await this.pay(pay, bet, result.jackpot ? 4 : undefined);
     if (pay || held || this.rng() >= HOLD_CHANCE) return;
     const best = bestHold(result.stops);

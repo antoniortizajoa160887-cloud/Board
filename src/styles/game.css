@@ -92,7 +92,7 @@
 .road .P { background: #2f6bff; } .road .B { background: #dc2944; } .road .T { background: #12a566; }
 
 /* The machines: what was won, the bet, the round button and the automatic spins. */
-.win-line { height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: -2px 0 -4px; font-size: 1.0625rem; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.win-line { height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; margin: -6px 0 0; font-size: 1.0625rem; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .win-line b { font: 400 1.75rem/1 'Limelight', serif; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .play-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
 .play-row > .bet-step { justify-self: end; justify-content: space-between; width: 100%; max-width: 190px; }
@@ -110,7 +110,7 @@
 .holds button { display: grid; place-items: center; min-height: 46px; padding: 0 12px; border-radius: 23px; font-weight: 700; color: #ffe9bd; background: linear-gradient(180deg, #8a1c2c, #54101c); box-shadow: inset 0 0 0 1.5px rgba(255, 190, 120, .5), 0 4px 10px rgba(0, 0, 0, .35); animation: slide-up .3s both; }
 .holds button.on { color: #4a1c02; background: var(--gold-fill); box-shadow: inset 0 0 0 1.5px #fff3cf, 0 0 18px rgba(255, 206, 106, .7); }
 .holds.five { grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 0; margin: -4px -4px 0; }
-.holds.five + .win-line { margin-bottom: 2px; }
+.holds.five + .win-line { margin: -2px 0 2px; }
 .holds.five button { min-width: 0; padding: 0; font-size: .9375rem; min-height: 44px; border-radius: 13px; animation: none; }
 .holds button:disabled { opacity: .42; }
 @media (max-width: 359px), (orientation: landscape) and (max-height: 500px) { .play-row { gap: 8px; } .spin-btn { width: 84px; height: 84px; } }

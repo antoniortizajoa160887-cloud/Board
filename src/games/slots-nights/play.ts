@@ -25,7 +25,7 @@ export class Nights extends LineMachine<Sym> {
     this.reels.show(first);
     this.grid = gridAt(first);
     this.words(() => this.board());
-    this.ctx.scope.onEnd(jackpot.subscribe(() => this.board()));
+    for (const s of [jackpot, this.pot]) this.ctx.scope.onEnd(s.subscribe(() => this.board()));
     // Free spins that were left behind go on.
     const [left, of, won, bet] = pref<number[]>('nights.free', []);
     if (left > 0) { this.bet.value = bet; this.ctx.scope.run(async () => { await this.ctx.scope.wait(700); await this.moonlight(left, of, won, bet); this.phase.value = 'bet'; }); }
@@ -36,7 +36,7 @@ export class Nights extends LineMachine<Sym> {
   private board() {
     const f = this.free.peek();
     if (f) this.cabinet.sign?.say(`${f.left}`, tr('FREE SPINS', 'GIROS GRATIS'));
-    else this.cabinet.sign?.say(num(Math.floor(jackpot.peek())), 'JACKPOT');
+    else this.cabinet.sign?.say(this.sum, 'JACKPOT');
   }
 
   protected override wanted(s: Sym) { return s === 'moon'; }
@@ -58,13 +58,14 @@ export class Nights extends LineMachine<Sym> {
     const { grid, lines, moons } = result, { fx } = this.ctx;
     const before = (r: number) => moons.filter(m => m[0] < r).length;
     await this.turn(result.stops, grid, {
-      tease: r => before(r) >= 2,
+      // Two moons, or otter coins on the whole middle line so far: the next reel takes its time.
+      tease: r => before(r) >= 2 || (r > 2 && grid.slice(0, r).every(col => col[1] === 'jackpot')),
       landed: r => moons.filter(m => m[0] === r).forEach(([c, row]) => { sfx('gem', { rate: 0.9 + before(c) * 0.12 }); const p = this.reels.spot(c, row); fx.sparks(this.onScreen(p.x, p.y), '#cfd8ff', 12); }),
     });
     const shows: Show[] = [...lines].sort((a, b) => b.pay - a.pay).map(w => ({ cells: LINES[w.line].slice(0, w.count).map((row, r) => [r, row]), path: LINES[w.line], color: COLORS[w.line], pay: w.pay }));
     if (result.free) shows.unshift({ cells: moons, pay: result.pay - lines.reduce((a, w) => a + w.pay, 0) });
     this.present(shows);
-    if (result.jackpot) { this.cabinet.lamps = 'jackpot'; announce('g/jackpot'); }
+    if (result.jackpot) this.cheerJackpot();
   }
 
   /** The free spins: the reels turn violet and every win counts double. */

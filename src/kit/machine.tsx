@@ -11,7 +11,7 @@ import { lang, num, tr } from '../lang';
 import { buzz } from '../platform';
 import { makeRng } from '../rules/rng';
 import { JACKPOT_SEED, JACKPOT_SHARE } from '../rules/slots';
-import { addChips, pref, profile, save, setPref } from '../state/save';
+import { addChips, jackpot, pref, profile, save, setPref } from '../state/save';
 import { BetStepper, Btn, Dock, Face } from '../ui/parts';
 import { Icon } from '../ui/icons';
 import { tooFew } from './bets';
@@ -28,6 +28,8 @@ export abstract class Machine {
   readonly bet: Signal<number>;
   /** Spins that still run by themselves. */
   readonly auto = signal(0);
+  /** A jackpot won in this round, until it is counted. */
+  protected readonly pot = signal<number | null>(null);
   /** What the last spin won, counting up. */
   readonly won = signal(0);
   /** A line over the buttons instead of the win. */
@@ -136,7 +138,7 @@ export abstract class Machine {
     }
     this.auto.value = 0;
     sfx(level > 3 ? 'jackpot' : 'bigwin');
-    if (level > 1) announce('g/big');
+    if (level > 1 && this.pot.peek() === null) announce('g/big');
     buzz(true);
     this.friend?.play('victory');
     fx.confetti(60 + level * 40);
@@ -146,11 +148,16 @@ export abstract class Machine {
     await scope.tween(1300 + level * 500, k => { const v = Math.round(amount * k); this.party.value = { level, amount: v }; this.won.value = v; });
     await scope.wait(1300 + level * 250);
     this.party.value = null;
+    this.pot.value = null;
   }
 
   /** A part of every bet goes into the jackpot that Lagoon Nights and Anchor Sevens share. */
   protected feedJackpot(bet: number) { profile.wallet.jackpot = Math.round((profile.wallet.jackpot + bet * JACKPOT_SHARE) * 100) / 100; save(); }
-  protected takeJackpot() { const n = Math.round(profile.wallet.jackpot); profile.wallet.jackpot = JACKPOT_SEED; this.ctx.feat('jackpot'); save(); return n; }
+  /** The jackpot belongs to the player at once, but the sign keeps the old number until the reels have told. */
+  protected takeJackpot() { const n = Math.round(profile.wallet.jackpot); this.pot.value = n; profile.wallet.jackpot = JACKPOT_SEED; save(); return n; }
+  protected get sum() { return num(Math.floor(this.pot.peek() ?? jackpot.peek())); }
+  /** The reels stand: the lamps, the voice and the trophy. */
+  protected cheerJackpot() { this.cabinet.lamps = 'jackpot'; announce('g/jackpot'); this.ctx.feat('jackpot'); }
 
   /** Calls `fn` now and whenever the language changes. */
   protected words(fn: () => void) { this.ctx.scope.onEnd(lang.subscribe(() => { fn(); this.ctx.stage.dirty(); })); }
