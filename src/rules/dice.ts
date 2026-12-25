@@ -86,6 +86,66 @@ export function botKeep(s: Sheet, d: number[]): boolean[] {
   return d.map(v => v === face);
 }
 
+// ---- A strong player: every keep is weighed against everything that can still be rolled ----
+/** What is still to come after a turn (see tools/five-dice/table.c): the average by open boxes, and the chance of the bonus. */
+let ahead: Uint8Array | null = null;
+export function learn(base64: string) { ahead ??= Uint8Array.from(atob(base64), c => c.charCodeAt(0)); }
+/** Rough averages for each box, used only until the table is there. */
+const LATER: Record<Box, number> = { ones: 2, twos: 5, threes: 8.5, fours: 12, fives: 15.5, sixes: 19, three: 21, four: 12, full: 18, small: 22, large: 22, five: 12, chance: 22 };
+function rest(open: Box[], sum: number) {
+  if (!ahead) return open.reduce((a, b) => a + LATER[b], 0);
+  let set = 0, low = 0;
+  for (const b of open) { const i = BOXES.indexOf(b); set |= 1 << i; if (i > 5) low++; }
+  return (ahead[set * 2] + ahead[set * 2 + 1] * 256) / 100 + (35 * ahead[16384 + (((set & 63) * 8 + low) * 64 + Math.min(63, sum))]) / 255;
+}
+const code = (sorted: number[]) => sorted.reduce((a, v) => a * 7 + v, 0);
+/** All sets of up to five dice: their code, the set after one more die shows 1 to 6, and (for five dice) every part one could keep. */
+const sets = (() => {
+  const all: { id: number; dice: number[]; more: number[]; parts: number[] }[] = [];
+  const grow = (dice: number[], from: number) => {
+    const plus = (v: number) => code([...dice, v].sort((a, b) => a - b)), parts = new Set<number>();
+    if (dice.length === 5) for (let m = 0; m < 32; m++) parts.add(code(dice.filter((_, i) => m & (1 << i))));
+    all.push({ id: code(dice), dice, more: dice.length < 5 ? [1, 2, 3, 4, 5, 6].map(plus) : [], parts: [...parts] });
+    if (dice.length < 5) for (let v = from; v <= 6; v++) grow([...dice, v], v);
+  };
+  grow([], 1);
+  return all.sort((a, b) => b.dice.length - a.dice.length);
+})();
+const FULL = sets.filter(s => s.dice.length === 5);
+
+/** The points a box brings now, and what the boxes left open bring after that. */
+function worth(s: Sheet, b: Box, d: number[], after: number[][]) {
+  const v = boxScore(b, d), i = BOXES.indexOf(b);
+  return v + after[i][UPPER.includes(b) ? v / (i + 1) : 0] + (s.five === 50 && d.every(x => x === d[0]) ? 100 : 0);
+}
+/** For every open box: what follows when it is used now (upper boxes: with 0 to 5 dice of that number). */
+function followed(s: Sheet, open: Box[]) {
+  const sum = upperSum(s), out: number[][] = [];
+  for (const b of open) { const i = BOXES.indexOf(b), left = open.filter(x => x !== b); out[i] = UPPER.includes(b) ? [0, 1, 2, 3, 4, 5].map(n => rest(left, sum + n * (i + 1))) : [rest(left, sum)]; }
+  return out;
+}
+const openOf = (s: Sheet) => BOXES.filter(b => s[b] === undefined);
+export function bestBox(s: Sheet, d: number[]): Box {
+  const open = openOf(s), after = followed(s, open);
+  return open.reduce((a, b) => (worth(s, b, d, after) > worth(s, a, d, after) ? b : a));
+}
+/** The best dice to keep with this many rolls left, or null when it is best to score now. */
+export function bestKeep(s: Sheet, d: number[], left: number): boolean[] | null {
+  const open = openOf(s), after = followed(s, open), value = new Float64Array(16807), next = new Float64Array(16807);
+  for (const f of FULL) { let m = -Infinity; for (const b of open) m = Math.max(m, worth(s, b, f.dice, after)); value[f.id] = m; }
+  const now = value[code([...d].sort((a, b) => a - b))];
+  for (let r = 1; ; r++) {
+    // next = what a kept part is worth when the rest is rolled once more.
+    for (const x of sets) next[x.id] = x.dice.length === 5 ? value[x.id] : x.more.reduce((a, id) => a + next[id], 0) / 6;
+    if (r === left) break;
+    for (const f of FULL) value[f.id] = Math.max(...f.parts.map(id => next[id]));
+  }
+  const mine = FULL.find(f => f.id === code([...d].sort((a, b) => a - b)))!, part = mine.parts.reduce((a, id) => (next[id] > next[a] + 1e-9 ? id : a));
+  if (part === mine.id || next[part] <= now + 1e-9) return null;
+  const keep = sets.find(x => x.id === part)!.dice.slice();
+  return d.map(v => { const i = keep.indexOf(v); if (i < 0) return false; keep.splice(i, 1); return true; });
+}
+
 // ---- Pearl Diver ----
 export const PEARL_GOAL = 100;
 export interface Dive { banked: number[]; dive: number; turn: number; winner: number | null }

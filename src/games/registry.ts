@@ -32,7 +32,7 @@ export interface How {
   /** A small table, such as what pays how much. */
   table?: { title: string; rows: [name: string, pay: string, picture?: string][] };
   /** Things worth a picture of their own: special cards, pieces, enemies. */
-  things?: { title: string; tall?: boolean; rows?: boolean; list: [picture: string, name: string, text: string][] };
+  things?: { title: string; tall?: boolean; rows?: boolean; list: [picture: ComponentChildren, name: string, text: string][] };
 }
 
 export interface Ctx {
@@ -98,6 +98,7 @@ export const GAMES: GameDef[] = [
   { id: 'rummy', room: 'cards', name: ['Rummy', 'Rummy'], tag: ['Sets and runs with friends', 'Grupos y escaleras con amigos'], load: () => import('./rummy') },
   { id: 'go-fish', room: 'cards', name: ['Go Fish', 'A Pescar'], tag: ['Catch cards in a real pond', 'Pesca cartas en un estanque'], load: () => import('./go-fish') },
   { id: 'solitaire', room: 'cards', name: ['Solitaire', 'Solitario'], tag: ['Deals that can always be won', 'Repartos que siempre se ganan'], load: () => import('./solitaire') },
+  { id: 'five-dice', room: 'cards', name: ['Five Dice', 'Cinco Dados'], tag: ['Three throws, thirteen boxes', 'Tres tiradas, trece casillas'], load: () => import('./five-dice') },
   { id: 'memory', room: 'cards', name: ['Memory', 'Memoria'], tag: ['Pairs on the beach, and a tricky tide', 'Parejas en la playa y una marea traviesa'], load: () => import('./memory') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];

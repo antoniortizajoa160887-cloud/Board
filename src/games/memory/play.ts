@@ -10,6 +10,7 @@ import type { Shout } from '../../kit/casino';
 import { Host } from '../../kit/host';
 import { loadPics, picFace } from '../../kit/pics';
 import { glide } from '../../kit/nest';
+import type { Rival } from '../../kit/rivals';
 import { lang, tr, two, type Two } from '../../lang';
 import { deal, olliePick, SIZES, stars } from '../../rules/memory';
 import { PIC_IDS, picName } from '../../rules/pictures';
@@ -18,14 +19,14 @@ import { feat } from '../../state/progress';
 import { addChips, pref, setPref } from '../../state/save';
 import type { Ctx } from '../registry';
 
-export type Rival = 'alone' | 'coral' | 'ollie' | 'pip';
+export type Who = 'alone' | 'coral' | 'ollie' | 'pip';
 export const COUNTS = SIZES;
 /** How much of what a friend sees stays in mind, and the chips for each pair when you win. */
-export const RIVALS: Record<Rival, { who: CharacterId; name: string; keep: number; pay: number; hello: Two; note: Two }> = {
-  alone: { who: 'zip', name: 'Zip', keep: 0, pay: 0, hello: ['Find all the pairs!', '¡Encuentra todas las parejas!'], note: ['Find every pair in few turns, for up to three stars.', 'Encuentra las parejas en pocos turnos: hasta tres estrellas.'] },
-  coral: { who: 'coral', name: 'Coral', keep: 0.3, pay: 15, hello: ['Oh, I forget everything, darling.', 'Ay, yo todo lo olvido, cariño.'], note: ['Coral forgets a lot. Good for a start.', 'Coral olvida mucho. Bien para empezar.'] },
-  ollie: { who: 'ollie', name: 'Ollie', keep: 0.62, pay: 30, hello: ['Eyes open! Good luck.', '¡Ojos abiertos! Suerte.'], note: ['Ollie remembers about two cards in three.', 'Ollie recuerda dos de cada tres cartas.'] },
-  pip: { who: 'pip', name: 'Pip', keep: 0.93, pay: 50, hello: ['I never forget a card.', 'Yo nunca olvido una carta.'], note: ['Pip hardly ever forgets a card.', 'A Pip casi nunca se le olvida una carta.'] },
+export const RIVALS: Record<Who, Rival & { keep: number; pay: number; hello: Two }> = {
+  alone: { who: 'zip', name: ['Alone', 'A solas'], keep: 0, pay: 0, hello: ['Find all the pairs!', '¡Encuentra todas las parejas!'], note: ['Find every pair in few turns, for up to three stars.', 'Encuentra las parejas en pocos turnos: hasta tres estrellas.'] },
+  coral: { who: 'coral', name: ['Coral', 'Coral'], keep: 0.3, pay: 15, hello: ['Oh, I forget everything, darling.', 'Ay, yo todo lo olvido, cariño.'], note: ['Coral forgets a lot. Good for a start.', 'Coral olvida mucho. Bien para empezar.'] },
+  ollie: { who: 'ollie', name: ['Ollie', 'Ollie'], keep: 0.62, pay: 30, hello: ['Eyes open! Good luck.', '¡Ojos abiertos! Suerte.'], note: ['Ollie remembers about two cards in three.', 'Ollie recuerda dos de cada tres cartas.'] },
+  pip: { who: 'pip', name: ['Pip', 'Pip'], keep: 0.93, pay: 50, hello: ['I never forget a card.', 'Yo nunca olvido una carta.'], note: ['Pip hardly ever forgets a card.', 'A Pip casi nunca se le olvida una carta.'] },
 };
 const CW = 0.77, CH = 1.03, REST = 0.014;
 
@@ -38,12 +39,12 @@ export class Memory {
   readonly shout = signal<Shout | null>(null);
   readonly sheet = signal(false);
   readonly gain = signal(0);
-  readonly rival = signal<Rival>(pref<string>('memory.rival', 'ollie') as Rival);
+  readonly rival = signal<Who>(pref<string>('memory.rival', 'ollie') as Who);
   readonly count = signal<number>(pref<number>('memory.count', 16));
   readonly waves = signal(pref<number>('memory.tide', 1) === 1);
   /** Rows of the game on the mat now (the sheet may already show other choices). */
   size = 16;
-  against: Rival = 'ollie';
+  against: Who = 'ollie';
 
   private beach!: Beach;
   private readonly hosts = new Map<CharacterId, Host>();
@@ -122,7 +123,7 @@ export class Memory {
     const vs = this.against !== 'alone', t = this.turn.peek(), on = this.phase.peek() !== 'over', [a, b] = this.pairs.peek();
     if (!this.plates.length) return;
     this.plates[0].look(`seat ${on && vs && !t ? 'on' : ''}`); this.plates[1].look(`seat ${on && vs && t ? 'on' : ''}`);
-    this.plates[0].set(`${tr('You', 'Tú')}\n${a}`); this.plates[1].set(vs ? `${RIVALS[this.against].name}\n${b}` : '');
+    this.plates[0].set(`${tr('You', 'Tú')}\n${a}`); this.plates[1].set(vs ? `${two(RIVALS[this.against].name)}\n${b}` : '');
   }
 
   private won: [CardMesh[], CardMesh[]] = [[], []];

@@ -1,10 +1,11 @@
 import { num, tr, two } from '../../lang';
 import { ShoutBox } from '../../kit/casino';
+import { RivalPick } from '../../kit/rivals';
 import { stars } from '../../rules/memory';
 import { Icon } from '../../ui/icons';
-import { Btn, Dock, EndCard, Face, Row, Segment, Sheet, Toggle } from '../../ui/parts';
+import { Btn, Dock, EndCard, Row, Segment, Sheet, Toggle } from '../../ui/parts';
 import type { GameModule, How } from '../registry';
-import { COUNTS, Memory, RIVALS, type Rival } from './play';
+import { COUNTS, Memory, RIVALS } from './play';
 
 const how = (): How => ({
   goal: tr('Every picture lies on the mat twice. Find the two cards that go together.', 'Cada dibujo está dos veces en la estera. Encuentra las dos cartas iguales.'),
@@ -26,17 +27,7 @@ function NewGame({ g }: { g: Memory }) {
   return (
     <Sheet title={tr('New game', 'Juego nuevo')} onClose={() => { g.sheet.value = false; }}
       foot={<Btn kind="gold" wide size="big" icon="cards" onClick={() => { void g.start(); }}>{tr('Lay the cards out', 'Poner las cartas')}</Btn>}>
-      <div class="opts">
-        <p class="opt-name">{tr('Who plays with you', 'Con quién juegas')}</p>
-        <div class="rivals" role="radiogroup" aria-label={tr('Who plays with you', 'Con quién juegas')}>
-          {(Object.keys(RIVALS) as Rival[]).map(id => (
-            <button key={id} role="radio" aria-checked={r === id} class={r === id ? 'on' : ''} onClick={() => { g.rival.value = id; }}>
-              <Face who={RIVALS[id].who} mood={r === id ? 'glad' : 'bust'} size={64} /><span>{id === 'alone' ? tr('Alone', 'A solas') : RIVALS[id].name}</span>
-            </button>
-          ))}
-        </div>
-        <p class="note">{two(RIVALS[r].note)}</p>
-      </div>
+      <RivalPick list={RIVALS} value={r} onChange={v => { g.rival.value = v; }} label={tr('Who plays with you', 'Con quién juegas')} />
       <div class="opts">
         <p class="opt-name">{tr('Cards', 'Cartas')}</p>
         <Segment label={tr('Cards', 'Cartas')} value={g.count.value} options={COUNTS.map(n => [n, String(n)])} onChange={v => { g.count.value = v; }} />
@@ -50,13 +41,13 @@ const Stars = ({ n }: { n: number }) => <span class="stars" role="img" aria-labe
 
 function End({ g }: { g: Memory }) {
   const vs = g.against !== 'alone', [a, b] = g.pairs.value, r = RIVALS[g.against], won = !vs || a > b, s = stars(g.size / 2, g.turns.value);
-  const title = !vs ? tr('All pairs found!', '¡Todas las parejas!') : a > b ? tr('You win!', '¡Ganaste!') : a === b ? tr('A tie', 'Empate') : tr(`${r.name} wins`, `Gana ${r.name}`);
+  const title = !vs ? tr('All pairs found!', '¡Todas las parejas!') : a > b ? tr('You win!', '¡Ganaste!') : a === b ? tr('A tie', 'Empate') : tr(`${two(r.name)} wins`, `Gana ${two(r.name)}`);
   const lines: [string, string][] = vs
-    ? [[tr('Your pairs', 'Tus parejas'), num(a)], [tr(`${r.name}'s pairs`, `Parejas de ${r.name}`), num(b)], ...(g.gain.value ? [[tr('Chips', 'Fichas'), `+${num(g.gain.value)}`] as [string, string]] : [])]
+    ? [[tr('Your pairs', 'Tus parejas'), num(a)], [tr(`${two(r.name)}'s pairs`, `Parejas de ${two(r.name)}`), num(b)], ...(g.gain.value ? [[tr('Chips', 'Fichas'), `+${num(g.gain.value)}`] as [string, string]] : [])]
     : [[tr('Turns', 'Turnos'), num(g.turns.value)], [tr('Best with these cards', 'Récord con estas cartas'), num(g.best)], [tr('Chips', 'Fichas'), `+${num(g.gain.value)}`]];
   return (
     <EndCard title={title} who={r.who} mood={!vs ? 'cheer' : won ? 'glad' : 'cheer'} tone={won ? 'good' : a === b ? 'even' : 'bad'} lines={lines}
-      text={vs ? (won ? tr(`${r.name}: “Well remembered!”`, `${r.name}: «¡Qué buena memoria!»`) : a === b ? tr('Same number of pairs. Once more?', 'Las mismas parejas. ¿Otra vez?') : b - a <= 2 ? tr('So close! One more pair and it was yours.', '¡Casi! Por una pareja no fue tuyo.') : tr('Look well at every card, also on your friend’s turn.', 'Mira bien cada carta, también en el turno de tu amigo.')) : undefined}>
+      text={vs ? (won ? tr(`${two(r.name)}: “Well remembered!”`, `${two(r.name)}: «¡Qué buena memoria!»`) : a === b ? tr('Same number of pairs. Once more?', 'Las mismas parejas. ¿Otra vez?') : b - a <= 2 ? tr('So close! One more pair and it was yours.', '¡Casi! Por una pareja no fue tuyo.') : tr('Look well at every card, also on your friend’s turn.', 'Mira bien cada carta, también en el turno de tu amigo.')) : undefined}>
       {!vs && <Stars n={s} />}
       <Btn kind="gold" size="big" icon="again" onClick={() => { void g.start(); }}>{tr('Play again', 'Jugar otra vez')}</Btn>
       <Btn kind="plain" onClick={() => { g.sheet.value = true; }}>{tr('Change the game', 'Cambiar el juego')}</Btn>
@@ -71,7 +62,7 @@ function Hud({ g }: { g: Memory }) {
       <ShoutBox t={g} />
       <Dock class="sol">
         <Row class="fit">
-          <p class="sol-facts start"><b>{vs ? (mine ? tr('Your turn', 'Tu turno') : tr(`${RIVALS[g.against].name}'s turn`, `Turno de ${RIVALS[g.against].name}`)) : tr('Find the pairs', 'Busca las parejas')}</b>
+          <p class="sol-facts start"><b>{vs ? (mine ? tr('Your turn', 'Tu turno') : tr(`${two(RIVALS[g.against].name)}'s turn`, `Turno de ${two(RIVALS[g.against].name)}`)) : tr('Find the pairs', 'Busca las parejas')}</b>
             <span>{tr(`${left} ${left === 1 ? 'pair' : 'pairs'} left`, `${left === 1 ? 'Queda 1 pareja' : `Quedan ${left} parejas`}`)}{!vs && ` · ${turns} ${turns === 1 ? tr('turn', 'turno') : tr('turns', 'turnos')}`}</span></p>
           <Btn kind="glass" icon="again" onClick={() => { g.sheet.value = true; }}>{tr('New', 'Nuevo')}</Btn>
         </Row>
