@@ -29,6 +29,11 @@
   .dock .play-row { flex: none; width: 100%; grid-template-columns: 1fr 84px 1fr; gap: 8px; }
   /* Five Dice: the whole score card and the button fit. */
   .fd-col { grid-auto-rows: clamp(21px, calc((100dvh - 200px) / 7), 46px); }
+  /* Big words stay over the table, beside the panel. */
+  .game:has(.dock) .shout { right: calc(clamp(300px, 44vw, 380px) + var(--sr)); }
+  .game:has(.dock) .shout:not(.slim) b { font-size: clamp(1.9rem, 6.4vw, 3.2rem); }
+  .game:has(.hall-dock) .shout { right: calc(clamp(350px, 55vw, 540px) + var(--sr)); }
+  .game:has(.hall-dock) .shout:not(.slim) b { font-size: clamp(1.7rem, 5.2vw, 2.8rem); }
   /* Bingo hall: the boards on the left of the dock, everything else beside them. */
   .dock.hall-dock { width: calc(clamp(350px, 55vw, 540px) + var(--sr)); }
   .dock.hall-dock .dock-in { display: grid; grid-template: repeat(7, min-content) 1fr / minmax(0, 1.25fr) minmax(0, 1fr); align-content: start; gap: 7px 10px; overflow: hidden; }
