@@ -14,6 +14,18 @@
 .arc-count { display: grid; padding: 4px 13px 5px; border-radius: 14px; text-align: center; line-height: 1.05; background: rgba(9, 13, 44, .74); box-shadow: inset 0 0 0 1px var(--line); }
 .arc-count small { font-size: .8125rem; font-weight: 600; color: var(--soft); }
 .arc-count b { font-size: 1.125rem; font-weight: 750; color: var(--gold-1); font-variant-numeric: tabular-nums; }
+/* Powers that run now, each with a ring that empties; the play class says where they stand. */
+.arc-powers { position: absolute; z-index: 3; display: flex; gap: 7px; pointer-events: none; transform: translate(-50%, 0); }
+.arc-powers.tall { flex-direction: column; transform: translate(-50%, -50%); }
+/* A groove for the thumb: its knob goes with the paddle. */
+.arc-rail { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--sb) + 12px); display: none; align-items: center; gap: 8px; width: min(78%, 340px); color: rgba(255, 226, 160, .75); transform: translateX(-50%); pointer-events: none; }
+.arc-rail > span { flex: 1; height: 12px; padding: 0 19px; border-radius: 12px; background: rgba(6, 8, 34, .7); box-shadow: inset 0 0 0 1px rgba(255, 215, 130, .4), inset 0 2px 5px rgba(0, 0, 0, .6); }
+.arc-rail i { position: relative; display: block; width: 38px; height: 26px; margin: -7px -19px; border-radius: 13px; background: var(--gold-fill); box-shadow: 0 2px 8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .7); }
+@media (hover: none), (pointer: coarse) { .arc-rail { display: flex; } }
+@media (orientation: landscape) and (max-height: 500px) { .arc-rail { display: none; } }
+.arc-powers > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(#ffe08a calc(var(--k, 1) * 360deg), rgba(8, 10, 40, .7) 0); animation: pop .3s; }
+.arc-powers > span.bad { background: conic-gradient(#ff7a6a calc(var(--k, 1) * 360deg), rgba(8, 10, 40, .7) 0); }
+.arc-powers img { width: 32px; height: 32px; border-radius: 50%; }
 .arc-count > i { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .arc-count > i > i { display: block; height: 100%; border-radius: inherit; background: var(--gold-fill); transition: width .35s; }
 .hearts { display: inline-flex; gap: 3px; padding: 7px 10px; border-radius: 16px; background: rgba(9, 13, 44, .74); box-shadow: inset 0 0 0 1px var(--line); }

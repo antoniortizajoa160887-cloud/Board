@@ -1,10 +1,10 @@
 /** Reef Blocks: steer the piece, let it sink, fill rows, and let the tide help when it is ready. */
 import { signal } from '@preact/signals';
 import * as THREE from 'three';
-import { warm } from '../../engine/assets';
 import { sfx } from '../../engine/audio';
 import { Arcade, type Press } from '../../kit/arcade';
-import { Host } from '../../kit/host';
+import { onDrum } from '../../kit/drum';
+import type { Host } from '../../kit/host';
 import { num, tr } from '../../lang';
 import { Bag, cellsOf, FORMS, H, pace, rowPoints, ROWS_PER_LEVEL, Tank, TIDE, TIDE_ROWS, W, type Cell, type Piece, type Placed } from '../../rules/reefBlocks';
 import { pref } from '../../state/save';
@@ -27,6 +27,7 @@ export class Blocks extends Arcade {
   private swapped = false;
   private view!: TankView;
   private zip: Host | null = null;
+  private friendly = false;
   /** The sinking piece. */
   private p: Piece | null = null;
   private x = 0;
@@ -66,15 +67,12 @@ export class Blocks extends Arcade {
   }
   /** Zip watches from a rock beside the tank where there is room. */
   private friend() {
-    if (this.zip || !this.isWide() || this.ctx.stage.height < 500) return;
+    if (this.friendly || !this.isWide() || this.ctx.stage.height < 500) return;
     const { ctx } = this;
+    this.friendly = true;
     ctx.scope.run(async () => {
-      await warm('zip');
-      if (this.zip) return;
-      const x = this.view.stand.half + 1.5, rock = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.1, 0.62, 40), new THREE.MeshStandardMaterial({ color: '#16246e', roughness: 0.35 })), rim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.04, 10, 60), new THREE.MeshStandardMaterial({ color: '#cf9a48', metalness: 0.42, roughness: 0.36, emissive: '#4a2c08', emissiveIntensity: 0.34 }));
-      rock.position.set(x, -0.31, -0.2); rim.position.set(x, 0, -0.2); rim.rotation.x = Math.PI / 2;
-      this.zip = await Host.seat(ctx, 'zip', { x, z: -0.2, turn: -16, size: 3.1, sink: 0, lean: 0, bubble: [0, 3.4] });
-      ctx.root.add(rock, rim); this.zip.play('wave', { times: 1 });
+      const zip = await onDrum(ctx, 'zip', this.view.stand.half + 1.5);
+      this.zip = zip; zip.play('wave', { times: 1 });
     });
   }
 

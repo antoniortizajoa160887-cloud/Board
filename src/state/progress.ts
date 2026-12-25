@@ -133,6 +133,7 @@ export const FEATS: Trophy[] = [
   { id: 'zip3', icon: 'bolt', name: ['Every pearl', 'Todas las perlas'], text: ['Get three stars in any Zip level.', 'Consigue tres estrellas en un nivel de Zip.'] },
   { id: 'storm', icon: 'bolt', name: ['Storm over', 'Pasó la tormenta'], text: ['Beat the captain of Storm Fort.', 'Vence al capitán del Fuerte Tormenta.'] },
   { id: 'blocks', icon: 'cube', name: ['Deep builder', 'Constructor de las profundidades'], text: ['Reach level 10 in Reef Blocks.', 'Llega al nivel 10 en Bloques del Arrecife.'] },
+  { id: 'breaker', icon: 'cube', name: ['Five walls down', 'Cinco muros abajo'], text: ['Break five glass walls in one game.', 'Rompe cinco muros de cristal en una partida.'] },
   { id: 'maze', icon: 'map', name: ['Way out', 'La salida'], text: ['Clear five mazes in one game.', 'Completa cinco laberintos en una partida.'] },
   { id: 'eel', icon: 'bolt', name: ['Very long eel', 'Anguila larguísima'], text: ['Grow the eel to 50.', 'Haz crecer la anguila hasta 50.'] },
 ];
