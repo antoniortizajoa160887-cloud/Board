@@ -37,6 +37,8 @@ export abstract class Machine {
   readonly wide = signal(false);
   cabinet!: Cabinet;
   friend: Host | null = null;
+  /** How much below the window must stay in view on small screens. */
+  protected under = 0.42;
   /** Chips that are the player's but still on their way: safe when the game is left now. */
   private owed = 0;
 
@@ -56,7 +58,7 @@ export abstract class Machine {
       const { safe } = stage, c = this.cabinet, w = c.window, room = safe.h / safe.w;
       this.wide.value = room < 0.9 && safe.h > 460;
       // Where there is no room for all of it, the feet stay below the edge.
-      const whole = this.wide.peek() || (safe.h > 520 && room > 1.56), low = whole ? 0 : w.y - w.h / 2 - 0.42, high = whole ? c.h : w.y + w.h / 2 + (c.sign ? 0.95 : 0.3), half = this.wide.peek() ? c.w / 2 : c.w * 0.462;
+      const whole = this.wide.peek() || (safe.h > 520 && room > 1.56), low = whole ? 0 : w.y - w.h / 2 - this.under, high = whole ? c.h : w.y + w.h / 2 + (c.sign ? 0.95 : 0.3), half = this.wide.peek() ? c.w / 2 : c.w * 0.462;
       stage.view({ pitch: 3, fov: 24, see: [[-half, low, 0], [half, low, 0], [-half, high, 0], [half, high, 0]], align: whole && !this.wide.peek() ? 0.6 : 0, pad: this.wide.peek() ? 0.012 : 0 }, ms);
       if (this.wide.peek()) company ??= this.company(beside);
       return company;
@@ -164,17 +166,17 @@ export function Party({ m }: { m: Machine }) {
   );
 }
 
-/** Bet, big button, automatic spins; `children` go above them. */
-export function SpinDock({ m, children, hint }: { m: Machine; children?: ComponentChildren; hint?: string }) {
-  const busy = m.phase.value === 'busy', auto = m.auto.value, won = m.won.value;
+/** Bet, big button, automatic spins; `children` go above them. A game may give the big button other words and put something else at its side. */
+export function SpinDock({ m, children, hint, go, side, still, class: cls = '' }: { m: Machine; children?: ComponentChildren; hint?: string; go?: [icon: string, word: string]; side?: ComponentChildren; /** The big button has nothing to do now. */ still?: boolean; class?: string }) {
+  const busy = m.phase.value === 'busy', auto = m.auto.value, won = m.won.value, [icon, word] = busy ? ['bolt', tr('Faster', 'Rápido')] : go ?? ['again', tr('Spin', 'Girar')];
   return (
-    <Dock class="spin-dock">
+    <Dock class={`spin-dock ${cls}`}>
       {children}
       <p class="win-line" aria-live="polite">{m.note.value || (won > 0 ? <>{tr('Win', 'Premio')} <b>{num(won)}</b></> : busy ? tr('Good luck!', '¡Suerte!') : hint ?? tr('Tap the button to spin', 'Toca el botón para girar'))}</p>
       <div class="play-row">
         <BetStepper value={m.bet.value} steps={m.steps} disabled={m.phase.value !== 'bet'} title={tr('Total bet', 'Apuesta total')} onChange={v => m.setBet(v)} />
-        <button type="button" class={`spin-btn ${busy ? 'busy' : ''}`} onClick={() => { buzz(); m.press(); }}><Icon name={busy ? 'bolt' : 'again'} size={36} /><span>{busy ? tr('Faster', 'Rápido') : tr('Spin', 'Girar')}</span></button>
-        <Btn kind={auto ? 'coral' : 'glass'} label={auto ? tr('Stop the automatic spins', 'Parar los giros automáticos') : tr('Ten automatic spins', 'Diez giros automáticos')} onClick={() => m.toggleAuto()}>{auto ? <>{tr('Stop', 'Parar')} · {auto}</> : <>Auto ×10</>}</Btn>
+        <button type="button" class={`spin-btn ${busy ? 'busy' : ''} ${still ? 'still' : ''}`} onClick={() => { buzz(); m.press(); }}><Icon name={icon} size={36} /><span>{word}</span></button>
+        {side ?? <Btn kind={auto ? 'coral' : 'glass'} label={auto ? tr('Stop the automatic spins', 'Parar los giros automáticos') : tr('Ten automatic spins', 'Diez giros automáticos')} onClick={() => m.toggleAuto()}>{auto ? <>{tr('Stop', 'Parar')} · {auto}</> : <>Auto ×10</>}</Btn>}
       </div>
     </Dock>
   );

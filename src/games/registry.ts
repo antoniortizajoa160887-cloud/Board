@@ -86,6 +86,7 @@ export const GAMES: GameDef[] = [
   { id: 'slots-nights', room: 'casino', name: ['Lagoon Nights', 'Noches de la Laguna'], tag: ['Moons, free spins and the jackpot', 'Lunas, giros gratis y el jackpot'], load: () => import('./slots-nights') },
   { id: 'slots-classic', room: 'casino', name: ['Anchor Sevens', 'Sietes y Anclas'], tag: ['Three reels, and you may hold them', 'Tres rodillos que puedes retener'], load: () => import('./slots-classic') },
   { id: 'slots-reef', room: 'casino', name: ['Coral Cascade', 'Cascada de Coral'], tag: ['Eight alike burst and more fall in', 'Ocho iguales estallan y caen más'], load: () => import('./slots-reef') },
+  { id: 'video-poker', room: 'casino', name: ['Video Poker', 'Video Póquer'], tag: ['Hold the good cards and draw new ones', 'Guarda las buenas y cambia las demás'], load: () => import('./video-poker') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

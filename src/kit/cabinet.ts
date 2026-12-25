@@ -102,6 +102,8 @@ export class Sign extends THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMateria
   private wide: number;
   private high: number;
   private run = 0;
+  /** The part of its width the words may fill. */
+  room = 0.9;
 
   constructor(w: number, h: number, private readonly ctx: Ctx, high = 168) {
     const wide = Math.round((high * w) / h), [c, g] = canvas(wide, high);
@@ -139,7 +141,7 @@ export class Sign extends THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMateria
     const a = small ? g.measureText(small).width + h * 0.16 : 0;
     g.font = `${size}px ${DISPLAY}`;
     let b = g.measureText(big).width;
-    if (a + b > w * 0.9) { size *= (w * 0.9 - a) / b; g.font = `${size}px ${DISPLAY}`; b = g.measureText(big).width; }
+    if (a + b > w * this.room) { size *= (w * this.room - a) / b; g.font = `${size}px ${DISPLAY}`; b = g.measureText(big).width; }
     const x = (w - a - b) / 2, y = h * 0.52;
     if (small) { g.font = `600 ${side}px ${FONT}`; g.fillStyle = '#7ff4e4'; g.textAlign = 'left'; g.shadowColor = '#19d8c4'; g.shadowBlur = 12; g.fillText(small, x, y); }
     g.font = `${size}px ${DISPLAY}`;
