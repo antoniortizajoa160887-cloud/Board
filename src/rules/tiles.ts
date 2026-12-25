@@ -3,7 +3,7 @@
  * Units are tiles; x points right, y points up. No drawing here. Zip's levels and Storm Fort both stand on this.
  */
 
-export const AIR = 0, ROCK = 1, CRATE = 2, BONUS = 3, SPENT = 4, PLANK = 5, LOOSE = 6, RAMP = 10;
+export const AIR = 0, ROCK = 1, CRATE = 2, BONUS = 3, SPENT = 4, PLANK = 5, LOOSE = 6, GATE = 7, RAMP = 10;
 
 /** How high the floor of a slope stands at its left and at its right side. */
 const RAMPS: [string, number, number][] = [['/', 0, 1], ['\\', 1, 0], ['1', 0, 0.5], ['2', 0.5, 1], ['3', 1, 0.5], ['4', 0.5, 0]];
@@ -11,12 +11,12 @@ const LEFT = new Float32Array(32), RIGHT = new Float32Array(32);
 RAMPS.forEach(([, a, b], i) => { LEFT[RAMP + i] = a; RIGHT[RAMP + i] = b; });
 
 /** Which letter of a drawn level is which tile; every other letter is an object that stands in the air. */
-export const TILES: Record<string, number> = { '#': ROCK, X: CRATE, '?': BONUS, '=': PLANK, '-': LOOSE };
+export const TILES: Record<string, number> = { '#': ROCK, X: CRATE, '?': BONUS, '=': PLANK, '-': LOOSE, D: GATE };
 RAMPS.forEach(([c], i) => { TILES[c] = RAMP + i; });
 
 export const isRamp = (c: number) => c >= RAMP;
 /** Full blocks: they stop a body from every side. */
-export const isBlock = (c: number) => c >= ROCK && c <= SPENT;
+export const isBlock = (c: number) => (c >= ROCK && c <= SPENT) || c === GATE;
 
 export class Grid {
   constructor(readonly w: number, readonly h: number, readonly cells = new Uint8Array(w * h)) {}

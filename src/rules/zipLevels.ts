@@ -6,7 +6,8 @@
  *   B spring   > boost pad   M W floor going right or left   V floor going up   Z z zip line from here to there   L lantern   G goal   S start
  */
 import type { Two } from '../lang';
-import { Grid, ROCK, TILES, isRamp, type Lift } from './tiles';
+import { assemble, readPieces } from './pieces';
+import type { Lift } from './tiles';
 import type { Foe, FoeKind, Item, ItemKind, Level, Prop, PropKind, Rope } from './zip';
 
 const DRAWN = String.raw`
@@ -444,12 +445,8 @@ O........===..##########
 ##################################
 `;
 
-/** Every piece by its name, rows from the top down. */
-export const PIECES: Record<string, string[]> = {};
-for (const block of DRAWN.split('@').slice(1)) { const [name, ...rows] = block.split('\n'); PIECES[name.trim()] = rows.filter(Boolean); }
+export const PIECES = readPieces(DRAWN);
 
-const FLIP: Record<string, string> = { '/': '\\', '\\': '/', 1: '4', 4: '1', 2: '3', 3: '2', M: 'W', W: 'M' };
-const mirrored = (rows: string[]) => rows.map(r => [...r].reverse().map(c => FLIP[c] ?? c).join(''));
 const HARD: Record<string, string> = { c: 'C', j: 'J', p: 'P', r: 'R', v: '^' };
 
 export interface World { name: Two; levels: { name: Two; plan: string; chase?: number }[] }
@@ -486,52 +483,19 @@ export const LEVELS = WORLDS.flatMap((w, world) => w.levels.map((l, n) => ({ ...
 const ITEMS: Record<string, ItemKind> = { o: 'pearl', O: 'shell', m: 'magnet', s: 'shield', u: 'star', H: 'heart' };
 const PROPS: Record<string, PropKind> = { '^': 'spike', B: 'spring', '>': 'boost', f: 'jet', Y: 'stone', L: 'lantern', G: 'goal' };
 const FOES: Record<string, FoeKind> = { C: 'crab', J: 'jelly', P: 'puffer', R: 'robot' };
-/** How many cells are solid from the bottom of a column up: the height of its ground. */
-const ground = (rows: string[], x: number) => { let n = 0; for (let y = rows.length - 1; y >= 0 && TILES[rows[y][x]] === ROCK; y--) n++; return n; };
-const BELOW = 5, ABOVE = 5;
-
 /** Joins the pieces of a plan so that the ground runs on from one to the next. */
 export function build(plan: string, chase = 0): Level {
-  const parts = plan.split(' ').map(word => {
-    const m = /^(~?)([a-z]+)([*+]*)$/.exec(word)!, drawn = PIECES[m[2]];
-    if (!drawn) throw new Error(`no piece called ${word}`);
-    const rows = (m[1] ? mirrored(drawn) : drawn).map(r => [...r].map(c => (c === 'O' && !m[3].includes('*') ? '.' : c in HARD ? (m[3].includes('+') ? HARD[c] : '.') : c)).join(''));
-    return { rows, at: 0 };
+  const items: Item[] = [], props: Prop[] = [], foes: Foe[] = [], lifts: Lift[] = [], ropes: Rope[] = [], starts: { x: number; y: number }[] = [];
+  let start = { x: 3.5, y: 1 };
+  const { grid, deep } = assemble(PIECES, plan, HARD, (ch, x, y) => {
+    if (ch in ITEMS) items.push({ kind: ITEMS[ch], x: x + 0.5, y: y + 0.5 });
+    else if (ch in PROPS) props.push({ kind: PROPS[ch], x: x + 0.5, y: ch === 'Y' ? y + 1 : y });
+    else if (ch in FOES) { const kind = FOES[ch], fy = kind === 'crab' || kind === 'robot' ? y : y + 0.5; foes.push({ kind, x: x + 0.5, y: fy, vx: 0, vy: 0, dir: -1, t: (x * 0.73) % 4, state: 0, home: x + 0.5, base: fy }); }
+    else if (ch === 'M' || ch === 'W' || ch === 'V') lifts.push({ x: x + 0.5, y: y + 1, dx: ch === 'M' ? 4.5 : ch === 'W' ? -4.5 : 0, dy: ch === 'V' ? 4 : 0, w: 1.25, period: ch === 'V' ? 4.6 : 5, phase: (x * 0.31) % 1 });
+    else if (ch === 'Z') starts.push({ x: x + 0.5, y: y + 0.5 });
+    else if (ch === 'z') { const s = starts.shift()!; ropes.push({ x0: s.x, y0: s.y, x1: x + 0.5, y1: y + 0.5 }); }
+    else if (ch === 'S') start = { x: x + 0.5, y };
   });
-  let level = 0, low = 0, high = 0, wide = 0;
-  parts.forEach((p, i) => {
-    p.at = i ? level - ground(p.rows, 0) : 0; level = p.at + ground(p.rows, p.rows[0].length - 1);
-    low = Math.min(low, p.at); high = Math.max(high, p.at + p.rows.length); wide += p.rows[0].length;
-  });
-  const h = high - low + BELOW + ABOVE, grid = new Grid(wide, h), out: Level = { grid, items: [], props: [], foes: [], lifts: [], ropes: [], start: { x: 3.5, y: 1 }, chase, deep: new Float32Array(wide) };
-  let left = 0; const starts: { x: number; y: number }[] = [];
-  for (const p of parts) {
-    const n = p.rows.length, base = p.at - low + BELOW;
-    for (let c = 0; c < p.rows[0].length; c++) {
-      const x = left + c;
-      if (TILES[p.rows[n - 1][c]] === ROCK) for (let y = 0; y < base; y++) grid.set(x, y, ROCK);
-      if (TILES[p.rows[0][c]] === ROCK) for (let y = base + n; y < h; y++) grid.set(x, y, ROCK);
-    }
-    // Column by column, so that everything ends up sorted from left to right.
-    for (let c = 0; c < p.rows[0].length; c++) for (let r = 0; r < n; r++) {
-      const ch = p.rows[r][c], x = left + c, y = base + n - 1 - r;
-      if (ch in TILES) grid.set(x, y, TILES[ch]);
-      else if (ch in ITEMS) out.items.push({ kind: ITEMS[ch], x: x + 0.5, y: y + 0.5 } as Item);
-      else if (ch in PROPS) out.props.push({ kind: PROPS[ch], x: x + 0.5, y: ch === 'Y' ? y + 1 : y } as Prop);
-      else if (ch in FOES) { const kind = FOES[ch], fy = kind === 'crab' || kind === 'robot' ? y : y + 0.5; out.foes.push({ kind, x: x + 0.5, y: fy, vx: 0, vy: 0, dir: -1, t: (x * 0.73) % 4, state: 0, home: x + 0.5, base: fy } as Foe); }
-      else if (ch === 'M' || ch === 'W' || ch === 'V') out.lifts.push({ x: x + 0.5, y: y + 1, dx: ch === 'M' ? 4.5 : ch === 'W' ? -4.5 : 0, dy: ch === 'V' ? 4 : 0, w: 1.25, period: ch === 'V' ? 4.6 : 5, phase: (x * 0.31) % 1 } as Lift);
-      else if (ch === 'Z') starts.push({ x: x + 0.5, y: y + 0.5 });
-      else if (ch === 'z') { const s = starts.shift()!; out.ropes.push({ x0: s.x, y0: s.y, x1: x + 0.5, y1: y + 0.5 } as Rope); }
-      else if (ch === 'S') out.start = { x: x + 0.5, y };
-    }
-    left += p.rows[0].length;
-  }
-  // So deep may he fall before a bubble fetches him: a little under the lowest ground near by, or under both sides of a wide gap.
-  const tops = Array.from({ length: wide }, (_, x) => { let y = 0; while (y < h && (grid.at(x, y) === ROCK || isRamp(grid.at(x, y)))) y++; return y || Infinity; });
-  const sides = tops.slice();
-  for (let x = 1; x < wide; x++) if (sides[x] === Infinity) sides[x] = sides[x - 1];
-  for (let x = wide - 2, near = tops[wide - 1]; x >= 0; x--) { if (tops[x] < Infinity) near = tops[x]; sides[x] = Math.min(sides[x], near); }
-  for (let x = 0; x < wide; x++) out.deep[x] = Math.max(0.5, Math.min(...sides.slice(Math.max(0, x - 9), x + 10)) - 3.2);
-  return out;
+  return { grid, items, props, foes, lifts, ropes, start, chase, deep };
 }
 export const loadLevel = (i: number) => build(LEVELS[i].plan, LEVELS[i].chase);
