@@ -101,7 +101,9 @@ export class Memory {
   private settle(ms = 700) {
     const { stage } = this.ctx, wide = this.wide, n = this.size;
     // The rows and columns that give the biggest cards on this screen.
-    const { w, h } = stage.safe, side = wide ? 4.1 : 0.3, ends = wide ? 1.2 : 2.6;
+    // (measured from the screen itself: the bars around the free area may still be settling in while a game opens)
+    const low = wide && stage.height < 500, w = low ? stage.width - 330 : stage.width, h = stage.height - (low ? 70 : wide ? 170 : 190);
+    const side = wide ? 4.1 : 0.3, ends = wide ? 1.2 : 2.6;
     let cols = 4, most = 0;
     for (let c = 3; c <= 10; c++) if (n % c === 0) { const k = Math.min(w / (c * CW + side), h / (((n / c) * CH + ends) * 0.9)); if (k > most) { most = k; cols = c; } }
     this.grid = { cols, rows: n / cols };
@@ -155,6 +157,8 @@ export class Memory {
       return c;
     });
     await Promise.all(this.cards.map((c, i) => moveCard(scope, c, { ...this.place(i), y: REST, turn: 0, up: false }, 420, { delay: 200 + i * 46, sound: i % 2 ? null : 'card', lift: 0.5 })));
+    // The phone may have been turned while the cards were on their way.
+    this.cards.forEach((c, i) => { const at = this.place(i); c.position.set(at.x, REST, at.z); });
     this.begin(0);
   }
 

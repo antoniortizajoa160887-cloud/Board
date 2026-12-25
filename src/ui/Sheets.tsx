@@ -47,7 +47,7 @@ export function HowSheet({ how, name }: { how: How; name: string }) {
       <p class="goal"><Icon name="flag" size={20} /><span>{how.goal}</span></p>
       <ol class="steps">{how.steps.map(([t, x]) => <li key={t}><b>{t}</b><span>{x}</span></li>)}</ol>
       {how.table && (
-        <section class="pays"><h3>{how.table.title}</h3><dl>{how.table.rows.map(([a, b, pic]) => <div key={a}><dt>{pic && <img src={`art/${pic}`} alt="" width={40} height={40} />}{a}</dt><dd>{b}</dd></div>)}</dl></section>
+        <section class="pays"><h3>{how.table.title}</h3><dl>{how.table.rows.map(([a, b, pic]) => <div key={a}><dt class={b.includes('  ·  ') ? 'one' : ''}>{pic && <img src={`art/${pic}`} alt="" width={40} height={40} />}{a}</dt><dd>{b.includes('  ·  ') ? <span class="many">{b.split('  ·  ').map(x => <span key={x}>{x}</span>)}</span> : b}</dd></div>)}</dl></section>
       )}
       {how.things && (
         <section class={`things ${how.things.tall ? 'tall' : how.things.rows ? 'rows' : ''}`}><h3>{how.things.title}</h3><ul>{how.things.list.map(([pic, name, text]) => <li key={name}>{typeof pic === 'string' ? <img src={pic.startsWith('data:') ? pic : `art/${pic}`} alt="" /> : pic}<span><b>{name}</b>{text}</span></li>)}</ul></section>
