@@ -5,7 +5,8 @@ import { Segment } from '../../ui/parts';
 import type { How } from '../registry';
 import { Maze } from './play';
 
-const Dot = ({ c, ring }: { c: string; ring?: boolean }) => <span style={{ display: 'block', width: '34px', height: '34px', margin: 'auto', borderRadius: '50%', background: ring ? 'none' : `radial-gradient(circle at 38% 30%, #fff, ${c} 48%, ${c})`, border: ring ? `5px solid ${c}` : 'none', boxShadow: `0 0 12px ${c}` }} />;
+/** A small picture of an air bubble. */
+const Air = () => <svg viewBox="0 0 54 54" width="54" height="54" style={{ flex: 'none' }} aria-hidden="true"><circle cx="27" cy="27" r="19" fill="rgba(143,244,255,.2)" stroke="#8ff4ff" stroke-width="2.5" /><path d="M15 25q1-9 9-11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" /><circle cx="38" cy="36" r="2.6" fill="#fff" /></svg>;
 
 const how = (): How => ({
   goal: tr('Swim through the hedges and collect every pearl. Then the golden gate at the top opens: swim through it to reach the next garden.', 'Nada entre los setos y recoge todas las perlas. Entonces se abre el portón dorado de arriba: crúzalo para llegar al siguiente jardín.'),
@@ -16,13 +17,13 @@ const how = (): How => ({
     [tr('Whirlpools and golden doors', 'Remolinos y puertas doradas'), tr('From garden 2, a whirlpool in the left hedge leads to one in the right hedge. From garden 3, golden doors open and close every few seconds.', 'Desde el jardín 2, un remolino en el seto izquierdo lleva a otro en el derecho. Desde el jardín 3, las puertas doradas se abren y cierran cada pocos segundos.')],
   ],
   things: {
-    title: tr('Know your jellyfish', 'Conoce a las medusas'), rows: true,
+    title: tr('Know your jellyfish', 'Conoce a las medusas'),
     list: [
-      [<Dot c="#ff7ac8" />, tr('Pink: drifts', 'Rosa: va sin rumbo'), tr('Goes this way and that and hardly looks.', 'Va de aquí para allá y casi no mira.')],
-      [<Dot c="#f0b030" />, tr('Gold: guards', 'Dorada: vigila'), tr('Stays near its own corner.', 'Se queda cerca de su rincón.')],
-      [<Dot c="#a66bff" />, tr('Violet: follows', 'Violeta: persigue'), tr('Comes after you for a while when it sees you.', 'Te sigue un rato cuando te ve.')],
-      [<Dot c="#35d6c4" />, tr('Green: dashes', 'Verde: se lanza'), tr('Shoots straight at you, then has to rest.', 'Se lanza derecho hacia ti y luego descansa.')],
-      [<Dot c="#8ff4ff" ring />, tr('Air bubble', 'Burbuja de aire'), tr('Fills up your air at once. Stars give points, a heart gives one more life.', 'Te llena de aire al instante. Las estrellas dan puntos y un corazón da una vida más.')],
+      ['how/jelly-pink.webp', tr('Pink: drifts', 'Rosa: va sin rumbo'), tr('Goes this way and that and hardly looks.', 'Va de aquí para allá y casi no mira.')],
+      ['how/jelly-gold.webp', tr('Gold: guards', 'Dorada: vigila'), tr('Stays near its own corner.', 'Se queda cerca de su rincón.')],
+      ['how/jelly-violet.webp', tr('Violet: follows', 'Violeta: persigue'), tr('Comes after you for a while when it sees you.', 'Te sigue un rato cuando te ve.')],
+      ['how/jelly-teal.webp', tr('Green: dashes', 'Verde: se lanza'), tr('Shoots straight at you, then has to rest.', 'Se lanza derecho hacia ti y luego descansa.')],
+      [<Air />, tr('Air bubble', 'Burbuja de aire'), tr('Fills up your air at once. Stars give points, a heart gives one more life.', 'Te llena de aire al instante. Las estrellas dan puntos y un corazón da una vida más.')],
     ],
   },
   tips: [

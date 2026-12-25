@@ -14,19 +14,19 @@ function patch(m: THREE.Material, cols: number, rows: number) {
   m.onBeforeCompile = (shader, renderer) => {
     before.call(m, shader, renderer);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 aCell; attribute float aGlow; varying float vGlow;')
+      .replace('#include <common>', '#include <common>\nattribute vec2 aCell; attribute float aShine; varying float vShine;')
       .replace('#include <uv_vertex>', `#include <uv_vertex>
-        vGlow = aGlow;
+        vShine = aShine;
         #ifdef USE_MAP
           vMapUv = (uv + aCell) / vec2(${cols.toFixed(1)}, ${rows.toFixed(1)});
         #endif
         #ifdef USE_EMISSIVEMAP
           vEmissiveMapUv = vMapUv;
         #endif`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShine;');
     shader.fragmentShader = shader.fragmentShader.includes('#include <emissivemap_fragment>')
-      ? shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vGlow;')
-      : shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1. + vGlow;');
+      ? shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vShine;')
+      : shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1. + vShine;');
   };
   m.customProgramCacheKey = () => `swarm-${cols}x${rows}-${was}`;
   return m;
@@ -43,7 +43,7 @@ export class Swarm extends THREE.InstancedMesh {
     this.most = max; this.count = 0; this.frustumCulled = false;
     this.cell = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2); this.cell.setUsage(THREE.DynamicDrawUsage);
     this.glow = new THREE.InstancedBufferAttribute(new Float32Array(max), 1); this.glow.setUsage(THREE.DynamicDrawUsage);
-    geo.setAttribute('aCell', this.cell); geo.setAttribute('aGlow', this.glow);
+    geo.setAttribute('aCell', this.cell); geo.setAttribute('aShine', this.glow);
     this.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.setColorAt(0, WHITE); this.instanceColor!.setUsage(THREE.DynamicDrawUsage);
   }
