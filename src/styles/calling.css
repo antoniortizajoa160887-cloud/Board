@@ -137,6 +137,11 @@
 .pics.big .cell { aspect-ratio: .84; align-content: start; }
 .pics.big .cell img { height: auto; aspect-ratio: 1; }
 .pics .cell small { align-self: center; width: 100%; padding: 1px 1px 0; font-size: clamp(13px, 4.1cqw, 17px); line-height: 1; font-weight: 650; color: #14303d; text-align: center; white-space: nowrap; letter-spacing: -.03em; }
+/* Too small for the names: the pictures alone, larger. */
+@container (max-width: 312px) {
+  .pics.big .cell { aspect-ratio: 1; }
+  .pics.big .cell small { display: none; }
+}
 /* The chip is a ring: the picture stays visible in it, paler than the open ones. */
 .pics .cell.on img { opacity: .5; }
 .pics .cell.on::before { z-index: 1; inset: 4% 4% auto; aspect-ratio: 1; background: repeating-conic-gradient(from -9deg, #fff6e4 0 18deg, var(--chip, #c8213a) 18deg 45deg); -webkit-mask: radial-gradient(circle, transparent 0 47%, #000 48%); mask: radial-gradient(circle, transparent 0 47%, #000 48%); }

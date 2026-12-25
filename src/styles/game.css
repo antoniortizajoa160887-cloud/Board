@@ -36,6 +36,7 @@
 .lbl.act.raise { color: var(--ink); background: var(--gold-fill); }
 .lbl.act.allin { color: #fff; background: linear-gradient(180deg, #ff9b7d, #d63a24); }
 .lbl.say { max-width: 138px; white-space: normal; text-align: center; padding: 6px 14px 8px; border-radius: 16px; font-size: 1rem; font-weight: 600; color: #20164a; background: #fff8e8; box-shadow: 0 5px 16px rgba(0, 0, 0, .4); }
+.lbl.say::first-letter { text-transform: uppercase; }
 .lbl.say.left::before { left: auto; right: -7px; }
 .lbl.say::before { content: ''; position: absolute; left: -7px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: inherit; border-radius: 3px; rotate: 45deg; z-index: -1; }
 

@@ -99,7 +99,7 @@ export abstract class Calling {
     const home = pref<string[]>('hall.home', []);
     this.crew.value = FRIENDS.map(([who, name]) => ({ who, name, on: !home.includes(who), boards: [], near: 0, won: [] }));
     await all([
-      Host.seat(ctx, 'ollie', { x: 0.7, z: -1.6, size: 2.5, sink: 1.1, turn: -8, lean: 14, bubble: [0.02, 1.62] }).then(h => { this.host = h; }),
+      Host.seat(ctx, 'ollie', { x: 0.7, z: -1.6, size: 2.5, sink: 1.1, turn: -8, lean: 14, bubble: [-0.7, 1.16] }).then(h => { this.host = h; }),
       Promise.all([document.fonts.load('700 40px Jost', '0'), document.fonts.load('600 40px Jost', 'B')]).then(() => this.makeShow()).then(s => { this.show = s; }),
     ], ctx.loading);
     this.table = new Table({

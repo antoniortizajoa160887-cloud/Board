@@ -6,7 +6,7 @@ import { sfx } from '../engine/audio';
 import { announce } from '../kit/voice';
 import { num, tr } from '../lang';
 import { drawWheel, WHEEL_COLORS } from '../kit/wheel';
-import { giftReady, GIFTS, refillMinutes, refillReady, takeGift, takeRefill } from '../state/progress';
+import { giftReady, GIFTS, refillReady, takeGift, takeRefill } from '../state/progress';
 import { chips, profile } from '../state/save';
 import { Btn, Face, Sheet } from '../ui/parts';
 
@@ -60,7 +60,7 @@ export function Gift() {
               <Btn kind="gold" wide size="big" disabled={!ready} sound={null} onClick={() => void spin()}>{tr('Spin', 'Girar')}</Btn></>
           ) : (
             <><p>{tr(`You have ${num(chips.value)} chips. The wheel is ready again tomorrow.`, `Tienes ${num(chips.value)} fichas. La rueda vuelve mañana.`)} {profile.streak.n > 1 ? tr(`${profile.streak.n} days in a row so far.`, `Llevas ${profile.streak.n} días seguidos.`) : ''}</p>
-              {profile.wallet.chips < 100 && <Btn kind="gold" wide disabled={!refillReady()} onClick={() => { takeRefill(); sfx('chips'); }}>{refillReady() ? tr('Take 1,000 free chips', 'Tomar 1,000 fichas gratis') : tr(`Free chips in ${refillMinutes()} min`, `Fichas gratis en ${refillMinutes()} min`)}</Btn>}</>
+              {refillReady() && <Btn kind="gold" wide onClick={() => { takeRefill(); sfx('chips'); }}>{tr(`Take ${num(1000)} free chips`, `Tomar ${num(1000)} fichas gratis`)}</Btn>}</>
           )}
         </div>
       </div>

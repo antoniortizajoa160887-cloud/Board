@@ -53,6 +53,8 @@ export interface Ctx {
   /** Hands out a trophy. */
   feat(id: string): void;
   toast(text: string, kind?: 'info' | 'good' | 'bad'): void;
+  /** The chips do not reach for anything: the house offers some. */
+  broke(): void;
   /** Loading progress while the game opens, 0 to 1. */
   loading(k: number): void;
 }

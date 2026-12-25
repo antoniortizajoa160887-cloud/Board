@@ -2,7 +2,6 @@
 export const START_CHIPS = 5000;
 export const DAILY_BONUS = 1000;
 export const REFILL_CHIPS = 1000;
-export const REFILL_EVERY_MS = 60 * 60 * 1000;
 
 export interface Wallet {
   chips: number;
@@ -18,8 +17,5 @@ export function canClaimDaily(w: Wallet, now = new Date()): boolean {
   return w.lastDaily !== today(now);
 }
 
-/** A free refill when the player is nearly out of chips, at most once an hour. */
-export function refillWaitMs(w: Wallet, now = Date.now()): number {
-  return Math.max(0, w.lastRefill + REFILL_EVERY_MS - now);
-}
+/** The house gives free chips whenever the player is nearly out of them. */
 export const needsRefill = (w: Wallet) => w.chips < 100;

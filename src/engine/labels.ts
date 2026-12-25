@@ -15,7 +15,7 @@ export interface Label {
   remove(): void;
 }
 
-interface Live extends Label { at: THREE.Object3D | THREE.Vector3; up: number; on: boolean; text: string; half: number }
+interface Live extends Label { at: THREE.Object3D | THREE.Vector3; up: number; on: boolean; text: string; half: number; tall: number }
 
 const p = new THREE.Vector3();
 
@@ -36,12 +36,12 @@ export class Labels {
     el.style.opacity = '0';
     this.root.append(el);
     const l: Live = {
-      el, at, up, on: true, text: '', half: 0,
+      el, at, up, on: true, text: '', half: 0, tall: 0,
       set: text => {
         if (text === l.text) return;
         l.text = text;
         // An emptied label fades out with its old words.
-        if (text) { el.textContent = text; el.classList.remove('pop'); l.half = el.offsetWidth / 2; el.classList.add('pop'); }
+        if (text) { el.textContent = text; el.classList.remove('pop'); l.half = el.offsetWidth / 2; l.tall = el.offsetHeight / 2; el.classList.add('pop'); }
         this.stage.dirty();
       },
       show: on => { l.on = on; this.stage.dirty(); },
@@ -64,9 +64,11 @@ export class Labels {
       p.y += l.up;
       const s = this.stage.project(p), w = this.stage.width;
       // A label whose place is near the side of the screen stays whole.
-      if (!l.half) l.half = l.el.offsetWidth / 2;
+      if (!l.half) { l.half = l.el.offsetWidth / 2; l.tall = l.el.offsetHeight / 2; }
       const x = s.x > -30 && s.x < w + 30 ? Math.max(l.half + 4, Math.min(w - l.half - 4, s.x)) : s.x;
-      l.el.style.transform = `translate(${x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;
+      // What somebody says never hides under the bar at the top.
+      const y = l.el.classList.contains('say') ? Math.max(this.stage.safe.y + l.tall + 4, s.y) : s.y;
+      l.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     }
   }
 }

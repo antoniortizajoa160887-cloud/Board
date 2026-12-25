@@ -1,13 +1,14 @@
 /** The windows that open from anywhere: instructions, settings, trophies, looks, the menu of a game. */
 import { useState } from 'preact/hooks';
-import { goHall, open, sheet } from '../app';
+import { goHall, open, sheet, toast } from '../app';
 import { applyVolumes, music, sfx } from '../engine/audio';
 import { stage } from '../app';
+import { art } from '../engine/assets';
 import { clock } from '../engine/clock';
 import type { How } from '../games/registry';
 import { FELTS } from '../kit/table';
 import { lang, num, setLang, tr, two } from '../lang';
-import { level, titleAt, TROPHIES } from '../state/progress';
+import { level, takeRefill, titleAt, TROPHIES } from '../state/progress';
 import { profile, resetProfile, save, saved } from '../state/save';
 import { askNotes, checkForUpdate, notes, updateInfo } from '../state/update';
 import { isNative, turnFreely } from '../platform';
@@ -23,8 +24,21 @@ export function Sheets() {
     case 'menu': return <MenuSheet />;
     case 'trophies': return <TrophySheet />;
     case 'looks': return <LooksSheet />;
+    case 'refill': return <RefillSheet />;
     default: return null;
   }
+}
+
+/** Out of chips in the middle of a game: the house gives some, as often as needed. */
+function RefillSheet() {
+  const take = () => { const n = takeRefill(); if (n) { sfx('chips'); toast(`+${num(n)}`, 'good'); } sheet.value = null; };
+  return (
+    <Sheet title={tr('Out of chips?', '¿Sin fichas?')} onClose={close} class="refill">
+      <img src={art('who/ollie-wave.webp')} alt="" />
+      <p>{tr(`The house helps out: ${num(1000)} chips for you, as often as you need them.`, `La casa te invita: ${num(1000)} fichas para ti, siempre que las necesites.`)}</p>
+      <Btn kind="gold" size="big" wide sound={null} onClick={take}>{tr(`Take ${num(1000)} chips`, `Tomar ${num(1000)} fichas`)}</Btn>
+    </Sheet>
+  );
 }
 
 export function HowSheet({ how, name }: { how: How; name: string }) {

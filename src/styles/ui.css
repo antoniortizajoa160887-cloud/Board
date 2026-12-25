@@ -29,6 +29,7 @@
 .chips-pill { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 15px 0 8px; border-radius: 22px; background: rgba(9, 13, 42, .78); font-size: 1.0625rem; font-variant-numeric: tabular-nums; transition: box-shadow .3s; flex: none; }
 .chips-pill b { font-weight: 650; }
 .chips-pill img { width: 28px; height: 28px; }
+.chips-pill.low::after { content: '+'; position: absolute; right: -7px; bottom: -7px; width: 22px; height: 22px; border-radius: 50%; font-size: 1.125rem; font-weight: 750; line-height: 20px; text-align: center; color: var(--ink); background: var(--gold-fill); box-shadow: 0 0 0 2px var(--navy-1), 0 0 14px 3px rgba(255, 210, 100, .6); }
 .chips-pill.more { box-shadow: 0 0 0 2px rgba(124, 240, 168, .75), 0 0 22px rgba(124, 240, 168, .5); }
 .chips-pill.less { box-shadow: 0 0 0 2px rgba(255, 170, 140, .45); }
 
@@ -48,6 +49,7 @@
 .row > .btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
 .row > .btn.gold { flex-grow: 1.35; }
 .row.fit > .btn { flex: 0 1 auto; padding-inline: 18px; }
+@media (max-width: 380px) { .row > .btn.big { gap: 6px; padding-inline: 6px; font-size: 1.125rem; } }
 .hint-line { min-height: 1.35em; text-align: center; font-size: 1rem; color: var(--cream); }
 .hint-line b { color: var(--gold); font-weight: 650; }
 @media (min-width: 720px) {
@@ -182,6 +184,9 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 .update > span { flex: 1; }
 .update b, .update small { display: block; }
 .update .bar { display: block; height: 7px; margin-top: 7px; }
+.refill { text-align: center; }
+.refill img { display: block; height: clamp(130px, 30vh, 250px); margin: -4px auto 4px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .4)); }
+.refill p { max-width: 330px; margin: 0 auto 16px; font-size: 1.125rem; }
 .update.ask { align-items: flex-end; padding-left: 8px; }
 .update.ask .face { margin: -26px 0 -4px; }
 .update.ask b { line-height: 1.2; }

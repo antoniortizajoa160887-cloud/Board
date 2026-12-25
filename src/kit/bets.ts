@@ -5,7 +5,8 @@ import type { Ctx } from '../games/registry';
 import type { Label } from '../engine/labels';
 import { sfx } from '../engine/audio';
 import { num, tr } from '../lang';
-import { addChips, chips, profile, save, setPref } from '../state/save';
+import { refillReady } from '../state/progress';
+import { addChips, profile, save, setPref } from '../state/save';
 import { ChipStack, slideChips } from './chips';
 
 export interface Spot { x: number; z: number; y?: number }
@@ -30,7 +31,7 @@ export interface BetsOptions {
 /** Tells the player that the chips do not reach. */
 export function tooFew(ctx: Ctx) {
   sfx('no');
-  ctx.toast(chips.value > 0 ? tr('Not enough chips for that.', 'No te alcanzan las fichas.') : tr('You are out of chips. The hall has free ones.', 'Te quedaste sin fichas. En la sala hay gratis.'), 'bad');
+  if (refillReady()) ctx.broke(); else ctx.toast(tr('Not enough chips for that.', 'No te alcanzan las fichas.'), 'bad');
 }
 
 export class Bets {

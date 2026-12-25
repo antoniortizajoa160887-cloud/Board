@@ -90,6 +90,7 @@
 .pd-net b { display: flex; align-items: center; gap: 6px; font-size: 1.75rem; line-height: 1.05; font-weight: 700; color: var(--gold-1); font-variant-numeric: tabular-nums; }
 .pearl { width: 20px; height: 20px; }
 .pd-act .btn { flex: 1; padding-inline: 10px; white-space: nowrap; }
+@media (max-width: 380px) { .pd-act .btn { padding-inline: 4px; } .pd-act .btn.aqua svg { display: none; } }
 @media (min-width: 900px) { .pd-dock .pd-top { min-width: 430px; flex: 1; } .pd-dock .pd-act { flex: none; } .pd-act .btn { min-width: 176px; } }
 @media (max-width: 380px), (orientation: landscape) and (max-height: 500px) { .pd-top { gap: 6px; } .pd-side { gap: 5px; padding-inline: 3px 6px; } .pd-side.his { padding-inline: 6px 3px; } .pd-side .face { width: 34px !important; height: 34px !important; } .pd-side > div { column-gap: 5px; } }
 

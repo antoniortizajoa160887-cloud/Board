@@ -2,8 +2,8 @@
 import { computed, signal } from '@preact/signals';
 import { sfx } from '../engine/audio';
 import { num, tr, type Two } from '../lang';
-import { canClaimDaily, needsRefill, REFILL_CHIPS, refillWaitMs, today } from '../rules/wallet';
-import { profile, save, saved, type Quest } from './save';
+import { canClaimDaily, needsRefill, REFILL_CHIPS, today } from '../rules/wallet';
+import { chips, profile, save, saved, type Quest } from './save';
 import type { RoomKey } from '../games/registry';
 
 // ---- news shown by the screen on top ------------------------------------------------------------
@@ -210,9 +210,8 @@ export function takeGift(rand = Math.random()): { slice: number; chips: number; 
   return { slice, chips: total, days };
 }
 
-/** Free chips when the player is almost out, once an hour. */
-export const refillReady = () => { void saved.value; return needsRefill(profile.wallet) && refillWaitMs(profile.wallet) === 0; };
-export const refillMinutes = () => Math.ceil(refillWaitMs(profile.wallet) / 60_000);
+/** Free chips when the player is almost out. */
+export const refillReady = () => { void saved.value; void chips.value; return needsRefill(profile.wallet); };
 export function takeRefill(): number {
   if (!refillReady()) return 0;
   profile.wallet.lastRefill = Date.now();

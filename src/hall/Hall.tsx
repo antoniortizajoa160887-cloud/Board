@@ -4,8 +4,8 @@ import { music, sfx } from '../engine/audio';
 import { announce, type Phrase } from '../kit/voice';
 import { gameById, GAMES, ROOMS, type GameDef, type RoomKey } from '../games/registry';
 import { num, tr, two } from '../lang';
-import { claimQuest, giftReady, level, QUEST_CHIPS, quests, questsReady, questText, refillMinutes, refillReady, takeRefill } from '../state/progress';
-import { chips, pref, profile, saved, setPref } from '../state/save';
+import { claimQuest, giftReady, level, QUEST_CHIPS, quests, questsReady, questText, refillReady, takeRefill } from '../state/progress';
+import { pref, profile, saved, setPref } from '../state/save';
 import { Btn, ChipsPill, IconBtn } from '../ui/parts';
 import { Icon } from '../ui/icons';
 import { measure } from '../ui/layout';
@@ -131,12 +131,12 @@ function Resume({ def }: { def: GameDef }) {
 function Today() {
   const [unfolded, setUnfolded] = useState(false);
   const list = quests(), ready = questsReady(), done = list.filter(q => q.done >= q.goal).length, gift = giftReady();
-  const low = chips.value < 100;
+  const low = refillReady();
   return (
     <section class="today">
       {low && (
-        <div class="low"><img src="art/who/ollie-shrug.webp" alt="" /><span><b>{tr('Running low?', '¿Te quedas sin fichas?')}</b><small>{refillReady() ? tr('The house gives you a hand.', 'La casa te echa una mano.') : tr(`More free chips in ${refillMinutes()} min.`, `Más fichas gratis en ${refillMinutes()} min.`)}</small></span>
-          <Btn kind="gold" size="small" disabled={!refillReady()} onClick={() => { const n = takeRefill(); if (n) { sfx('chips'); toast(`+${num(n)}`, 'good'); } }}>{tr('Take 1,000', 'Tomar 1,000')}</Btn></div>
+        <div class="low"><img src="art/who/ollie-shrug.webp" alt="" /><span><b>{tr('Running low?', '¿Te quedas sin fichas?')}</b><small>{tr('The house gives you a hand.', 'La casa te echa una mano.')}</small></span>
+          <Btn kind="gold" size="small" onClick={() => { const n = takeRefill(); if (n) { sfx('chips'); toast(`+${num(n)}`, 'good'); } }}>{tr('Take 1,000', 'Tomar 1,000')}</Btn></div>
       )}
       <div class="today-row">
         <button type="button" class={`gift-btn ${gift ? 'ready' : ''}`} onClick={() => { sfx('open'); sheet.value = 'gift'; }}>

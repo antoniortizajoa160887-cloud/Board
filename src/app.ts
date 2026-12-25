@@ -42,7 +42,7 @@ export interface OpenGame { def: GameDef; module: GameModule | null; view: GameV
 export const open = signal<OpenGame | null>(null);
 /** Which painting stands behind everything. */
 export const backdrop = signal<RoomId>('lagoon');
-export type SheetName = 'how' | 'settings' | 'menu' | 'gift' | 'trophies' | 'looks' | null;
+export type SheetName = 'how' | 'settings' | 'menu' | 'gift' | 'refill' | 'trophies' | 'looks' | null;
 export const sheet = signal<SheetName>(null);
 
 let scope: Scope | null = null;
@@ -78,6 +78,7 @@ export async function openGame(id: string) {
       how: () => { sheet.value = 'how'; },
       played: p => played(def.id, def.room, p),
       feat, toast,
+      broke: () => { sheet.value = 'refill'; },
       loading: k => update({ progress: 0.2 + 0.8 * k }),
     };
     const view = await module.open(ctx);

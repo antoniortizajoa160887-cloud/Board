@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { backdrop, goHall, open, retry, sheet, toasts } from '../app';
+import { backdrop, goHall, open, retry, sheet, toast, toasts } from '../app';
 import { Hall } from '../hall/Hall';
 import { roomLook, type RoomId } from '../engine/rooms';
 import { art } from '../engine/assets';
 import { sfx } from '../engine/audio';
 import { announce } from '../kit/voice';
-import { tr, two } from '../lang';
-import { news } from '../state/progress';
-import { pref, profile, setPref } from '../state/save';
+import { num, tr, two } from '../lang';
+import { news, refillReady } from '../state/progress';
+import { chips, pref, profile, setPref } from '../state/save';
 import { askNotes, getUpdate, notes, part, stage, updateInfo } from '../state/update';
 import { Icon } from './icons';
 import { Btn, ChipsPill, Face, IconBtn } from './parts';
@@ -35,7 +35,7 @@ function GameFrame() {
       <header class="top" data-edge="top">
         <IconBtn icon="back" label={tr('Back to the hall', 'Volver a la sala')} onClick={() => { if (!o.view?.onBack?.()) goHall(); }} />
         <h1 class={two(o.def.name).length > 14 ? 'long' : ''}>{two(o.def.name)}</h1>
-        <ChipsPill />
+        <ChipsPill onClick={() => { if (refillReady()) sheet.value = 'refill'; else toast(tr(`You have ${num(chips.value)} chips.`, `Tienes ${num(chips.value)} fichas.`)); }} />
         <IconBtn icon="more" label={tr('Menu', 'Menú')} onClick={() => { sheet.value = 'menu'; }} />
       </header>
       {Hud && <Hud />}

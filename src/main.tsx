@@ -11,7 +11,7 @@ import './styles/sideways.css';
 import { render } from 'preact';
 import { back, goHall, open, openGame, sheet, stage, start, fx } from './app';
 import { wakeAudio } from './engine/audio';
-import { clock } from './engine/clock';
+import { Aborted, clock } from './engine/clock';
 import { picture, warm } from './engine/assets';
 import { forgetEnvironments } from './engine/rooms';
 import { onBack, turnFreely } from './platform';
@@ -72,6 +72,8 @@ async function boot() {
   for (const e of ['pointerdown', 'keydown', 'touchend'] as const) window.addEventListener(e, wake, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { wake(); void updates.checkForUpdate(); void updates.lookAtNotes(); } });
   window.addEventListener('pagehide', () => save());
+  // Leaving a game ends everything that was still waiting in it; that is no error.
+  window.addEventListener('unhandledrejection', e => { if (e.reason instanceof Aborted) e.preventDefault(); });
   window.addEventListener('popstate', () => { if (sheet.value && open.value) { sheet.value = null; try { history.pushState({ game: open.value.def.id }, ''); } catch { /* not allowed here */ } } else goHall(true); });
   onBack(back);
 

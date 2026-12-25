@@ -53,7 +53,7 @@ export function ChipsPill({ onClick }: { onClick?: () => void }) {
     return () => clearTimeout(t);
   }, [chips.value]);
   return (
-    <button type="button" class={`chips-pill ${bump}`} id="chips" aria-label={`${num(chips.value)} ${tr('chips', 'fichas')}`} onClick={() => { sfx('tap'); onClick?.(); }}>
+    <button type="button" class={`chips-pill ${bump} ${chips.value < 100 ? 'low' : ''}`} id="chips" aria-label={`${num(chips.value)} ${tr('chips', 'fichas')}`} onClick={() => { sfx('tap'); onClick?.(); }}>
       <img src={chipUrl(100)} alt="" width={26} height={26} />
       <b>{short(value)}</b>
     </button>

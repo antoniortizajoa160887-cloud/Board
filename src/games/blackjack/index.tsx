@@ -49,7 +49,7 @@ function Hud({ g }: { g: Blackjack }) {
             <Row>
               <Segment label={tr('Hands', 'Manos')} value={g.seats.value} options={[[1, '1'], [2, '2'], [3, '3']]} onChange={n => g.setSeats(n)} />
               <IconBtn icon="undo" label={tr('Take the bet back', 'Retirar la apuesta')} disabled={!total} onClick={() => g.clear()} />
-              <Btn kind="gold" size="big" disabled={!total} onClick={() => g.deal()}>{total ? tr(`Deal ${num(total)}`, `Repartir ${num(total)}`) : tr('Bet first', 'Apuesta primero')}</Btn>
+              <Btn kind="gold" size="big" disabled={!total} onClick={() => g.deal()}>{total ? tr(`Deal ${num(total)}`, `Repartir ${num(total)}`) : tr('Bet first', 'Apuesta ya')}</Btn>
             </Row>
           </>
         )}

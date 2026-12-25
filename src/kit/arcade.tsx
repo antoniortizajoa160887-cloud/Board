@@ -185,6 +185,9 @@ export const Count = ({ k, v, part }: { k: string; v: ComponentChildren; part?: 
 
 export interface Pad { press: Press; icon: string; label: string; look?: 'gold' | 'coral' | 'aqua'; off?: boolean; badge?: ComponentChildren; ring?: number }
 
+/** Keeps a finger's messages coming when it slides off the pad. */
+const hold = (el: HTMLElement, id: number) => { try { el.setPointerCapture(id); } catch { /* already lifted */ } };
+
 /** Neighbours in one group share a finger: it can slide from one to the next. */
 function PadGroup({ g, pads }: { g: Arcade; pads: Pad[] }) {
   const box = useRef<HTMLDivElement>(null), fingers = useRef(new Map<number, Press>());
@@ -203,7 +206,7 @@ function PadGroup({ g, pads }: { g: Arcade; pads: Pad[] }) {
   const stop = (e: PointerEvent) => { set(e.pointerId, null); };
   return (
     <div class="pad-group" ref={box}
-      onPointerDown={e => { if (e.button > 0) return; e.preventDefault(); box.current!.setPointerCapture(e.pointerId); buzz(); set(e.pointerId, find(e.clientX)); }}
+      onPointerDown={e => { if (e.button > 0) return; e.preventDefault(); hold(box.current!, e.pointerId); buzz(); set(e.pointerId, find(e.clientX)); }}
       onPointerMove={e => { if (fingers.current.has(e.pointerId)) set(e.pointerId, find(e.clientX)); }}
       onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onContextMenu={e => e.preventDefault()}>
       {pads.map(p => (
@@ -247,7 +250,7 @@ export function Stick({ g }: { g: Arcade }) {
   };
   const off = (e: PointerEvent) => { if (e.pointerId !== id.current) return; id.current = -1; if (ball.current) ball.current.style.transform = ''; g.stick(0, 0); };
   return (
-    <div class="stick" aria-hidden="true" onPointerDown={e => { if (id.current >= 0) return; e.preventDefault(); id.current = e.pointerId; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); at(e); }} onPointerMove={e => { if (e.pointerId === id.current) at(e); }} onPointerUp={off} onPointerCancel={off}>
+    <div class="stick" aria-hidden="true" onPointerDown={e => { if (id.current >= 0) return; e.preventDefault(); id.current = e.pointerId; hold(e.currentTarget as HTMLElement, e.pointerId); at(e); }} onPointerMove={e => { if (e.pointerId === id.current) at(e); }} onPointerUp={off} onPointerCancel={off}>
       <Icon name="up" size={18} /><Icon name="next" size={18} /><Icon name="down" size={18} /><Icon name="back" size={18} /><b ref={ball} />
     </div>
   );
