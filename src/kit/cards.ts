@@ -212,6 +212,29 @@ export function faceMaterial(c: Card): THREE.MeshStandardMaterial {
   }
   return m;
 }
+/** A face for small cards that overlap: number and suit fill the strip that stays in sight. */
+function drawClear(g: G, c: Card) {
+  paper(g);
+  const r = RANK[c.rank], ink = INK[c.suit], court = courts.get(`${r}${c.suit}`), top = 172;
+  g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = `700 ${r === '10' ? 124 : 134}px ${FONT}`;
+  g.save(); g.translate(r === '10' ? 8 : r === 'J' ? 46 : 18, r === 'J' ? 104 : 114); g.scale(r === '10' ? 0.86 : 1, 1); if (r === '10') g.letterSpacing = '-9px'; g.fillText(r, 0, 0); g.restore();
+  stamp(g, SUIT_SHAPE[c.suit], PW - 66, 70, 96, ink);
+  if (c.rank >= 11 && c.rank <= 13) {
+    g.save(); rounded(g, 14, top, PW - 28, PH - top - 14, 15); g.clip();
+    if (court) { const k = (PW - 28) / court.width; g.drawImage(court, 14, top - court.height * k * 0.09, PW - 28, court.height * k); }
+    g.restore(); g.strokeStyle = '#d3a03f'; g.lineWidth = 3; rounded(g, 14, top, PW - 28, PH - top - 14, 15); g.stroke();
+    return;
+  }
+  if (c.rank === 14) { g.strokeStyle = 'rgba(214,164,66,.8)'; g.lineWidth = 2.6; fan(g, PW / 2, 266, 100, 122, 0, Math.PI * 2, 40); }
+  stamp(g, SUIT_SHAPE[c.suit], PW / 2, 266, c.rank === 14 ? 134 : 176, ink);
+}
+const clears = new Map<string, THREE.MeshStandardMaterial>();
+export function clearMaterial(c: Card): THREE.MeshStandardMaterial {
+  const key = `${c.rank}${c.suit}`;
+  let m = clears.get(key);
+  if (!m) { m = shared(new THREE.MeshStandardMaterial({ ...paperLook, map: paint(PW, PH, g => drawClear(g, c), { keep: true }) })); clears.set(key, m); }
+  return m;
+}
 /** A face of the game's own on the same paper, 288 × 402. */
 export function ownFace(draw: (g: G, w: number, h: number) => void): THREE.MeshStandardMaterial {
   return shared(new THREE.MeshStandardMaterial({ ...paperLook, map: paint(PW, PH, g => draw(g, PW, PH), { keep: true }) }));

@@ -97,6 +97,7 @@ export const GAMES: GameDef[] = [
   { id: 'colors', room: 'cards', name: ['Crazy Colors', 'Colores Locos'], tag: ['Match, stack and swap', 'Combina, acumula y cambia'], load: () => import('./colors') },
   { id: 'rummy', room: 'cards', name: ['Rummy', 'Rummy'], tag: ['Sets and runs with friends', 'Grupos y escaleras con amigos'], load: () => import('./rummy') },
   { id: 'go-fish', room: 'cards', name: ['Go Fish', 'A Pescar'], tag: ['Catch cards in a real pond', 'Pesca cartas en un estanque'], load: () => import('./go-fish') },
+  { id: 'solitaire', room: 'cards', name: ['Solitaire', 'Solitario'], tag: ['Deals that can always be won', 'Repartos que siempre se ganan'], load: () => import('./solitaire') },
   { id: 'wheel', room: 'casino', name: ['Lagoon Wheel', 'Rueda de la Laguna'], tag: ['Push the big wheel and see where it stops', 'Empuja la rueda grande y mira dónde se para'], load: () => import('./wheel') },
 ];
 export const gameById = (id: string) => GAMES.find(g => g.id === id);

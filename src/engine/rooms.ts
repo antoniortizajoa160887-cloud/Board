@@ -75,8 +75,8 @@ const LOOKS: Record<RoomId, RoomLook> = {
     id: 'cards', floor: '#060f0c', tall: 0.6,
     key: { color: '#ffe9c4', power: 2.4, from: [-2.4, 9, 3.4] },
     rim: { color: '#8affc6', power: 0.9, from: [6, 5, -6] },
-    fill: { sky: '#d8ffe6', ground: '#0d2018', power: 0.35 }, envPower: 0.6,
-    environment: env('cards', '#173a2c', 0.6, [[8, 8, 0, 6.8, 0, '#c9ffe0', 5], [2.5, 3, -9, 1.5, -4, '#ffc46b', 8], [2.5, 3, 9, 1.5, -4, '#ffc46b', 8], [12, 2, 0, 2, 9.5, '#ffe2ae', 1.6]]),
+    fill: { sky: '#fff3e2', ground: '#0d2018', power: 0.35 }, envPower: 0.6,
+    environment: env('cards', '#173a2c', 0.6, [[8, 8, 0, 6.8, 0, '#fff1dc', 5], [2.5, 3, -9, 1.5, -4, '#ffc46b', 8], [2.5, 3, 9, 1.5, -4, '#ffc46b', 8], [12, 2, 0, 2, 9.5, '#ffe2ae', 1.6]]),
   },
   boards: {
     id: 'boards', floor: '#241318', tall: 0.62,

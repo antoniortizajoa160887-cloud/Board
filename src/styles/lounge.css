@@ -12,3 +12,11 @@
 .rum .btn { flex: 1 1 0; padding-inline: 10px; }
 .rum .btn.aqua { flex-grow: 1.15; }
 @media (max-width: 399px) { .rum .btn.big { font-size: 1.0625rem; padding-inline: 6px; } .rum .btn .ico { display: none; } .rum .btn .mini-card { margin-left: 5px; } }
+
+/* Solitaire: one row, time and moves in the middle. */
+.sol-facts { flex: 1 1 auto; align-content: center; min-width: 0; display: grid; justify-items: center; line-height: 1.15; }
+.sol-facts b { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sol-facts span { font-size: .875rem; color: var(--soft); white-space: nowrap; }
+.dock.sol .btn { min-width: 122px; min-height: 58px; }
+.opts { display: grid; gap: 8px; }
+.opt-name { font-weight: 650; }
