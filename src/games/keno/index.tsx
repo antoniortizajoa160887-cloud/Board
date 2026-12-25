@@ -41,8 +41,9 @@ function Tiles({ g }: { g: Keno }) {
   );
 }
 
-/** 250,000 is "250K" here, so that every step of the row has room. */
-const brief = (n: number, tight: boolean) => (n >= 100000 || (tight && n >= 10000 && n % 1000 === 0) ? `${num(Math.floor(n / 1000))}K` : num(n));
+/** 250,000 is "250K" and 2,500,000 "2.5M" here, so that every step of the row has room. */
+const brief = (n: number, tight: boolean) => n >= 1000000 ? `${Math.floor(n / 100000) / 10}M`
+  : n >= 100000 || (tight && n >= 10000 && n % 1000 === 0) ? `${num(Math.floor(n / 1000))}K` : num(n);
 
 function Ladder({ g }: { g: Keno }) {
   const many = g.picks.value.length, hits = g.phase.value === 'pick' ? -1 : g.hits, twice = g.result.value?.double ? 2 : 1;

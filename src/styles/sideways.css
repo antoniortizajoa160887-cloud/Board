@@ -22,6 +22,8 @@
   .game .top { z-index: 3; }
   .dock .btn:not(.spin-btn) > .ico { display: none; }
   .dock .btn { min-width: 0; padding-inline: 10px; }
+  .dock .btn.big { font-size: 1.125rem; }
+  .fd-row.bonus { gap: 4px; padding-left: 6px; } .fd-row.bonus .n { font-size: .8125rem; }
   .dock .racers { grid-template-columns: 1fr 1fr; gap: 5px 6px; }
   .dock .play-row { flex: none; width: 100%; grid-template-columns: 1fr 84px 1fr; gap: 8px; }
   /* Five Dice: the whole score card and the button fit. */
