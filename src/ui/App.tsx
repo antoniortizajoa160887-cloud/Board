@@ -57,7 +57,7 @@ function News() {
   }, [first?.id]);
   if (!first) return null;
   return (
-    <button type="button" class="news" key={first.id} onClick={() => { news.value = news.value.slice(1); }}>
+    <button type="button" class={`news ${open.value ? 'below' : ''}`} key={first.id} onClick={() => { news.value = news.value.slice(1); }}>
       <i><Icon name={first.icon} size={26} /></i><span><b>{first.title}</b><small>{first.text}</small></span>
     </button>
   );
