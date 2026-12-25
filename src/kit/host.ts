@@ -42,9 +42,11 @@ export class Host extends THREE.Group {
   sit(seat: Seat) {
     const { x = 0, z = -1.95, turn = 0, size = 2.1, sink = 1.02, lean = 24, bubble = [0.98, 0.84] } = seat;
     this.position.set(x, -sink, z);
-    this.rotation.set((-lean * Math.PI) / 180, (turn * Math.PI) / 180, 0, 'YXZ');
+    // First the turn, then the lean: whoever sits at the side still stands upright on the screen.
+    this.rotation.set((-lean * Math.PI) / 180, (turn * Math.PI) / 180, 0, 'XYZ');
     this.actor.scale.setScalar(size / HEIGHT[this.who]);
     const a = (turn * Math.PI) / 180, side = bubble[0];
+    this.bubble.look(side < 0 ? 'say left' : 'say');
     this.bubble.to(new THREE.Vector3(x + Math.cos(a) * side + Math.sin(a) * 0.1, bubble[1], z - Math.sin(a) * side + Math.cos(a) * 0.1));
   }
 

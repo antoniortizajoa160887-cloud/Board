@@ -11,7 +11,8 @@ import type { Bets } from './bets';
 import type { Host } from './host';
 
 export type Tone = 'big' | 'win' | 'push' | 'lose';
-export interface Shout { text: string; sub?: string; tone?: Tone }
+/** `at` writes it as one slim line at this height of the screen, where big words would hide the cards. */
+export interface Shout { text: string; sub?: string; tone?: Tone; at?: number }
 
 /** What a round did to one bet: a profit, 0 when the bet comes back, null when it is lost, undefined when it stays, `pays` when it wins and stays. */
 export type Fate = number | null | undefined | { pays: number };
@@ -138,7 +139,7 @@ export abstract class Casino {
 
 export function ShoutBox({ t }: { t: { shout: Signal<Shout | null> } }) {
   const s = t.shout.value;
-  return s && <div class={`shout ${s.tone ?? ''}`} key={s.text + (s.sub ?? '')}><b>{s.text}</b>{s.sub && <small>{s.sub}</small>}</div>;
+  return s && <div class={`shout ${s.tone ?? ''} ${s.at === undefined ? '' : 'slim'}`} style={s.at === undefined ? undefined : { top: `${s.at}px` }} key={s.text + (s.sub ?? '')}><b>{s.text}</b>{s.sub && <small>{s.sub}</small>}</div>;
 }
 
 export interface BetDockProps {

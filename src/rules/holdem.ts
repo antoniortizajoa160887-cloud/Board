@@ -268,6 +268,27 @@ function points(a: Card, b: Card): number {
   return top + (a.suit === b.suit ? 2 : 0) - (gap <= 0 ? 0 : gap === 1 ? 1 : gap === 2 ? 2 : gap === 3 ? 4 : 5) + (gap <= 1 && hi < 12 ? 1 : 0) + lo / 100;
 }
 let ladder: number[] | null = null;
+/** How often each of these open hands wins when the cards still missing on the table come at random. A tie counts in parts. */
+export function odds(hands: Card[][], board: Card[], rng: Rng, trials = 1600): number[] {
+  const known = [...hands.flat(), ...board], d = DECK.filter(c => !known.some(x => x.rank === c.rank && x.suit === c.suit)), open = 5 - board.length;
+  const table = [...board], won = hands.map(() => 0), score = hands.map(() => 0);
+  let deals = 0;
+  const count = () => {
+    let top = -1, same = 0;
+    hands.forEach((h, i) => { score[i] = quickScore(h, table); if (score[i] > top) { top = score[i]; same = 1; } else if (score[i] === top) same++; });
+    score.forEach((v, i) => { if (v === top) won[i] += 1 / same; });
+    deals++;
+  };
+  if (open === 0) count();
+  else if (open === 1) for (const c of d) { table[4] = c; count(); }
+  else if (open === 2) for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { table[3] = d[i]; table[4] = d[j]; count(); }
+  else for (let t = 0; t < trials; t++) {
+    for (let k = 0; k < open; k++) { const j = k + Math.floor(rng() * (d.length - k)), c = d[k]; d[k] = d[j]; d[j] = c; table[board.length + k] = d[k]; }
+    count();
+  }
+  return won.map(w => w / deals);
+}
+
 /** How good two starting cards are: the part of all starting hands that is worse, 0 to 1. */
 export function startingHand(hole: Card[]): number {
   ladder ??= DECK.flatMap((a, i) => DECK.slice(i + 1).map(b => points(a, b))).sort((a, b) => a - b);

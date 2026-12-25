@@ -92,7 +92,13 @@ export async function loadCards() {
   await Promise.all([
     document.fonts.load(`700 60px Jost`), document.fonts.load('40px Limelight'),
     ...names.map(async n => { if (!courts.has(n)) courts.set(n, await picture(`cards/${n}.webp`)); }),
-    (async () => { if (!backs[back]) backs[back] = await picture(`cards/back-${back}.webp`); })(),
+    (async () => {
+      if (backs[back]) return;
+      backs[back] = await picture(`cards/back-${back}.webp`);
+      // A pack that was put on the table before its picture was there gets it now.
+      const early = backMats.get(back);
+      if (early) { early.map?.dispose(); early.map = backPicture(back); early.needsUpdate = true; }
+    })(),
   ]);
 }
 
@@ -206,11 +212,12 @@ export function faceMaterial(c: Card): THREE.MeshStandardMaterial {
   }
   return m;
 }
+const backPicture = (look: string) => paint(PW, PH, g => drawBack(g, look), { keep: true });
 export function backMaterial(look = profile.look.back): THREE.MeshStandardMaterial {
   const have = backs[look] ? look : Object.keys(backs)[0] ?? look;
   let m = backMats.get(have);
   if (!m) {
-    m = shared(new THREE.MeshStandardMaterial({ ...paperLook, roughness: 0.5, map: paint(PW, PH, g => drawBack(g, have), { keep: true }) }));
+    m = shared(new THREE.MeshStandardMaterial({ ...paperLook, roughness: 0.5, map: backPicture(have) }));
     backMats.set(have, m);
   }
   return m;
@@ -246,6 +253,7 @@ export class CardMesh extends THREE.Group {
   card: Card | null = null;
   /** Anything a game wants to remember about it. */
   tag: unknown = null;
+  private halo: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null = null;
 
   constructor(card: Card | null = null, up = false) {
     super();
@@ -265,9 +273,28 @@ export class CardMesh extends THREE.Group {
     return this;
   }
   face(up: boolean) { this.body.rotation.z = up ? 0 : Math.PI; return this; }
+  /** A glow around the card while it lies on the table; 0 turns it off. */
+  light(power: number, color = '#ffd76a') {
+    if (!this.halo && power > 0) {
+      this.halo = new THREE.Mesh(haloShape(), new THREE.MeshBasicMaterial({ map: haloMap(), transparent: true, depthWrite: false, toneMapped: false }));
+      this.halo.position.y = -CARD_T * 0.2;
+      this.add(this.halo);
+    }
+    if (!this.halo) return;
+    this.halo.visible = power > 0;
+    this.halo.material.opacity = power;
+    this.halo.material.color.set(color);
+  }
   get shown() { return Math.abs(this.body.rotation.z) < 0.01; }
   set bend(k: number) { this.body.morphTargetInfluences![0] = k; }
 }
+
+let haloPlane: THREE.BufferGeometry | null = null, haloPicture: THREE.Texture | null = null;
+const haloShape = () => (haloPlane ??= shared(new THREE.PlaneGeometry(CARD_W * 1.42, CARD_H + CARD_W * 0.42).rotateX(-Math.PI / 2)));
+const haloMap = () => (haloPicture ??= paint(142, 182, (g, w, h) => {
+  g.shadowColor = '#fff'; g.shadowBlur = 16; g.fillStyle = 'rgba(255,255,255,.95)';
+  for (let k = 0; k < 2; k++) { rounded(g, 18, 18, w - 36, h - 36, 12); g.fill(); }
+}, { keep: true }));
 
 export interface Place { x: number; z: number; y?: number; turn?: number; up?: boolean; scale?: number }
 

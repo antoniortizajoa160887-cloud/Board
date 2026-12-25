@@ -154,14 +154,17 @@ export abstract class Machine {
   protected words(fn: () => void) { this.ctx.scope.onEnd(lang.subscribe(() => { fn(); this.ctx.stage.dirty(); })); }
 }
 
-export function Party({ m }: { m: Machine }) {
+/** What the big-win screen needs to know. A game may give it a title of its own. */
+export interface PartyHost { party: Signal<{ level: number; amount: number; title?: string } | null>; wide: Signal<boolean>; who: CharacterId }
+
+export function Party({ m }: { m: PartyHost }) {
   const p = m.party.value;
   return p && (
     <div class={`party l${p.level}`}>
       <i class="rays" />
       {!m.wide.value && <Face who={m.who} mood="cheer" size={190} />}
-      <b>{titles()[p.level - 1]}</b>
-      <strong>{num(p.amount)}</strong>
+      <b>{p.title ?? titles()[p.level - 1]}</b>
+      {p.amount > 0 && <strong>{num(p.amount)}</strong>}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { shared } from '../engine/stage';
 import { profile } from '../state/save';
 import { bounds, clothTile, goldMetal, grow, leather, sheet, sweep, wood, type P2 } from './shapes';
-import { gold, paint, type G } from './paint';
+import { canvas, gold, paint, type G } from './paint';
 
 export interface Felt { id: string; name: readonly [string, string]; main: string; deep: string; line: string }
 
@@ -106,6 +106,27 @@ function quilt(color: string) {
     quilts.set(color, (m = shared(new THREE.MeshStandardMaterial({ map: shared(tile(false)), bumpMap: shared(tile(true)), bumpScale: 2.2, roughness: 0.5, metalness: 0.02 }))));
   }
   return m;
+}
+
+/** A band of deco scales that runs around the cloth, `from` and `to` inside its edge. */
+export function printBand(g: G, at: Print, shape: P2[], from: number, to: number, power = 0.13, size = 0.13) {
+  const r = Math.round(size * at.s), [tile, t] = canvas(r * 2, r * 2);
+  t.strokeStyle = at.felt.line;
+  t.lineWidth = r * 0.075;
+  for (let row = -2; row < 4; row++) for (let col = -1; col < 3; col++) {
+    const x = col * 2 * r + (row & 1 ? r : 0), y = (row + 1) * r;
+    t.globalCompositeOperation = 'destination-out'; t.beginPath(); t.arc(x, y, r, 0, 7); t.fill();
+    t.globalCompositeOperation = 'source-over';
+    for (const k of [0.95, 0.66, 0.37]) { t.beginPath(); t.arc(x, y, r * k, 0, 7); t.stroke(); }
+  }
+  g.save();
+  g.beginPath();
+  for (const inset of [from, to]) { grow(shape, -inset).forEach(([x, z], i) => (i ? g.lineTo(at.x(x), at.y(z)) : g.moveTo(at.x(x), at.y(z)))); g.closePath(); }
+  g.clip('evenodd');
+  g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(0, 0, at.w, at.h);
+  g.globalAlpha = power; g.fillStyle = g.createPattern(tile, 'repeat')!; g.fillRect(0, 0, at.w, at.h);
+  g.restore();
+  printEdge(g, at, shape, to, 0.009);
 }
 
 /** The border line that follows the edge of the cloth. */

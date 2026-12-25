@@ -15,7 +15,7 @@ export interface Label {
   remove(): void;
 }
 
-interface Live extends Label { at: THREE.Object3D | THREE.Vector3; up: number; on: boolean; text: string }
+interface Live extends Label { at: THREE.Object3D | THREE.Vector3; up: number; on: boolean; text: string; half: number }
 
 const p = new THREE.Vector3();
 
@@ -36,16 +36,16 @@ export class Labels {
     el.style.opacity = '0';
     this.root.append(el);
     const l: Live = {
-      el, at, up, on: true, text: '',
+      el, at, up, on: true, text: '', half: 0,
       set: text => {
         if (text === l.text) return;
         l.text = text;
         // An emptied label fades out with its old words.
-        if (text) { el.textContent = text; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+        if (text) { el.textContent = text; el.classList.remove('pop'); l.half = el.offsetWidth / 2; el.classList.add('pop'); }
         this.stage.dirty();
       },
       show: on => { l.on = on; this.stage.dirty(); },
-      look: c => { el.className = `lbl ${c}`; },
+      look: c => { el.className = `lbl ${c}`; l.half = 0; },
       to: (a, u) => { l.at = a; if (u !== undefined) l.up = u; this.stage.dirty(); },
       remove: () => { el.remove(); this.live.delete(l); },
     };
@@ -62,8 +62,11 @@ export class Labels {
       if (!visible) continue;
       if (l.at instanceof THREE.Vector3) p.copy(l.at); else l.at.getWorldPosition(p);
       p.y += l.up;
-      const s = this.stage.project(p);
-      l.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;
+      const s = this.stage.project(p), w = this.stage.width;
+      // A label whose place is near the side of the screen stays whole.
+      if (!l.half) l.half = l.el.offsetWidth / 2;
+      const x = s.x > -30 && s.x < w + 30 ? Math.max(l.half + 4, Math.min(w - l.half - 4, s.x)) : s.x;
+      l.el.style.transform = `translate(${x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;
     }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../src/rules/cards';
-import { act, award, best, botAction, categoryOf, decide, equity, newHand, pot, quickScore, score5, startingHand, STYLES, type Hand, type Seat } from '../src/rules/holdem';
+import { act, award, best, botAction, categoryOf, decide, equity, newHand, odds, pot, quickScore, score5, startingHand, STYLES, type Hand, type Seat } from '../src/rules/holdem';
 import { makeRng } from '../src/rules/rng';
 
 const P = (s: string): Card[] => s.split(' ').map(t => ({ rank: '23456789TJQKA'.indexOf(t[0]) + 2, suit: t[1] as Card['suit'] }));
@@ -118,5 +118,22 @@ describe("hold'em players", () => {
     const shoves = table(700, 22, h => ({ type: 'raise', to: h.seats[0].bet + h.seats[0].stack }));
     expect(calls.gain[0]).toBeLessThan(0);
     expect(shoves.gain[0]).toBeLessThan(0);
+  });
+});
+
+describe('odds with open cards', () => {
+  it('knows the classic match-ups', () => {
+    const rng = makeRng(5);
+    const [aces, kings] = odds([P('AS AH'), P('KS KD')], [], rng, 6000);
+    expect(aces).toBeGreaterThan(0.79);
+    expect(aces).toBeLessThan(0.85);
+    expect(aces + kings).toBeCloseTo(1, 6);
+  });
+  it('counts exactly once the flop is there', () => {
+    // A flush draw against a pair of aces on the turn: nine cards out of 44 make the flush.
+    const [draw, pair] = odds([P('8H 7H'), P('AS KD')], P('AH 2H 9C 3S'), makeRng(1));
+    expect(draw).toBeCloseTo(9 / 44, 6);
+    expect(pair).toBeCloseTo(35 / 44, 6);
+    expect(odds([P('2S 3S'), P('2H 3H')], P('TC JC QC KC AC'), makeRng(1))).toEqual([0.5, 0.5]);
   });
 });
